@@ -47,3 +47,16 @@ Vercel leaves out the files that Swagger UI loads at runtime, so `/api/docs` get
 ## The language cookie
 
 next-intl sets its cookie on every `/hu` visit. `proxy.ts` removes it, so that only the language switch remembers a choice.
+
+## Rooms are stored with their walls
+
+The plan's schema only has tables. The floor plan also needs the outline of the room, windows, doors, the bar, the kitchen and plants, so that guests recognize where they will sit. `roomSchema` in `packages/contracts` describes them, and each restaurant will store one.
+
+## The language and theme switches
+
+- The theme lives in `data-theme` on `<html>`. A small script in the head sets it, because reading the cookie on the server would make every page uncacheable.
+- WebKit doesn't store `Secure` cookies over plain HTTP. The browser tests for remembered choices therefore run in WebKit only against a deployment.
+
+## Design pages
+
+`/design` shows every control and the mockups. It exists in development and previews, and returns 404 in production.

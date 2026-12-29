@@ -140,3 +140,18 @@ test.describe('without JavaScript', () => {
     );
   });
 });
+
+test('opens the maps app that belongs to the device', async ({ page }) => {
+  await page.goto('/r/fustos-kanal');
+  const isApple = /iPhone|Macintosh/.test(
+    await page.evaluate(() => navigator.userAgent),
+  );
+  await expect(
+    page.getByRole('link', { name: 'Open in maps' }),
+  ).toHaveAttribute(
+    'href',
+    isApple
+      ? /^https:\/\/maps\.apple\.com\/\?ll=/
+      : /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/,
+  );
+});

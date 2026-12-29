@@ -547,7 +547,7 @@
     "dayRange": "{from}–{to}",
     "period": "{opens}–{closes}",
     "contact": "Cím és telefon",
-    "map": "Megnyitás az OpenStreetMapen",
+    "map": "Megnyitás térképen",
     "madeUp": "Az étterem kitalált, ahogy a cím és a telefonszám is. A térkép egy közeli közterületet mutat.",
     "room": "A terem",
     "roomText": "{count, plural, one {# asztal} other {# asztal}}, a legnagyobb {max} személyes. Az asztalon látható szám az asztal neve, így azt is kérheted.",
@@ -614,7 +614,7 @@
     },
     "links": {
       "title": "Hivatkozások más oldalakra",
-      "text": "A térkép és a kód hivatkozása az OpenStreetMapre és a GitHubra visz, ott az ő szabályaik érvényesek. Amíg nem kattintasz rájuk, semmit nem töltünk be tőlük."
+      "text": "A térkép hivatkozása Apple-eszközön az Apple Térképet, máshol a Google Térképet nyitja meg, a kódé pedig a GitHubra visz. Ott az ő szabályaik érvényesek. Amíg nem kattintasz rájuk, semmit nem töltünk be tőlük."
     },
     "changes": {
       "title": "Mi fog változni",

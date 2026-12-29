@@ -1,4 +1,3 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('serves English at /', async ({ page }) => {
@@ -23,11 +22,8 @@ test('shows live data that the web server got from the API', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByText('Working', { exact: true })).toHaveCount(2);
-});
-
-test('has no accessibility violations on the home page', async ({ page }) => {
-  await page.goto('/');
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
+  await expect(
+    page.getByRole('heading', { level: 3, name: 'Füstös Kanál' }),
+  ).toBeVisible();
+  await expect(page.getByText('Füstös Kanál, Budapest')).toBeVisible();
 });

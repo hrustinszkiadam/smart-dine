@@ -1,3 +1,4 @@
+import { slotStepMinutes, stayMinutes } from './reservation.js';
 import type { Closure, OpeningPeriod } from './restaurant.js';
 
 export interface Schedule {
@@ -49,4 +50,21 @@ export function openState(
   return isAfterNow(next.opensAt)
     ? { isOpen: false, opensAt: next.opensAt }
     : { isOpen: true, closesAt: next.closesAt };
+}
+
+/** When a stay can begin on this date. It must end before the restaurant closes. */
+export function bookingStarts(
+  schedule: Schedule,
+  date: Temporal.PlainDate,
+): Temporal.ZonedDateTime[] {
+  return openSpans(schedule, date).flatMap(({ opensAt, closesAt }) => {
+    const last = closesAt.subtract({ minutes: stayMinutes });
+    const starts: Temporal.ZonedDateTime[] = [];
+    let start = opensAt;
+    while (Temporal.ZonedDateTime.compare(start, last) <= 0) {
+      starts.push(start);
+      start = start.add({ minutes: slotStepMinutes });
+    }
+    return starts;
+  });
 }

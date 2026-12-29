@@ -6,6 +6,16 @@ export const errorCodes = [
   'UNAUTHENTICATED',
   'FORBIDDEN',
   'RATE_LIMITED',
+  /** Someone else booked this table for an overlapping time. */
+  'TABLE_TAKEN',
+  /** The hold ran out, and the table went to someone else or the time has passed. */
+  'HOLD_EXPIRED',
+  /** Not a time or a table that can be booked for this party. */
+  'NOT_BOOKABLE',
+  /** The reservation can't change to the wanted status any more. */
+  'WRONG_STATUS',
+  /** The same key was sent with another request. */
+  'IDEMPOTENCY_KEY_REUSED',
   'INTERNAL',
   'NOT_READY',
 ] as const;

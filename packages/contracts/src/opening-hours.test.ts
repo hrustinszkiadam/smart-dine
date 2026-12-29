@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { openSpans, openState, type Schedule } from './opening-hours.js';
+import {
+  bookingStarts,
+  openSpans,
+  openState,
+  type Schedule,
+} from './opening-hours.js';
 
 const schedule: Schedule = {
   timeZone: 'Europe/Budapest',
@@ -73,5 +78,52 @@ describe('openSpans', () => {
     expect(hoursOpen('2027-03-20')).toBe(8);
     expect(hoursOpen('2027-03-27')).toBe(7);
     expect(hoursOpen('2027-10-30')).toBe(9);
+  });
+});
+
+const starts = (date: string, changes: Partial<Schedule> = {}) =>
+  bookingStarts({ ...schedule, ...changes }, Temporal.PlainDate.from(date)).map(
+    (start) =>
+      start.toString({ smallestUnit: 'minute', timeZoneName: 'never' }),
+  );
+
+describe('bookingStarts', () => {
+  it('ends every stay by closing time, also after midnight', () => {
+    expect(starts('2027-01-15')).toEqual([
+      '2027-01-15T11:30+01:00',
+      '2027-01-15T12:00+01:00',
+      '2027-01-15T12:30+01:00',
+      '2027-01-15T13:00+01:00',
+      ...['18:00', '18:30', '19:00', '19:30', '20:00', '20:30'].map(
+        (time) => `2027-01-15T${time}+01:00`,
+      ),
+      ...['21:00', '21:30', '22:00', '22:30', '23:00', '23:30'].map(
+        (time) => `2027-01-15T${time}+01:00`,
+      ),
+      '2027-01-16T00:00+01:00',
+    ]);
+  });
+
+  it('is empty on closed days and for periods shorter than a stay', () => {
+    expect(starts('2027-01-22')).toEqual([]);
+    expect(
+      starts('2027-01-15', {
+        openingHours: [{ weekday: 5, opens: '12:00', closes: '13:30' }],
+      }),
+    ).toEqual([]);
+  });
+
+  it('counts real hours when the clocks change', () => {
+    const night = {
+      openingHours: [{ weekday: 6, opens: '23:00', closes: '04:00' }],
+    };
+    expect(starts('2027-03-27', night)).toEqual([
+      '2027-03-27T23:00+01:00',
+      '2027-03-27T23:30+01:00',
+      '2027-03-28T00:00+01:00',
+      '2027-03-28T00:30+01:00',
+      '2027-03-28T01:00+01:00',
+    ]);
+    expect(starts('2027-10-30', night)).toHaveLength(9);
   });
 });

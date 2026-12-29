@@ -12,7 +12,7 @@ One rule links all three settings: **paprika marks the choice being made.** The 
 
 ## Logo
 
-A round table for four seen from above, drawn like the tables on the floor plan. One color, no gradient, clear at 16 px. In the interface it is `ink`; only the browser icon is paprika. The wordmark is Archivo at width 112, weight 650: "SmartDine".
+A crossed knife and fork: Lucide's `utensils-crossed`. One color, no gradient, clear at 16 px. In the interface it is `ink`; only the browser and app icons are paprika. The wordmark is Archivo at width 112, weight 650: "SmartDine".
 
 ## Color
 

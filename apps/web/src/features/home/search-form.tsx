@@ -5,7 +5,7 @@ import Form from 'next/form';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
-import { useClockTime } from './format';
+import { clockTime } from '@/lib/clock-time';
 
 export interface SearchOptions {
   cities: { value: string; label: string }[];
@@ -39,7 +39,6 @@ export function SearchForm({
 }) {
   const t = useTranslations('Home.search');
   const format = useFormatter();
-  const clock = useClockTime();
 
   const dayName = (day: string, index: number) => {
     if (index === 0) return t('today');
@@ -92,7 +91,7 @@ export function SearchForm({
           >
             {times.map((time) => (
               <option key={time} value={time}>
-                {clock(time)}
+                {clockTime(format, time)}
               </option>
             ))}
           </Select>

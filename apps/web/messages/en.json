@@ -1,11 +1,14 @@
 {
   "Metadata": {
-    "title": "SmartDine",
-    "description": "Book a table on the real floor plan and order from your phone."
+    "title": "SmartDine: see the room before you go",
+    "description": "Browse restaurants by their real floor plan, menu, prices and opening hours.",
+    "template": "%s | SmartDine"
+  },
+  "Breadcrumbs": {
+    "label": "You are here",
+    "home": "Home"
   },
   "Home": {
-    "title": "SmartDine",
-    "intro": "This page checks that the web app can reach the API.",
     "hero": {
       "headline": "Choose the exact table you’ll sit at",
       "lead": "See the restaurant’s real floor plan, pick a free table and reserve it: by the window, near the bar or wherever you like.",
@@ -30,11 +33,6 @@
     "restaurants": {
       "title": "Free tables tonight",
       "empty": "No restaurant has a free table tonight. Try another day.",
-      "price": {
-        "1": "Inexpensive",
-        "2": "Mid-range",
-        "3": "Upscale"
-      },
       "times": "Free times at {name}",
       "book": "Book {time} at {name}"
     },
@@ -54,27 +52,32 @@
       "ticketTable": "Table {table}",
       "round": "Round {round}",
       "minutes": "{count} min",
-      "guests": "{count, plural, one {# guest} other {# guests}}"
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "illustrationTitle": "One order, three screens",
+      "illustrationLead": "This picture shows how a restaurant will work with SmartDine. The guests and orders are made up, and these screens aren’t live yet."
+    },
+    "welcome": {
+      "headline": "See the room before you go",
+      "lead": "Every restaurant here shows its floor plan, so you know where the windows, the bar and the quiet corners are. Read the menu, compare prices and check who is open.",
+      "tables": "{count, plural, one {# table} other {# tables}}, the largest for {max} people",
+      "visit": "See the restaurant",
+      "planLabel": "Floor plan of {name}"
+    },
+    "featured": {
+      "title": "A few places to start with",
+      "empty": "There are no restaurants here yet.",
+      "all": "See all restaurants"
     }
-  },
-  "ApiStatus": {
-    "title": "System status",
-    "loading": "Checking the API…",
-    "database": "Database",
-    "redis": "Redis",
-    "up": "Working",
-    "down": "Not responding",
-    "offlineTitle": "The API is offline",
-    "offlineDescription": "We couldn't reach the server. Reload the page in a moment."
   },
   "NotFound": {
     "title": "Page not found",
-    "description": "There is nothing at this address.",
-    "home": "Back to the home page"
+    "description": "There is nothing at this address. The page may have moved, or the link may have a typo.",
+    "home": "Back to the home page",
+    "restaurants": "See the restaurants"
   },
   "Error": {
     "title": "Something went wrong",
-    "description": "The page couldn't be loaded.",
+    "description": "The page couldn’t be loaded. Please try again in a minute.",
     "retry": "Try again"
   },
   "Preferences": {
@@ -349,7 +352,7 @@
     "preferences": "Preferences",
     "privacy": "Privacy",
     "about": "About",
-    "note": "SmartDine is a portfolio project. The restaurants are made up and payments run in Stripe test mode.",
+    "note": "SmartDine is a portfolio project. The restaurants are made up, and so are their addresses and phone numbers.",
     "menu": "Menu",
     "placeholder": {
       "signIn": "Signing in is not built yet. You can reserve and try the demo without an account.",
@@ -437,6 +440,186 @@
       "plan": "Table {label} on the floor plan: {place}",
       "calendar": "Add to calendar",
       "event": "{name}, table {label}"
+    }
+  },
+  "Restaurants": {
+    "price": {
+      "1": "Inexpensive",
+      "2": "Mid-range",
+      "3": "Upscale"
+    },
+    "title": "Restaurants",
+    "description": "All restaurants on SmartDine, with menus, prices, opening hours and floor plans. Search by name, city or cuisine.",
+    "count": "{count, plural, one {# restaurant} other {# restaurants}}",
+    "next": "More restaurants",
+    "first": "Back to the first ones",
+    "byCity": "By city",
+    "byCuisine": "By cuisine",
+    "search": {
+      "label": "Find a restaurant",
+      "q": "Name or keyword",
+      "city": "City",
+      "cuisine": "Cuisine",
+      "anyCity": "Any city",
+      "anyCuisine": "Any cuisine",
+      "submit": "Find a restaurant",
+      "clear": "Clear the search"
+    },
+    "empty": {
+      "title": "No restaurant matches this",
+      "text": "Try a shorter word or fewer filters, or pick a city or a cuisine below.",
+      "all": "Show all restaurants"
+    },
+    "failed": "The restaurants couldn’t be loaded. Please try again in a minute.",
+    "retry": "Try again"
+  },
+  "OpenState": {
+    "open": "Open until {time}",
+    "closed": "{day, select, today {Closed, opens at {time}} tomorrow {Closed, opens tomorrow at {time}} other {Closed, opens {date} at {time}}}",
+    "unknown": "Closed for now"
+  },
+  "Places": {
+    "city": {
+      "budapest": {
+        "title": "Restaurants in Budapest",
+        "description": "Restaurants in Budapest, from wood-fired Hungarian cooking to a wine bar, each with its menu and floor plan.",
+        "intro": "Budapest has a table for every mood: paprika and slow-cooked meat one evening, fresh pasta or a bottle of wine the next. Look at the floor plan before you go, and you’ll know whether to ask for the window or the quiet corner."
+      },
+      "szeged": {
+        "title": "Restaurants in Szeged",
+        "description": "Where to eat in Szeged: compare menus and prices, check the opening hours and see how each room is laid out.",
+        "intro": "Szeged is a university town on the Tisza, so dinner can be a quick pizza or a long evening with friends. It is also fish soup and paprika country. Compare the menus first, then see how each room is laid out."
+      },
+      "gyor": {
+        "title": "Restaurants in Győr",
+        "description": "Restaurants in Győr for a stop between Budapest and Vienna, with opening hours, menus and floor plans.",
+        "intro": "Győr lies about halfway between Budapest and Vienna, where the Rába reaches the Mosoni-Duna. It is a good place to stop for dinner, and the center is small enough to walk. If you come on a Monday, check the opening hours first."
+      },
+      "vienna": {
+        "title": "Restaurants in Vienna",
+        "description": "Restaurants in Vienna with prices in euros, opening hours and a floor plan of each room.",
+        "intro": "In Vienna a coffee can last all afternoon and a glass of wine all evening. Prices here are in euros, and you can read every menu before you sit down. The floor plans show where the bar, the windows and the tables are."
+      }
+    },
+    "cuisine": {
+      "hungarian": {
+        "title": "Hungarian restaurants",
+        "kind": "Hungarian restaurant",
+        "description": "Hungarian restaurants with goulash, paprikash and walnut desserts. See menus, prices and allergens.",
+        "intro": "Goulash, paprikash and something with walnuts to finish: Hungarian cooking is generous and takes its time. Allergens are listed with the dishes, so you can check where there is sour cream or flour."
+      },
+      "italian": {
+        "title": "Italian restaurants",
+        "kind": "Italian restaurant",
+        "description": "Italian restaurants for fresh pasta, pizza and wine, with full menus and prices.",
+        "intro": "Fresh pasta, pizza and a few good wines. Italian cooking doesn’t need many ingredients, so it is worth reading the descriptions: they tell you what ends up on the plate."
+      },
+      "bistro": {
+        "title": "Bistros",
+        "kind": "bistro",
+        "description": "Bistros for breakfast, lunch or a slow dinner. Check opening hours, menus and the room.",
+        "intro": "A bistro is a place to go without a plan: for a late breakfast, a quick lunch or a dinner that turns into a long evening. Check the opening hours, because each one keeps its own rhythm."
+      },
+      "asian": {
+        "title": "Asian restaurants",
+        "kind": "Asian restaurant",
+        "description": "Asian restaurants with dumplings, noodles and dishes from the wok. Menus with prices and allergens.",
+        "intro": "Dumplings, noodles and dishes from a very hot wok. Asia has many kitchens, so start with each restaurant’s own description. If you avoid soy, sesame or peanuts, check the allergens listed with the dishes."
+      },
+      "wine-bar": {
+        "title": "Wine bars",
+        "kind": "wine bar",
+        "description": "Wine bars with wines by the glass and small plates. See the list, the prices and where the bar is.",
+        "intro": "You come for one glass and stay for a second. The menus list wines by the glass and small plates to go with them, and the floor plan shows where the bar is and where the tables are."
+      }
+    }
+  },
+  "Restaurant": {
+    "title": "{name}, {kind} in {city}",
+    "menu": "Menu",
+    "seeMenu": "See the menu",
+    "unavailable": "Not available right now",
+    "allergens": "Contains: {list}",
+    "allergensNote": "The 14 allergens that EU law requires on a menu are listed under each dish that contains them.",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "closures": "Closed on these days",
+    "dayRange": "{from} to {to}",
+    "period": "{opens} to {closes}",
+    "contact": "Address and phone",
+    "map": "Open on OpenStreetMap",
+    "madeUp": "The restaurant is made up, and so are the address and the number. The map shows a public place nearby.",
+    "room": "The room",
+    "roomText": "{count, plural, one {# table} other {# tables}}, the largest for {max} people. The number on a table is its name, so you can ask for it.",
+    "planLabel": "Floor plan of {name}",
+    "dayPair": "{from} and {to}",
+    "shareImageAlt": "{name} and its floor plan"
+  },
+  "Allergens": {
+    "celery": "celery",
+    "crustaceans": "crustaceans",
+    "eggs": "eggs",
+    "fish": "fish",
+    "gluten": "gluten",
+    "lupin": "lupin",
+    "milk": "milk",
+    "molluscs": "mollusks",
+    "mustard": "mustard",
+    "nuts": "nuts",
+    "peanuts": "peanuts",
+    "sesame": "sesame",
+    "soy": "soy",
+    "sulphites": "sulfites"
+  },
+  "About": {
+    "title": "About SmartDine",
+    "description": "What SmartDine is, what works today and how it is built with Next.js, NestJS and PostgreSQL.",
+    "lead": "SmartDine is a portfolio project: a platform where guests choose a restaurant by its floor plan, and restaurants run their tables and kitchen from the same plan.",
+    "madeUp": {
+      "title": "None of the restaurants are real",
+      "text": "Their names, menus, addresses and phone numbers are made up. The photos are in the public domain and show other places."
+    },
+    "today": {
+      "title": "What works today",
+      "text": "You can browse restaurants by city and cuisine, read their menus, check when they are open and look at their floor plans, in English and Hungarian. Booking, ordering by phone and the screens for staff come next."
+    },
+    "built": {
+      "title": "How it is built",
+      "web": "<b>The website</b> runs on Next.js. A restaurant’s page is created on its first visit and then cached, so it loads fast and its text is there even without JavaScript.",
+      "api": "<b>The API</b> is a separate NestJS service. It shares one set of Zod schemas with the website, so both agree on what the data looks like.",
+      "data": "<b>The data</b> is in PostgreSQL. Row-level security in the database keeps restaurants away from each other’s rows.",
+      "plan": "<b>The floor plans</b> are drawn as SVG from coordinates in centimeters, so the tables are to scale."
+    },
+    "code": "See the code on GitHub"
+  },
+  "Privacy": {
+    "title": "Privacy",
+    "description": "SmartDine has no accounts, analytics or ads. This page lists its two cookies and the services it runs on.",
+    "lead": "In short: there are no accounts, no analytics and no ads here. SmartDine’s database holds nothing about you.",
+    "cookies": {
+      "title": "Two cookies",
+      "text": "Each one is set only when you choose something in the menu, and lasts a year. They hold nothing but that choice, so there is no consent banner. You can delete them in your browser at any time.",
+      "locale": "The language you chose: English or Hungarian.",
+      "theme": "The theme you chose: light, dark or the same as your device."
+    },
+    "search": {
+      "title": "Searches",
+      "text": "What you search for becomes part of the page’s address, so it can appear in our host’s request logs. We don’t save it anywhere else."
+    },
+    "services": {
+      "title": "Who runs the servers",
+      "vercel": "Hosts the website and the API. Like any host, it sees your IP address and the pages you ask for, and keeps logs for a limited time.",
+      "neon": "Hosts the database. For now it holds only the made-up restaurants.",
+      "upstash": "Runs a Redis store that the servers use to talk to each other. It holds nothing about visitors."
+    },
+    "links": {
+      "title": "Links to other sites",
+      "text": "The map and code links lead to OpenStreetMap and GitHub, where their own privacy rules apply. Nothing is loaded from them until you follow a link."
+    },
+    "changes": {
+      "title": "What will change",
+      "text": "Accounts and bookings are planned. This page will describe them before they start.",
+      "updated": "Last updated on {date}"
     }
   }
 }

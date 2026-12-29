@@ -54,7 +54,7 @@ describe('locale detection', () => {
 
   it('keeps the other headers of the response', () => {
     const response = proxy(new NextRequest('http://localhost:3000/hu'));
-    expect(response.headers.get('link')).toContain('hreflang="hu"');
+    expect(response.headers.get('x-middleware-next')).toBe('1');
   });
 
   it('handles unknown files under /hu, but not elsewhere', () => {

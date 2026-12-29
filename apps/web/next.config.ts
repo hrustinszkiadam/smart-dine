@@ -17,6 +17,7 @@ export default function config(phase: string): NextConfig {
     agentRules: false,
     cacheComponents: true,
     partialPrefetching: true,
+    images: { formats: ['image/avif', 'image/webp'] },
     experimental: { globalNotFound: true, agentUpgrade: false },
     async rewrites() {
       // A root-level file name would otherwise be read as a locale and get an empty 404 page.

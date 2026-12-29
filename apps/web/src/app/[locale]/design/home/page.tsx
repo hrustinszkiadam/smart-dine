@@ -1,20 +1,17 @@
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
-import type { PlanTable } from '@/features/floor-plan/types';
-import { DemoInvitation } from '@/features/home/demo-invitation';
-import { Hero } from '@/features/home/hero';
+import { BookingHero } from '@/features/home/booking-hero';
+import { FreeTimes } from '@/features/home/free-times';
 import { RestaurantShowcase } from '@/features/home/restaurant-showcase';
+import { SampleDemo } from '@/features/home/sample-demo';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   sampleBookingTimes,
-  sampleFloor,
   sampleNow,
-  sampleOrder,
   sampleRestaurants,
   sampleRoom,
   sampleTables,
   sampleTakenTables,
-  sampleTickets,
   sampleVenue,
 } from '@/samples/samples';
 import { designLinks } from '../links';
@@ -26,29 +23,17 @@ function dayAfter(date: string, days: number) {
 }
 
 export default function HomeMockupPage() {
-  const t = useTranslations('Home.demo');
+  const t = useTranslations('Home');
   const locale = useLocale();
   const cities = new Map(
     sampleRestaurants.map(({ city }) => [city.en, city[locale]]),
   );
-  const staffTables: PlanTable[] = sampleTables.map((table) => {
-    const state = sampleFloor.find(({ label }) => label === table.label)!;
-    return {
-      table,
-      status: state.status,
-      detail: state.status === 'reserved' ? state.time : undefined,
-      longDetail: state.guests
-        ? t('guests', { count: state.guests })
-        : undefined,
-    };
-  });
-  const ticket = sampleTickets.find(({ id }) => id === 't2')!;
 
   return (
     <>
       <SiteHeader links={designLinks} />
       <main>
-        <Hero
+        <BookingHero
           search={{
             cities: [...cities].map(([value, label]) => ({ value, label })),
             days: Array.from({ length: 7 }, (_, index) =>
@@ -74,20 +59,38 @@ export default function HomeMockupPage() {
           bookingHref={designLinks.booking}
         />
         <RestaurantShowcase
-          restaurants={sampleRestaurants.map((restaurant) => ({
-            ...restaurant,
-            freeTimes: restaurant.freeTimes.filter(
-              (time) => time > sampleNow.time,
-            ),
-          }))}
-          bookingHref={designLinks.booking}
+          title={t('restaurants.title')}
+          empty={t('restaurants.empty')}
+          restaurants={sampleRestaurants.map(
+            ({
+              city,
+              cuisine,
+              summary,
+              photo,
+              photoAlt,
+              freeTimes,
+              ...rest
+            }) => ({
+              ...rest,
+              city: city[locale],
+              cuisine: cuisine[locale],
+              summary: { text: summary[locale], locale },
+              photo: { src: photo, alt: { text: photoAlt[locale], locale } },
+              now: (
+                <FreeTimes
+                  slug={rest.slug}
+                  name={rest.name}
+                  times={freeTimes.filter((time) => time > sampleNow.time)}
+                  bookingHref={designLinks.booking}
+                />
+              ),
+            }),
+          )}
         />
-        <DemoInvitation
-          venueName={sampleVenue.name}
+        <SampleDemo
+          title={t('demo.title')}
+          lead={t('demo.lead', { name: sampleVenue.name })}
           demoHref={designLinks.demo}
-          floor={{ room: sampleRoom, tables: staffTables }}
-          order={{ table: '12', lines: sampleOrder }}
-          ticket={{ ...ticket, language: 'hu' }}
         />
       </main>
       <SiteFooter links={designLinks} />

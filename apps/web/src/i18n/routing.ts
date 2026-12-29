@@ -5,6 +5,8 @@ export const routing = defineRouting({
   locales,
   defaultLocale,
   localePrefix: 'as-needed',
+  // pageMetadata() writes them, with the site's own address
+  alternateLinks: false,
   localeCookie: {
     name: 'locale',
     maxAge: 60 * 60 * 24 * 365,

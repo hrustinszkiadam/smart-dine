@@ -1,4 +1,5 @@
-// Made-up data for the design mockups under /design. Real screens get theirs from the API.
+// Made-up data for the mockups under /design and the picture of the screens on the home page.
+// Real screens get theirs from the API.
 import type {
   FloorTable,
   Locale,

@@ -1,25 +1,27 @@
-import type { Room } from '@smartdine/contracts';
+import type { Locale, Money, Room } from '@smartdine/contracts';
 import { TriangleAlert } from 'lucide-react';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { FloorPreview } from '@/features/floor-plan/floor-preview';
 import { sitePage } from '@/components/site/styles';
 import { Button } from '@/components/ui/button';
 import type { PlanTable } from '@/features/floor-plan/types';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
-import type { Locale } from '@smartdine/contracts';
-import { FloorPreview } from './floor-preview';
+import { formatMoney } from '@/lib/money';
 
 export interface DemoInvitationProps {
-  venueName: string;
-  demoHref: string;
+  title: string;
+  lead: string;
+  /** Without it, the section is only a picture of the screens. */
+  demoHref?: string;
   floor: { room: Room; tables: PlanTable[] };
   order: {
     table: string;
     lines: {
       quantity: number;
       name: Record<Locale, string>;
-      price: { amount: number; currency: string };
+      price: Money;
     }[];
   };
   /** Item texts are in the restaurant's language. */
@@ -38,7 +40,8 @@ export interface DemoInvitationProps {
 }
 
 export function DemoInvitation({
-  venueName,
+  title,
+  lead,
   demoHref,
   floor,
   order,
@@ -56,13 +59,15 @@ export function DemoInvitation({
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
           <div className="flex flex-col gap-2">
             <h2 id="demo-title" className="type-heading">
-              {t('title')}
+              {title}
             </h2>
-            <p className="max-w-[60ch]">{t('lead', { name: venueName })}</p>
+            <p className="max-w-[60ch]">{lead}</p>
           </div>
-          <Button asChild variant="secondary" size="lg" className="shrink-0">
-            <Link href={demoHref}>{t('open')}</Link>
-          </Button>
+          {demoHref && (
+            <Button asChild variant="secondary" size="lg" className="shrink-0">
+              <Link href={demoHref}>{t('open')}</Link>
+            </Button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,3.5fr)_minmax(0,3.5fr)]">
@@ -110,13 +115,6 @@ function View({
 function Order({ order }: { order: DemoInvitationProps['order'] }) {
   const t = useTranslations('Home.demo');
   const locale = useLocale();
-  const format = useFormatter();
-  const money = (amount: number, currency: string) =>
-    format.number(amount / 100, {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    });
   const total = order.lines.reduce(
     (sum, { quantity, price }) => sum + quantity * price.amount,
     0,
@@ -133,7 +131,10 @@ function Order({ order }: { order: DemoInvitationProps['order'] }) {
             <span className="w-6 shrink-0 tabular-nums">{quantity}×</span>
             <span className="flex-1">{name[locale]}</span>
             <span className="whitespace-nowrap tabular-nums">
-              {money(quantity * price.amount, price.currency)}
+              {formatMoney(
+                { ...price, amount: quantity * price.amount },
+                locale,
+              )}
             </span>
           </li>
         ))}
@@ -142,7 +143,7 @@ function Order({ order }: { order: DemoInvitationProps['order'] }) {
         <p className="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
           <span>{t('total')}</span>
           <span className="tabular-nums">
-            {money(total, order.lines[0].price.currency)}
+            {formatMoney({ ...order.lines[0].price, amount: total }, locale)}
           </span>
         </p>
       )}

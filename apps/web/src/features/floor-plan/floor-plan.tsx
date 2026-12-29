@@ -3,7 +3,7 @@
 import type { FloorTable, Room } from '@smartdine/contracts';
 import { Maximize, Minus, Plus, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import {
   boundsOf,
@@ -39,6 +39,14 @@ interface FloorPlanProps {
   label: string;
   isSelectable?: (item: PlanTable) => boolean;
   className?: string;
+  /** Takes the height of its parent instead of the room's proportions. */
+  fill?: boolean;
+  /** The zoom buttons. Without them, only a way back shows while zoomed. */
+  controls?: boolean;
+  /** Puts them over the corner of the plan, with only "zoom in" until zoomed. */
+  overlayControls?: boolean | 'left';
+  /** Puts a plan that is lower than its box at the top instead of the middle. */
+  align?: 'top';
 }
 
 export function FloorPlan({
@@ -49,12 +57,16 @@ export function FloorPlan({
   label,
   isSelectable = isAvailable,
   className,
+  fill = false,
+  controls = true,
+  overlayControls = false,
+  align,
 }: FloorPlanProps) {
   const t = useTranslations('FloorPlan');
   const describe = useDescribeTable();
   const id = useId();
   const bounds = useMemo(() => boundsOf(room.outline, 12), [room]);
-  const plan = usePlanView(bounds);
+  const plan = usePlanView(bounds, align);
   const { scale, x, y } = plan.view;
   const [focusedId, setFocusedId] = useState<string>();
 
@@ -124,14 +136,29 @@ export function FloorPlan({
     if (selected) plan.reveal(reachOf(selected));
   };
 
+  const zoomInButton = useRef<HTMLButtonElement>(null);
+  // The focus must not vanish together with a button that is no longer needed
+  const keepFocus = () => {
+    const button = document.activeElement;
+    requestAnimationFrame(() => {
+      if (button && !button.isConnected) zoomInButton.current?.focus();
+    });
+  };
+  const showsReset = !overlayControls || plan.zoomed;
+
   return (
-    <div className={cn('flex w-full flex-col gap-2', className)}>
+    <div className={cn('relative flex w-full flex-col gap-2', className)}>
       <div
         ref={plan.ref}
         {...plan.handlers}
-        style={{ aspectRatio: `${bounds.width} / ${bounds.height}` }}
+        style={
+          fill
+            ? undefined
+            : { aspectRatio: `${bounds.width} / ${bounds.height}` }
+        }
         className={cn(
           'relative min-h-64 w-full overflow-hidden',
+          fill && 'flex-1',
           plan.zoomed
             ? 'cursor-grab touch-none active:cursor-grabbing'
             : 'touch-pan-y',
@@ -182,19 +209,22 @@ export function FloorPlan({
                     tabIndex={tableId === tabStop ? 0 : -1}
                     // The drawing has its own ring: an outline would shrink with the plan's scale
                     className={cn(
-                      'group outline-none',
+                      'group transition-opacity duration-200 outline-none',
+                      item.dimmed && 'opacity-45',
                       enabled && 'cursor-pointer',
                     )}
                     onClick={() => select(item)}
                     onKeyDown={(event) => onKeyDown(event, item)}
                     onFocus={() => onFocus(item)}
                   >
-                    <TableDrawing
-                      item={item}
-                      selected={tableId === selectedId}
-                      scale={scale}
-                      hatch={`${id}${item.table.id}`}
-                    />
+                    <g aria-hidden>
+                      <TableDrawing
+                        item={item}
+                        selected={tableId === selectedId}
+                        scale={scale}
+                        hatch={`${id}${item.table.id}`}
+                      />
+                    </g>
                   </g>
                 );
               })}
@@ -203,26 +233,52 @@ export function FloorPlan({
         </svg>
       </div>
 
-      <div className="flex justify-end gap-2">
-        <PlanButton
-          icon={Minus}
-          label={t('zoomOut')}
-          disabled={!plan.zoomed}
-          onClick={() => zoomByButton(1 / ZOOM_STEP)}
-        />
-        <PlanButton
-          icon={Plus}
-          label={t('zoomIn')}
-          disabled={plan.atMax}
-          onClick={() => zoomByButton(ZOOM_STEP)}
-        />
-        <PlanButton
-          icon={Maximize}
-          label={t('fit')}
-          disabled={!plan.zoomed}
-          onClick={plan.fit}
-        />
-      </div>
+      {(controls || plan.zoomed) && (
+        <div
+          className={cn(
+            'flex justify-end gap-2',
+            overlayControls && 'absolute bottom-0',
+            overlayControls === 'left' ? 'left-0' : 'right-0',
+          )}
+        >
+          {controls && showsReset && (
+            <PlanButton
+              icon={Minus}
+              label={t('zoomOut')}
+              disabled={!plan.zoomed}
+              onClick={() => {
+                keepFocus();
+                zoomByButton(1 / ZOOM_STEP);
+              }}
+            />
+          )}
+          {controls && (
+            <PlanButton
+              ref={zoomInButton}
+              icon={Plus}
+              label={t('zoomIn')}
+              disabled={plan.atMax}
+              // "Zoom in" stays in the corner while the others appear beside it
+              className={cn(
+                overlayControls &&
+                  (overlayControls === 'left' ? 'order-first' : 'order-last'),
+              )}
+              onClick={() => zoomByButton(ZOOM_STEP)}
+            />
+          )}
+          {showsReset && (
+            <PlanButton
+              icon={Maximize}
+              label={t('fit')}
+              disabled={!plan.zoomed}
+              onClick={() => {
+                keepFocus();
+                plan.fit();
+              }}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -232,7 +288,11 @@ function PlanButton({
   label,
   disabled,
   onClick,
+  ref,
+  className,
 }: {
+  ref?: React.Ref<HTMLButtonElement>;
+  className?: string;
   icon: LucideIcon;
   label: string;
   disabled: boolean;
@@ -240,13 +300,17 @@ function PlanButton({
 }) {
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={label}
       title={label}
       // aria-disabled keeps the focus on the button that just reached a limit
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}
-      className="inline-flex size-12 items-center justify-center rounded-md border-2 border-wall bg-surface text-ink transition-colors duration-200 hover:bg-sunken aria-disabled:cursor-not-allowed aria-disabled:text-muted aria-disabled:opacity-60"
+      className={cn(
+        'inline-flex size-12 items-center justify-center rounded-md border-2 border-wall bg-surface text-ink transition-colors duration-200 hover:bg-sunken aria-disabled:cursor-not-allowed aria-disabled:text-muted aria-disabled:opacity-60',
+        className,
+      )}
     >
       <Icon aria-hidden size={20} strokeWidth={1.75} />
     </button>

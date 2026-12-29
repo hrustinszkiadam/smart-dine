@@ -130,7 +130,7 @@ export function boundsOf(points: readonly Point[], padding = 0): Box {
   };
 }
 
-export function fitView(bounds: Box, screen: Size): View {
+export function fitView(bounds: Box, screen: Size, align?: 'top'): View {
   const scale = Math.min(
     screen.width / bounds.width,
     screen.height / bounds.height,
@@ -138,7 +138,9 @@ export function fitView(bounds: Box, screen: Size): View {
   return {
     scale,
     x: (screen.width - bounds.width * scale) / 2 - bounds.x * scale,
-    y: (screen.height - bounds.height * scale) / 2 - bounds.y * scale,
+    y:
+      (align === 'top' ? 0 : (screen.height - bounds.height * scale) / 2) -
+      bounds.y * scale,
   };
 }
 
@@ -146,22 +148,28 @@ const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
 /** Centers a plan that is smaller than the screen, and stops a larger one at its edges. */
-export function clampView(view: View, bounds: Box, screen: Size): View {
+export function clampView(
+  view: View,
+  bounds: Box,
+  screen: Size,
+  align?: 'top',
+): View {
   const axis = (
     offset: number,
     start: number,
     length: number,
     room: number,
+    atStart = false,
   ) => {
     const content = length * view.scale;
     const left = start * view.scale;
-    if (content <= room) return (room - content) / 2 - left;
+    if (content <= room) return (atStart ? 0 : (room - content) / 2) - left;
     return clamp(offset, room - content - left, -left);
   };
   return {
     scale: view.scale,
     x: axis(view.x, bounds.x, bounds.width, screen.width),
-    y: axis(view.y, bounds.y, bounds.height, screen.height),
+    y: axis(view.y, bounds.y, bounds.height, screen.height, align === 'top'),
   };
 }
 

@@ -19,6 +19,15 @@ export function RoomDrawing({ room, scale, labels }: RoomDrawingProps) {
   return (
     <g aria-hidden>
       <path d={outline} className="fill-surface" />
+      {of('bar', 'kitchen').map((feature, index) => (
+        <Block
+          key={index}
+          feature={feature}
+          label={labels[feature.kind as 'bar' | 'kitchen']}
+          fontSize={labelPixels(scale).detail / scale}
+          outline={room.outline}
+        />
+      ))}
       <path
         d={outline}
         fill="none"
@@ -33,15 +42,6 @@ export function RoomDrawing({ room, scale, labels }: RoomDrawingProps) {
       />
       {of('window', 'door').map((feature, index) => (
         <Opening key={index} feature={feature} outline={room.outline} />
-      ))}
-      {of('bar', 'kitchen').map((feature, index) => (
-        <Block
-          key={index}
-          feature={feature}
-          label={labels[feature.kind as 'bar' | 'kitchen']}
-          fontSize={labelPixels(scale).detail / scale}
-          outline={room.outline}
-        />
       ))}
       {of('plant').map((feature, index) => (
         <Plant key={index} feature={feature} />

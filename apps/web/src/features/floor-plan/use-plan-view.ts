@@ -13,19 +13,19 @@ import {
 const DRAG_THRESHOLD = 6;
 const UNMEASURED: Size = { width: 800, height: 560 };
 
-export function usePlanView(bounds: Box) {
+export function usePlanView(bounds: Box, align?: 'top') {
   const ref = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<Size>();
   // Without a view of their own the visitor sees the whole room, also after a resize
   const [chosen, setChosen] = useState<View>();
 
   const screen = measured ?? UNMEASURED;
-  const fitted = fitView(bounds, screen);
+  const fitted = fitView(bounds, screen, align);
   const limits = {
     min: fitted.scale,
     max: Math.max(fitted.scale * 2, 1.6),
   };
-  const view = chosen ? clampView(chosen, bounds, screen) : fitted;
+  const view = chosen ? clampView(chosen, bounds, screen, align) : fitted;
   const zoomed = view.scale > fitted.scale * 1.001;
 
   const latest = useRef({ view, screen, limits, bounds });
@@ -33,16 +33,20 @@ export function usePlanView(bounds: Box) {
     latest.current = { view, screen, limits, bounds };
   });
 
-  const move = useCallback((next: (view: View) => View) => {
-    const current = latest.current;
-    const target = clampView(
-      next(current.view),
-      current.bounds,
-      current.screen,
-    );
-    current.view = target;
-    setChosen(target.scale > current.limits.min * 1.001 ? target : undefined);
-  }, []);
+  const move = useCallback(
+    (next: (view: View) => View) => {
+      const current = latest.current;
+      const target = clampView(
+        next(current.view),
+        current.bounds,
+        current.screen,
+        align,
+      );
+      current.view = target;
+      setChosen(target.scale > current.limits.min * 1.001 ? target : undefined);
+    },
+    [align],
+  );
 
   const zoom = useCallback(
     (factor: number, anchor?: Point) => {

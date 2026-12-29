@@ -29,6 +29,18 @@ function Top({
   );
 }
 
+const CLEARANCE = 5;
+const MIN_BADGE_TABLE = 38;
+
+/** Estimated width in the narrow label face, as there is no DOM to measure on the server. */
+function textWidth(value: string, size: number) {
+  return [...value].reduce(
+    (sum, char) =>
+      sum + size * (/[ :′]/.test(char) ? 0.25 : char === 'm' ? 0.7 : 0.48),
+    0,
+  );
+}
+
 interface TableDrawingProps {
   item: PlanTable;
   selected: boolean;
@@ -37,7 +49,7 @@ interface TableDrawingProps {
 }
 
 export function TableDrawing({
-  item: { table, status, detail, lateText },
+  item: { table, status, detail, shortDetail, lateText, lateShort },
   selected,
   scale,
   hatch,
@@ -52,39 +64,57 @@ export function TableDrawing({
   const width = space.width * scale;
   const height = space.height * scale;
   const size = labelPixels(scale);
-  // Digits of the narrow label face are about half as wide as they are tall
-  const textWidth = (value: string) => value.length * size.detail * 0.5;
   const gap = size.detail * 0.3;
-  const detailWidth = detail ? textWidth(detail) : 0;
-  const lineWidth = detailWidth + (Icon ? size.detail + gap : 0);
+  const iconWidth = size.detail + gap;
   const roomForLine = height >= size.label + size.detail + 6;
-  const showDetail = Boolean(detail) && roomForLine && width >= lineWidth + gap;
+  // A round table is narrower at the foot of the second line than across its middle
+  const foot = size.label * 0.55 + size.detail * 0.36;
+  const lineRoom =
+    table.shape === 'round'
+      ? 2 * Math.sqrt(Math.max(0, (width / 2) ** 2 - foot ** 2))
+      : width;
+  const fits = (lineWidth: number, clearance = CLEARANCE) =>
+    roomForLine && lineWidth <= lineRoom - clearance * 2;
+
+  // The number comes before the icon, which can move to the table's corner
+  const value = [detail, shortDetail].find(
+    // Better a number close to the edge than none
+    (option) => option && fits(textWidth(option, size.detail), 2),
+  );
   const showIcon =
-    Boolean(Icon) && roomForLine && width >= size.detail + gap * 2;
-  const secondLine = showDetail || showIcon;
+    Boolean(Icon) &&
+    fits(value ? iconWidth + textWidth(value, size.detail) : size.detail);
+  const secondLine = Boolean(value) || showIcon;
 
   // Offsets from the table's center, in screen pixels
   let labelY = secondLine ? -size.detail * 0.6 : 0;
   let lineY = size.label * 0.55;
 
-  const tag = {
-    width: textWidth(lateText ?? '') + 8,
-    height: size.detail + 4,
-  };
-  // The tag sits on the top edge, so the lettering may have to move down
+  const tagHeight = size.detail + 4;
+  const tagWidth = (words: string) => textWidth(words, size.detail) + 8;
+  // A tag on the top edge, so the lettering may have to move down
   const shift = Math.max(
     0,
-    tag.height / 2 + 3 - height / 2 - (labelY - size.label * 0.4),
+    tagHeight / 2 + 3 - height / 2 - (labelY - size.label * 0.4),
   );
   const bottom = secondLine ? lineY + size.detail / 2 : size.label * 0.4;
-  const showTag =
-    Boolean(lateText) && width >= tag.width && bottom + shift <= height / 2;
-  if (showTag) {
+  const tagInside =
+    Boolean(lateText) &&
+    width >= tagWidth(lateText!) &&
+    bottom + shift <= height / 2;
+  if (tagInside) {
     labelY += shift;
     lineY += shift;
   }
+  const tag = lateText && {
+    text: tagInside ? lateText : (lateShort ?? lateText),
+    y: tagInside ? 0 : -(tagHeight / 2 + 2),
+  };
 
-  const lineStart = table.x - px((showDetail ? lineWidth : size.detail) / 2);
+  const textShift = showIcon ? iconWidth / 2 : 0;
+  const lineWidth = value
+    ? textShift * 2 + textWidth(value, size.detail)
+    : size.detail;
   const small = Math.min(width, height) < 48;
   const hatchGap = px(small ? 5 : 8);
 
@@ -92,11 +122,9 @@ export function TableDrawing({
     x: table.shape === 'round' ? space.width * 0.36 : space.width / 2,
     y: table.shape === 'round' ? space.height * 0.36 : space.height / 2,
   };
-  // A long table has no chairs at its ends, so the mark fits there
-  const mark =
-    table.shape === 'rectangle' && space.width > space.height
-      ? { x: table.x - corner.x, y: table.y }
-      : { x: table.x - corner.x - px(3), y: table.y - corner.y - px(3) };
+  // On a tiny table a badge would cover the number, and the color already tells
+  const showBadge =
+    !showIcon && (selected || Math.min(width, height) >= MIN_BADGE_TABLE);
 
   return (
     <>
@@ -188,7 +216,7 @@ export function TableDrawing({
         </text>
         {showIcon && Icon && (
           <Icon
-            x={lineStart}
+            x={table.x - px(lineWidth / 2)}
             y={table.y + px(lineY - size.detail / 2)}
             width={px(size.detail)}
             height={px(size.detail)}
@@ -197,19 +225,20 @@ export function TableDrawing({
             stroke="currentColor"
           />
         )}
-        {showDetail && (
+        {value && (
           <text
-            x={lineStart + px(showIcon ? size.detail + gap : 0)}
+            x={table.x + px(textShift)}
             y={table.y + px(lineY)}
             fontSize={px(size.detail)}
+            textAnchor="middle"
             dominantBaseline="central"
           >
-            {detail}
+            {value}
           </text>
         )}
       </g>
 
-      {!showIcon && Icon && (
+      {showBadge && Icon && (
         <g
           transform={`translate(${table.x + corner.x + px(3)} ${table.y - corner.y - px(3)})`}
         >
@@ -229,16 +258,16 @@ export function TableDrawing({
           />
         </g>
       )}
-      {showTag ? (
+      {tag && (
         <g
-          transform={`translate(${table.x} ${table.y - space.height / 2})`}
+          transform={`translate(${table.x} ${table.y - space.height / 2 + px(tag.y)})`}
           className="type-label tabular-nums select-none"
         >
           <rect
-            x={px(-tag.width / 2)}
-            y={px(-tag.height / 2)}
-            width={px(tag.width)}
-            height={px(tag.height)}
+            x={px(-tagWidth(tag.text) / 2)}
+            y={px(-tagHeight / 2)}
+            width={px(tagWidth(tag.text))}
+            height={px(tagHeight)}
             rx={px(4)}
             className="fill-danger"
           />
@@ -248,26 +277,9 @@ export function TableDrawing({
             dominantBaseline="central"
             className="fill-on-danger"
           >
-            {lateText}
+            {tag.text}
           </text>
         </g>
-      ) : (
-        lateText && (
-          <g transform={`translate(${mark.x} ${mark.y})`}>
-            <circle
-              r={px(8)}
-              strokeWidth={1.5}
-              vectorEffect="non-scaling-stroke"
-              className="fill-danger stroke-surface"
-            />
-            <path
-              d={`M0,${px(-4)}V${px(1)}M0,${px(4)}v0`}
-              strokeWidth={px(2.5)}
-              strokeLinecap="round"
-              className="stroke-on-danger"
-            />
-          </g>
-        )
       )}
     </>
   );

@@ -20,38 +20,27 @@ import {
   integer,
   jsonb,
   pgPolicy,
-  pgRole,
   pgTable,
   smallint,
   text,
   time,
-  timestamp,
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-
-const appRole = pgRole('smartdine_app').existing();
-
-const moment = (name: string) => timestamp(name, { withTimezone: true });
-const id = () => uuid().primaryKey().defaultRandom();
-const updatedAt = () =>
-  moment('updated_at')
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date());
+import { appRole, createdAt, id, moment, updatedAt } from './columns.js';
 
 /** Everyone reads what belongs to a published restaurant. Only the restaurant itself changes it. */
 const publicContentPolicies = (table: string) => [
   pgPolicy(`${table}_read`, {
     for: 'select',
     to: appRole,
-    using: sql`restaurant_id = app_restaurant_id() OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)`,
+    using: sql`restaurant_id = (SELECT app_restaurant_id()) OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)`,
   }),
   pgPolicy(`${table}_write`, {
     for: 'all',
     to: appRole,
-    using: sql`restaurant_id = app_restaurant_id()`,
-    withCheck: sql`restaurant_id = app_restaurant_id()`,
+    using: sql`restaurant_id = (SELECT app_restaurant_id())`,
+    withCheck: sql`restaurant_id = (SELECT app_restaurant_id())`,
   }),
 ];
 
@@ -80,7 +69,7 @@ export const restaurants = pgTable(
     room: jsonb().$type<Room>().notNull(),
     isPublished: boolean('is_published').notNull().default(false),
     demoExpiresAt: moment('demo_expires_at'),
-    createdAt: moment('created_at').notNull().defaultNow(),
+    createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (table) => [
@@ -99,18 +88,18 @@ export const restaurants = pgTable(
     pgPolicy('restaurants_read', {
       for: 'select',
       to: appRole,
-      using: sql`is_published OR id = app_restaurant_id()`,
+      using: sql`is_published OR id = (SELECT app_restaurant_id())`,
     }),
     pgPolicy('restaurants_update', {
       for: 'update',
       to: appRole,
-      using: sql`id = app_restaurant_id()`,
-      withCheck: sql`id = app_restaurant_id()`,
+      using: sql`id = (SELECT app_restaurant_id())`,
+      withCheck: sql`id = (SELECT app_restaurant_id())`,
     }),
   ],
 );
 
-const restaurantId = () =>
+export const restaurantId = () =>
   uuid('restaurant_id')
     .notNull()
     .references(() => restaurants.id, { onDelete: 'cascade' });

@@ -1,21 +1,32 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createEmptyDatabase } from '../test/database.js';
+import { newRestaurant } from '../test/restaurant.js';
+import { addMember } from '../test/user.js';
 import { createDatabase } from './client.js';
 import { runMigrations } from './migrate.js';
-import { withTenant } from './tenant.js';
-
-const restaurantA = '00000000-0000-4000-8000-00000000000a';
-const restaurantB = '00000000-0000-4000-8000-00000000000b';
-const asA = { userId: null, restaurantId: restaurantA };
+import { restaurants } from './schema/index.js';
+import { type Tenant, withTenant } from './tenant.js';
 
 let database: ReturnType<typeof createDatabase>;
+let restaurantA: string;
+let restaurantB: string;
+let asA: Tenant;
+let asB: Tenant;
 
 beforeAll(async () => {
   const url = await createEmptyDatabase();
   await runMigrations(url);
   database = createDatabase(url);
   database.pool.options.max = 1;
+  const added = await database.db
+    .insert(restaurants)
+    .values([newRestaurant('a'), newRestaurant('b')])
+    .returning({ id: restaurants.id });
+  restaurantA = added[0]!.id;
+  restaurantB = added[1]!.id;
+  asA = await addMember(database.db, restaurantA);
+  asB = await addMember(database.db, restaurantB);
 
   await database.pool.query(`
     CREATE TABLE notes (restaurant_id uuid NOT NULL, body text NOT NULL);
@@ -46,6 +57,17 @@ describe('withTenant', () => {
     );
 
     expect(rows).toEqual([{ body: 'a' }]);
+  });
+
+  it('gives nothing to someone who only names the restaurant', async () => {
+    for (const userId of [null, asB.userId]) {
+      const { rows } = await withTenant(
+        database.db,
+        { userId, restaurantId: restaurantA },
+        (tx) => tx.execute(sql`SELECT body FROM notes`),
+      );
+      expect(rows).toEqual([]);
+    }
   });
 
   it('cannot update the rows of another restaurant', async () => {
@@ -79,7 +101,7 @@ describe('withTenant', () => {
 
     const during = await withTenant(
       database.db,
-      { userId: restaurantB, restaurantId: restaurantA },
+      asA,
       async (tx) => (await tx.execute(session)).rows[0],
     );
     const after = (await database.db.execute(session)).rows[0];
@@ -87,7 +109,7 @@ describe('withTenant', () => {
     expect(during).toMatchObject({
       pid: before?.['pid'],
       role: 'smartdine_app',
-      parsedUserId: restaurantB,
+      parsedUserId: asA.userId,
       parsedRestaurantId: restaurantA,
     });
     expect(after).toEqual({

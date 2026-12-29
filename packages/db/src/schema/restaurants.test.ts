@@ -2,9 +2,10 @@ import { getTableName } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createEmptyDatabase } from '../../test/database.js';
 import { newRestaurant } from '../../test/restaurant.js';
+import { addMember } from '../../test/user.js';
 import { createDatabase } from '../client.js';
 import { runMigrations } from '../migrate.js';
-import { withTenant } from '../tenant.js';
+import { type Tenant, withTenant } from '../tenant.js';
 import {
   closures,
   menuCategories,
@@ -18,6 +19,8 @@ let database: ReturnType<typeof createDatabase>;
 let published: string;
 let hidden: string;
 let other: string;
+let asPublished: Tenant;
+let asHidden: Tenant;
 
 const guest = { userId: null, restaurantId: null };
 const children = [closures, menuItems, menuCategories, openingHours, tables];
@@ -65,6 +68,8 @@ beforeAll(async () => {
   published = await addRestaurant('published', true);
   other = await addRestaurant('other', true);
   hidden = await addRestaurant('hidden', false);
+  asPublished = await addMember(database.db, published);
+  asHidden = await addMember(database.db, hidden);
 });
 
 afterAll(async () => {
@@ -98,10 +103,8 @@ describe('row-level security', () => {
   });
 
   it('shows a hidden restaurant to itself', async () => {
-    const rows = await withTenant(
-      database.db,
-      { userId: null, restaurantId: hidden },
-      (tx) => tx.select({ id: restaurants.id }).from(restaurants),
+    const rows = await withTenant(database.db, asHidden, (tx) =>
+      tx.select({ id: restaurants.id }).from(restaurants),
     );
 
     expect(rows).toContainEqual({ id: hidden });
@@ -110,7 +113,6 @@ describe('row-level security', () => {
   it.each(children.map((table) => [getTableName(table), table] as const))(
     'protects %s',
     async (_name, table) => {
-      const asPublished = { userId: null, restaurantId: published };
       const visible = await withTenant(database.db, guest, (tx) =>
         tx.select({ restaurantId: table.restaurantId }).from(table),
       );
@@ -129,14 +131,11 @@ describe('row-level security', () => {
   );
 
   it('stops one restaurant from changing another', async () => {
-    const rows = await withTenant(
-      database.db,
-      { userId: null, restaurantId: published },
-      (tx) =>
-        tx
-          .update(restaurants)
-          .set({ name: 'Changed' })
-          .returning({ id: restaurants.id }),
+    const rows = await withTenant(database.db, asPublished, (tx) =>
+      tx
+        .update(restaurants)
+        .set({ name: 'Changed' })
+        .returning({ id: restaurants.id }),
     );
 
     expect(rows).toEqual([{ id: published }]);

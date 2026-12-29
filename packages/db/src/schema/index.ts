@@ -1,1 +1,10 @@
-export * from './restaurants.js';
+export * from './auth.js';
+export * from './bookings.js';
+export {
+  closures,
+  menuCategories,
+  menuItems,
+  openingHours,
+  restaurants,
+  tables,
+} from './restaurants.js';

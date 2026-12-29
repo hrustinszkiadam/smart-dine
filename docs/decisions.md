@@ -6,9 +6,13 @@ Where the build differs from the original plan, and why.
 
 `docker-compose.yml` starts PostgreSQL and Redis, so a new developer needs nothing else. If PostgreSQL already runs on port 5432, start only Redis with `docker compose up -d redis` and create a `smartdine` database in the existing server.
 
-## PostgreSQL 19
+## PostgreSQL 18
 
-Neon offers 14 to 19 and defaults to 18. The plan asks for the newest, so local work, tests and Neon all use 19.
+Neon offers 14 to 19, but databases created through Vercel get 18 and can't choose. `docker-compose.yml`, the tests and CI use 18 as well, so they match production.
+
+## API entry point
+
+Vercel looks for `main`, `app`, `index` or `server` in `apps/api/src` and takes the first one, whatever the configured `entrypoint`. The file must import from `@nestjs` itself. So `main.ts` creates the app, and no other file may have one of those names.
 
 ## Hourly run
 

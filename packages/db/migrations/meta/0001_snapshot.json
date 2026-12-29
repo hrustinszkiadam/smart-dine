@@ -1,0 +1,836 @@
+{
+  "id": "4d766b95-1e68-4da2-ab54-3d902d8add50",
+  "prevId": "e82ae482-708b-46c9-9ac5-1a5e776cec3e",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.closures": {
+      "name": "closures",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurant_id": {
+          "name": "restaurant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date": {
+          "name": "date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "closures_restaurant_id_restaurants_id_fk": {
+          "name": "closures_restaurant_id_restaurants_id_fk",
+          "tableFrom": "closures",
+          "tableTo": "restaurants",
+          "columnsFrom": [
+            "restaurant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "closures_date": {
+          "name": "closures_date",
+          "nullsNotDistinct": false,
+          "columns": [
+            "restaurant_id",
+            "date"
+          ]
+        }
+      },
+      "policies": {
+        "closures_read": {
+          "name": "closures_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id() OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)"
+        },
+        "closures_write": {
+          "name": "closures_write",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id()",
+          "withCheck": "restaurant_id = app_restaurant_id()"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.menu_categories": {
+      "name": "menu_categories",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurant_id": {
+          "name": "restaurant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "menu_categories_restaurant_idx": {
+          "name": "menu_categories_restaurant_idx",
+          "columns": [
+            {
+              "expression": "restaurant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "menu_categories_restaurant_id_restaurants_id_fk": {
+          "name": "menu_categories_restaurant_id_restaurants_id_fk",
+          "tableFrom": "menu_categories",
+          "tableTo": "restaurants",
+          "columnsFrom": [
+            "restaurant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "menu_categories_id_restaurant": {
+          "name": "menu_categories_id_restaurant",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "restaurant_id"
+          ]
+        }
+      },
+      "policies": {
+        "menu_categories_read": {
+          "name": "menu_categories_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id() OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)"
+        },
+        "menu_categories_write": {
+          "name": "menu_categories_write",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id()",
+          "withCheck": "restaurant_id = app_restaurant_id()"
+        }
+      },
+      "checkConstraints": {
+        "menu_categories_name": {
+          "name": "menu_categories_name",
+          "value": "coalesce(\"menu_categories\".\"name\" ->> 'en', \"menu_categories\".\"name\" ->> 'hu', '') <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.menu_items": {
+      "name": "menu_items",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurant_id": {
+          "name": "restaurant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price": {
+          "name": "price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "allergens": {
+          "name": "allergens",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photo": {
+          "name": "photo",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_available": {
+          "name": "is_available",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "menu_items_category_idx": {
+          "name": "menu_items_category_idx",
+          "columns": [
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "menu_items_restaurant_id_restaurants_id_fk": {
+          "name": "menu_items_restaurant_id_restaurants_id_fk",
+          "tableFrom": "menu_items",
+          "tableTo": "restaurants",
+          "columnsFrom": [
+            "restaurant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "menu_items_category_fk": {
+          "name": "menu_items_category_fk",
+          "tableFrom": "menu_items",
+          "tableTo": "menu_categories",
+          "columnsFrom": [
+            "category_id",
+            "restaurant_id"
+          ],
+          "columnsTo": [
+            "id",
+            "restaurant_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "menu_items_id_restaurant": {
+          "name": "menu_items_id_restaurant",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "restaurant_id"
+          ]
+        }
+      },
+      "policies": {
+        "menu_items_read": {
+          "name": "menu_items_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id() OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)"
+        },
+        "menu_items_write": {
+          "name": "menu_items_write",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id()",
+          "withCheck": "restaurant_id = app_restaurant_id()"
+        }
+      },
+      "checkConstraints": {
+        "menu_items_name": {
+          "name": "menu_items_name",
+          "value": "coalesce(\"menu_items\".\"name\" ->> 'en', \"menu_items\".\"name\" ->> 'hu', '') <> ''"
+        },
+        "menu_items_price": {
+          "name": "menu_items_price",
+          "value": "\"menu_items\".\"price\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.opening_hours": {
+      "name": "opening_hours",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurant_id": {
+          "name": "restaurant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "weekday": {
+          "name": "weekday",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opens": {
+          "name": "opens",
+          "type": "time(0)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "closes": {
+          "name": "closes",
+          "type": "time(0)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "opening_hours_restaurant_id_restaurants_id_fk": {
+          "name": "opening_hours_restaurant_id_restaurants_id_fk",
+          "tableFrom": "opening_hours",
+          "tableTo": "restaurants",
+          "columnsFrom": [
+            "restaurant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "opening_hours_period": {
+          "name": "opening_hours_period",
+          "nullsNotDistinct": false,
+          "columns": [
+            "restaurant_id",
+            "weekday",
+            "opens"
+          ]
+        }
+      },
+      "policies": {
+        "opening_hours_read": {
+          "name": "opening_hours_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id() OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)"
+        },
+        "opening_hours_write": {
+          "name": "opening_hours_write",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id()",
+          "withCheck": "restaurant_id = app_restaurant_id()"
+        }
+      },
+      "checkConstraints": {
+        "opening_hours_weekday": {
+          "name": "opening_hours_weekday",
+          "value": "\"opening_hours\".\"weekday\" BETWEEN 1 AND 7"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.restaurants": {
+      "name": "restaurants",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "city": {
+          "name": "city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cuisine": {
+          "name": "cuisine",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_level": {
+          "name": "price_level",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photo": {
+          "name": "photo",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "postal_code": {
+          "name": "postal_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "country": {
+          "name": "country",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_zone": {
+          "name": "time_zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "default_locale": {
+          "name": "default_locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deposit_per_guest": {
+          "name": "deposit_per_guest",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "room": {
+          "name": "room",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_published": {
+          "name": "is_published",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "demo_expires_at": {
+          "name": "demo_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "restaurants_city_idx": {
+          "name": "restaurants_city_idx",
+          "columns": [
+            {
+              "expression": "city",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "restaurants_cuisine_idx": {
+          "name": "restaurants_cuisine_idx",
+          "columns": [
+            {
+              "expression": "cuisine",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "restaurants_slug_unique": {
+          "name": "restaurants_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {
+        "restaurants_read": {
+          "name": "restaurants_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "is_published OR id = app_restaurant_id()"
+        },
+        "restaurants_update": {
+          "name": "restaurants_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "id = app_restaurant_id()",
+          "withCheck": "id = app_restaurant_id()"
+        }
+      },
+      "checkConstraints": {
+        "restaurants_main_language": {
+          "name": "restaurants_main_language",
+          "value": "coalesce(\"restaurants\".\"summary\" ->> \"restaurants\".\"default_locale\", '') <> '' AND coalesce(\"restaurants\".\"description\" ->> \"restaurants\".\"default_locale\", '') <> ''"
+        },
+        "restaurants_price_level": {
+          "name": "restaurants_price_level",
+          "value": "\"restaurants\".\"price_level\" BETWEEN 1 AND 3"
+        },
+        "restaurants_deposit": {
+          "name": "restaurants_deposit",
+          "value": "\"restaurants\".\"deposit_per_guest\" > 0"
+        },
+        "restaurants_demo_is_private": {
+          "name": "restaurants_demo_is_private",
+          "value": "\"restaurants\".\"demo_expires_at\" IS NULL OR NOT \"restaurants\".\"is_published\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.tables": {
+      "name": "tables",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurant_id": {
+          "name": "restaurant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seats": {
+          "name": "seats",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shape": {
+          "name": "shape",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "x": {
+          "name": "x",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "y": {
+          "name": "y",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "width": {
+          "name": "width",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "height": {
+          "name": "height",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rotation": {
+          "name": "rotation",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tables_restaurant_id_restaurants_id_fk": {
+          "name": "tables_restaurant_id_restaurants_id_fk",
+          "tableFrom": "tables",
+          "tableTo": "restaurants",
+          "columnsFrom": [
+            "restaurant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tables_label": {
+          "name": "tables_label",
+          "nullsNotDistinct": false,
+          "columns": [
+            "restaurant_id",
+            "label"
+          ]
+        },
+        "tables_id_restaurant": {
+          "name": "tables_id_restaurant",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "restaurant_id"
+          ]
+        }
+      },
+      "policies": {
+        "tables_read": {
+          "name": "tables_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id() OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)"
+        },
+        "tables_write": {
+          "name": "tables_write",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "smartdine_app"
+          ],
+          "using": "restaurant_id = app_restaurant_id()",
+          "withCheck": "restaurant_id = app_restaurant_id()"
+        }
+      },
+      "checkConstraints": {
+        "tables_seats": {
+          "name": "tables_seats",
+          "value": "\"tables\".\"seats\" BETWEEN 1 AND 20"
+        },
+        "tables_size": {
+          "name": "tables_size",
+          "value": "\"tables\".\"width\" > 0 AND \"tables\".\"height\" > 0"
+        },
+        "tables_rotation": {
+          "name": "tables_rotation",
+          "value": "\"tables\".\"rotation\" BETWEEN 0 AND 359"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

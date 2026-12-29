@@ -1,3 +1,4 @@
+import journal from '../migrations/meta/_journal.json' with { type: 'json' };
 import { Client } from 'pg';
 import { describe, expect, it } from 'vitest';
 import { createEmptyDatabase } from '../test/database.js';
@@ -32,7 +33,9 @@ describe('runMigrations', () => {
 
     await Promise.all([runMigrations(url), runMigrations(url)]);
 
-    expect(await query(url, appliedCount)).toEqual([{ count: 1 }]);
+    expect(await query(url, appliedCount)).toEqual([
+      { count: journal.entries.length },
+    ]);
     expect(
       await query(
         url,

@@ -8,6 +8,13 @@
       "when": 1798569520813,
       "tag": "0000_roles_and_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798576215788,
+      "tag": "0001_restaurants",
+      "breakpoints": true
     }
   ]
 }

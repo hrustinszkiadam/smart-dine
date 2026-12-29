@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { floorTableSchema, roomSchema } from './floor.js';
-import { localeSchema } from './locale.js';
+import { locales } from './locale.js';
 import { currencySchema, moneySchema } from './money.js';
 import { citySchema, cuisineSchema } from './places.js';
 import { translatedSchema } from './translated.js';
@@ -67,7 +67,7 @@ export const restaurantSchema = restaurantSummarySchema.extend({
   latitude: z.number(),
   longitude: z.number(),
   timeZone: z.string(),
-  defaultLocale: localeSchema,
+  defaultLocale: z.enum(locales),
   currency: currencySchema,
   depositPerGuest: moneySchema.nullable(),
   openingHours: z.array(openingPeriodSchema),

@@ -5,7 +5,57 @@
   },
   "Home": {
     "title": "SmartDine",
-    "intro": "Ez az oldal azt ellenőrzi, hogy a webalkalmazás eléri-e az API-t."
+    "intro": "Ez az oldal azt ellenőrzi, hogy a webalkalmazás eléri-e az API-t.",
+    "hero": {
+      "headline": "Te választod ki az asztalt",
+      "lead": "Nézd meg az étterem valódi alaprajzát, és foglald le a neked tetsző szabad asztalt: az ablak mellett, a pultnál vagy bárhol.",
+      "planFor": "Ma este, {time}, {guests, plural, one {# fő} other {# fő}}",
+      "planLabel": "{name} asztalai",
+      "hint": "Válassz asztalt az alaprajzon. A csíkozott asztal foglalt vagy túl kicsi.",
+      "chosen": "{label}. asztal, {seats, plural, one {# férőhely} other {# férőhely}}",
+      "reserve": "Lefoglalom {label, select, 1 {az} 5 {az} other {a}} {label}. asztalt",
+      "example": "Példa: {name}, ma este"
+    },
+    "search": {
+      "label": "Asztalkeresés",
+      "city": "Város",
+      "day": "Nap",
+      "time": "Időpont",
+      "party": "Létszám",
+      "today": "Ma",
+      "tomorrow": "Holnap",
+      "guests": "{count, plural, one {# fő} other {# fő}}",
+      "submit": "Asztalt keresek"
+    },
+    "restaurants": {
+      "title": "Ma estére van szabad asztal",
+      "empty": "Ma estére egyik étteremben sincs szabad asztal. Nézz meg egy másik napot.",
+      "price": {
+        "1": "Kedvező árú",
+        "2": "Közepes árú",
+        "3": "Felső kategória"
+      },
+      "times": "Szabad időpontok: {name}",
+      "book": "Foglalás: {name}, {time}"
+    },
+    "demo": {
+      "title": "Nézz be egy működő étterembe",
+      "lead": "Nézz körül a demóétteremben ({name}): a vendégek és a rendelések kitaláltak. Regisztráció nem kell, és valódi pénz sem mozog.",
+      "open": "Megnyitom a demót",
+      "cashier": "A pénztáros",
+      "cashierText": "Minden asztal állapota az alaprajzon",
+      "floorLabel": "Alaprajz: melyik asztal szabad, melyik foglalt, hol ülnek már, és hol várnak fizetésre",
+      "guest": "A vendég",
+      "guestText": "A rendelés a saját telefonján",
+      "kitchen": "A konyha",
+      "kitchenText": "A blokk mindig a konyha nyelvén érkezik, itt magyarul",
+      "orderTitle": "A rendelésed, {table}. asztal",
+      "total": "Összesen",
+      "ticketTable": "{table}. asztal",
+      "round": "{round}. kör",
+      "minutes": "{count} perc",
+      "guests": "{count, plural, one {# vendég} other {# vendég}}"
+    }
   },
   "ApiStatus": {
     "title": "A rendszer állapota",
@@ -39,8 +89,8 @@
     "seats": "{count, plural, one {# férőhely} other {# férőhely}}",
     "status": {
       "free": "Szabad",
-      "reserved": "Foglalt",
-      "seated": "Ülnek",
+      "reserved": "Lefoglalva",
+      "seated": "Van vendég",
       "paying": "Fizetésre vár",
       "unavailable": "Nem elérhető"
     },
@@ -161,6 +211,232 @@
       "paying": "Fizetésre vár",
       "unavailable": "Nem elérhető",
       "skeleton": "Betöltési vázlat"
+    }
+  },
+  "Kitchen": {
+    "title": "Konyhai rendelések",
+    "table": "<big>{table}.</big> asztal",
+    "round": "{round, number}. kör",
+    "age": "{minutes, number} perc",
+    "slow": "lassú",
+    "late": "késik",
+    "note": "Megjegyzés",
+    "allergy": "Allergia",
+    "state": {
+      "queued": "Vár",
+      "preparing": "Készül",
+      "ready": "Kész",
+      "served": "Kiadva"
+    },
+    "next": {
+      "queued": "Kezdd el",
+      "preparing": "Jelöld késznek",
+      "ready": "Jelöld kiadottnak"
+    },
+    "advance": {
+      "queued": "Kezdd el: {table}. asztal, {round, number}. kör",
+      "preparing": "Jelöld késznek: {table}. asztal, {round, number}. kör",
+      "ready": "Jelöld kiadottnak: {table}. asztal, {round, number}. kör",
+      "served": "Kiadva: {table}. asztal, {round, number}. kör"
+    },
+    "done": {
+      "queued": "{table}. asztal, {round, number}. kör: készül",
+      "preparing": "{table}. asztal, {round, number}. kör: kész",
+      "ready": "{table}. asztal, {round, number}. kör: kiadva"
+    },
+    "undo": "Visszavonás: {table}. asztal",
+    "count": {
+      "queued": "<b>{count, number}</b> vár",
+      "preparing": "<b>{count, number}</b> készül",
+      "ready": "<b>{count, number}</b> kész"
+    },
+    "more": "Még {count, number} rendelés",
+    "online": "Van kapcsolat",
+    "offline": "Nincs kapcsolat",
+    "outOfDate": "Megszakadt a kapcsolat. Lehet, hogy nem a legfrissebb rendeléseket látod. Utolsó frissítés: {time}.",
+    "empty": "Nincs várakozó rendelés",
+    "lastOrder": "Utolsó rendelés: {time}",
+    "older": "{count, number} régebbi",
+    "showOlder": "{count, number} régebbi {count, plural, one {rendelés} other {rendelés}} mutatása",
+    "showMore": "Még {count, number} {count, plural, one {rendelés} other {rendelés}} mutatása"
+  },
+  "Manage": {
+    "views": "Nézetek",
+    "floor": "Terem",
+    "cashier": "Pénztár",
+    "kitchen": "Konyha",
+    "connected": "Kapcsolódva",
+    "reconnecting": "Nincs kapcsolat {time} óta, újracsatlakozás…"
+  },
+  "Floor": {
+    "title": "Terem",
+    "planTab": "Alaprajz",
+    "tablesTab": "Asztalok",
+    "planLabel": "Asztalok a teremben",
+    "tablesLabel": "Összes asztal",
+    "filters": "Asztalok szűrése állapot szerint",
+    "status": {
+      "free": "Szabad",
+      "reserved": "Lefoglalva",
+      "seated": "Van vendég",
+      "paying": "Fizetésre vár",
+      "unavailable": "Nem elérhető"
+    },
+    "arrivals": "Érkezők",
+    "arrivalsHint": "Következő 2 óra",
+    "noArrivals": "A következő 2 órában nem érkezik több vendég.",
+    "waitlist": "Várólista",
+    "noWaitlist": "Senki sem vár.",
+    "waiting": "{count} perce vár",
+    "guests": "{count, plural, one {# vendég} other {# vendég}}",
+    "guestCount": "{count} vendég",
+    "tableShort": "{label}. asztal",
+    "late": "{count} perc késés",
+    "minutes": "{count, plural, =0 {most} other {# perc}}",
+    "nextAt": "Következő: {time}",
+    "billSince": "{count, plural, =0 {Most kérte a számlát} other {# perce kérte a számlát}}",
+    "back": "Vissza az áttekintéshez",
+    "seats": "{count, plural, one {# férőhely} other {# férőhely}}",
+    "fields": {
+      "guestName": "Név",
+      "guests": "Vendégek",
+      "reservedFor": "Foglalás ideje",
+      "seatedSince": "Leültek",
+      "billAsked": "Számlát kért",
+      "nextBooking": "Következő foglalás",
+      "note": "Megjegyzés"
+    },
+    "noBooking": "Ma estére nincs",
+    "duration": "{time}, {count, plural, =0 {most} other {# perce}}",
+    "order": "Nyitott rendelés",
+    "noOrder": "Még nincs rendelés.",
+    "orderTaken": "Rendelés felvéve: {time}.",
+    "each": "{price} / db",
+    "total": "Összesen",
+    "walkIn": "Foglalás nélkül érkezők",
+    "fewer": "Kevesebb vendég",
+    "more": "Több vendég",
+    "actions": {
+      "seatWalkIn": "{count, plural, one {# vendég} other {# vendég}} leültetése",
+      "seatParty": "{count} vendég leültetése",
+      "noShow": "Foglalás törlése: nem jöttek el",
+      "takeOrder": "Rendelés felvétele",
+      "closeBill": "Számla lezárása",
+      "clear": "Asztal felszabadítása",
+      "paid": "Fizetés rögzítése",
+      "reopen": "Még rendelnek"
+    },
+    "done": {
+      "seated": "{label}. asztal: leültek a vendégek.",
+      "noShow": "{label}. asztal: nem jöttek el.",
+      "orderTaken": "{label}. asztal: rendelés felvéve.",
+      "billClosed": "{label}. asztal fizetésre vár.",
+      "cleared": "{label}. asztal szabad.",
+      "paid": "{label}. asztal: fizettek, az asztal szabad.",
+      "reopened": "{label}. asztalnál újra rendelnek."
+    },
+    "undo": "Visszavonás",
+    "minutesShort": "{count, plural, =0 {most} other {{count}′}}",
+    "pendingSync": "Elküldjük, amint újra van kapcsolat.",
+    "lastUpdated": "Utoljára frissítve: {time}"
+  },
+  "Site": {
+    "navigation": "Fő menü",
+    "footerNavigation": "Lábléc",
+    "restaurants": "Éttermek",
+    "demo": "Demó",
+    "signIn": "Belépés",
+    "preferences": "Beállítások",
+    "privacy": "Adatvédelem",
+    "about": "A projektről",
+    "note": "A SmartDine egy portfólióprojekt. Az éttermek kitaláltak, a fizetés a Stripe tesztmódjában fut.",
+    "menu": "Menü",
+    "placeholder": {
+      "signIn": "A belépés még nem készült el. Foglalni és a demót kipróbálni fiók nélkül is tudsz.",
+      "privacy": "Az adatvédelmi tájékoztató még nincs megírva. Ez a látványterv semmit nem küld el és nem tárol abból, amit beírsz.",
+      "about": "A SmartDine egy portfólióprojekt az asztalfoglalásról, a rendelésről és az étterem működtetéséről. Részletesebb leírás később jön.",
+      "back": "Vissza a főoldalra"
+    }
+  },
+  "Booking": {
+    "title": "Asztalfoglalás",
+    "today": "Ma",
+    "people": "{count, plural, one {# fő} other {# fő}}",
+    "summary": "Amit választottál",
+    "change": "Módosítás",
+    "changeStep": "Módosítás: {step}",
+    "steps": {
+      "party": "Létszám és nap",
+      "time": "Időpont",
+      "table": "Asztal",
+      "details": "Adataid"
+    },
+    "party": {
+      "size": "Létszám",
+      "fewer": "Eggyel kevesebb vendég",
+      "more": "Eggyel több vendég",
+      "day": "Nap"
+    },
+    "plan": {
+      "region": "Válassz asztalt",
+      "label": "Asztalok, {time}",
+      "free": "{count, plural, =0 {Nincs szabad asztal {guests} főre} one {# szabad asztal {guests} főre} other {# szabad asztal {guests} főre}}",
+      "showList": "Listanézet",
+      "showPlan": "Alaprajz"
+    },
+    "reason": {
+      "small": "{count} főnek kicsi",
+      "taken": "Foglalt, {time}"
+    },
+    "place": {
+      "window": "Ablak mellett",
+      "bar": "A bárpultnál",
+      "door": "Az ajtó közelében",
+      "kitchen": "A konyha közelében",
+      "middle": "A terem közepén"
+    },
+    "table": {
+      "name": "{label}. asztal",
+      "seats": "{count, plural, one {# férőhely} other {# férőhely}}",
+      "hold": "Ha továbblépsz, {count, plural, one {# percig} other {# percig}} félretesszük neked.",
+      "choose": "Az alaprajzon vagy a listában is kiválaszthatod.",
+      "none": "Ekkor nincs szabad asztal {count} főnek. Nézz másik időpontot.",
+      "heading": "Válassz asztalt",
+      "tooSmall": "{count} főnek kicsi a kiválasztott asztal. Válassz másikat.",
+      "gone": "A kiválasztott asztal ekkor már foglalt. Válassz másikat."
+    },
+    "next": {
+      "time": "Tovább: időpont",
+      "table": "Tovább: asztal",
+      "details": "Tovább: adataid"
+    },
+    "details": {
+      "held": "{until}-ig tartjuk neked ezt az asztalt.",
+      "name": "Név",
+      "nameError": "Írd be, milyen névre szóljon a foglalás.",
+      "email": "E-mail-cím",
+      "emailError": "Adj meg egy ilyen formájú címet: anna@example.com.",
+      "phone": "Telefonszám",
+      "phoneError": "Adj meg egy legalább 8 számjegyű telefonszámot.",
+      "note": "Megjegyzés (nem kötelező)",
+      "noteHint": "Allergia, etetőszék, születésnap"
+    },
+    "reserve": "Lefoglalom {label, select, 1 {az} 5 {az} other {a}} {label}. asztalt, {time}",
+    "taken": {
+      "title": "Ezt az asztalt közben más lefoglalta ({label}. asztal, {time}).",
+      "kept": "Az adataid megmaradtak. Válassz másikat:",
+      "option": "{label}. asztal, {time}"
+    },
+    "confirmation": {
+      "title": "Megvan a foglalásod",
+      "intro": "A foglalásod rendben van. Várunk szeretettel.",
+      "day": "Nap",
+      "time": "Időpont",
+      "guests": "Létszám",
+      "name": "Név",
+      "plan": "{label}. asztal az alaprajzon: {place}",
+      "calendar": "Hozzáadás a naptárhoz",
+      "event": "{name}, {label}. asztal"
     }
   }
 }

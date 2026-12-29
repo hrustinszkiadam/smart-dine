@@ -39,7 +39,7 @@ export const sampleRestaurants: SampleRestaurant[] = [
     cuisine: { en: 'Hungarian', hu: 'Magyar' },
     summary: {
       en: 'Slow-cooked meat, smoked paprika and a wood fire you can sit next to.',
-      hu: 'Lassan sült húsok, füstölt paprika, és nyílt tűz, ami mellé le is ülhetsz.',
+      hu: 'Lassan sült húsok, füstölt paprika és nyílt tűz, ami mellé le is ülhetsz.',
     },
     priceLevel: 2,
     photo: '/photos/steak-with-rosemary.jpg',
@@ -47,7 +47,7 @@ export const sampleRestaurants: SampleRestaurant[] = [
       en: 'Beef with rosemary and a fried egg on a white plate',
       hu: 'Rozmaringos marhahús tükörtojással, fehér tányéron',
     },
-    freeTimes: ['18:30', '19:00', '20:45'],
+    freeTimes: ['19:00', '20:45', '21:15'],
   },
   {
     slug: 'nonna-berta',
@@ -64,7 +64,7 @@ export const sampleRestaurants: SampleRestaurant[] = [
       en: 'Wide ribbon pasta with mushrooms and spinach',
       hu: 'Széles metélt gombával és spenóttal',
     },
-    freeTimes: ['17:45', '19:30', '21:00'],
+    freeTimes: ['19:30', '20:15', '21:00'],
   },
   {
     slug: 'kleine-gabel',
@@ -73,7 +73,7 @@ export const sampleRestaurants: SampleRestaurant[] = [
     cuisine: { en: 'Wine bar', hu: 'Borbár' },
     summary: {
       en: 'Small plates and forty Austrian wines by the glass.',
-      hu: 'Kis tányérok, és negyven osztrák bor pohárra.',
+      hu: 'Kis tányérok és negyven osztrák bor, pohárral is.',
     },
     priceLevel: 3,
     photo: '/photos/dining-room-with-chandelier.jpg',
@@ -98,7 +98,7 @@ export const sampleRestaurants: SampleRestaurant[] = [
       en: 'Pizza with rocket and shaved cheese next to a lemon',
       hu: 'Rukkolás pizza sajtforgáccsal, mellette citrom',
     },
-    freeTimes: ['18:00', '18:15', '19:15', '20:00'],
+    freeTimes: ['19:15', '20:00', '20:30'],
   },
   {
     slug: 'teglagyar',
@@ -167,7 +167,7 @@ const tableRows: TableRow[] = [
   ['8', 4, 'square', 560, 400, 95, 95, 45],
   ['9', 8, 'rectangle', 850, 400, 260, 95],
   ['10', 2, 'round', 1090, 320, 80, 80],
-  ['11', 4, 'square', 460, 560, 90, 90],
+  ['11', 4, 'square', 460, 535, 90, 90],
   ['12', 6, 'round', 720, 620, 140, 140],
   ['13', 4, 'rectangle', 990, 620, 140, 80],
   ['14', 2, 'square', 1230, 620, 75, 75],
@@ -332,6 +332,47 @@ export const sampleOrder: {
   },
 ];
 
+type SampleOrder = typeof sampleOrder;
+
+const line = (
+  quantity: number,
+  en: string,
+  hu: string,
+  price: number,
+): SampleOrder[number] => ({ quantity, name: { en, hu }, price: huf(price) });
+
+const goulash = (quantity: number) =>
+  line(quantity, 'Goulash soup', 'Gulyásleves', 2490);
+const dumplings = (quantity: number) =>
+  line(quantity, 'Somló sponge dumplings', 'Somlói galuska', 2290);
+const lemonade = (quantity: number) =>
+  line(quantity, 'Elderflower lemonade', 'Bodzás limonádé', 1190);
+
+/** The open orders of the sample floor, by table. */
+export const sampleOrders: Record<string, SampleOrder> = {
+  '1': [
+    goulash(1),
+    line(1, 'Baked goat cheese, beetroot', 'Sült kecskesajt céklával', 3290),
+  ],
+  '3': [
+    line(1, 'Goose leg, red cabbage', 'Libacomb párolt káposztával', 6890),
+    line(2, 'Wild mushroom soup', 'Erdei gombaleves', 2690),
+    dumplings(4),
+  ],
+  '5': [goulash(2), lemonade(2)],
+  '7': [
+    goulash(3),
+    line(2, 'Fried cheese, tartare sauce', 'Rántott sajt tartárral', 3990),
+    lemonade(5),
+  ],
+  '10': [
+    line(2, 'Tenderloin with bone marrow', 'Bélszín csontvelővel', 8990),
+    line(2, 'Pickles from the cellar', 'Pincei savanyúság', 1290),
+  ],
+  '12': sampleOrder,
+  '13': [dumplings(3), lemonade(3)],
+};
+
 export type SampleTicketState = 'queued' | 'preparing' | 'ready';
 
 export interface SampleTicket {
@@ -447,3 +488,5 @@ export const sampleTickets: SampleTicket[] = [
     ],
   },
 ];
+
+export const sampleVenueAddress = 'Füstös köz 4, 1074 Budapest';

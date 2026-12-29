@@ -5,7 +5,57 @@
   },
   "Home": {
     "title": "SmartDine",
-    "intro": "This page checks that the web app can reach the API."
+    "intro": "This page checks that the web app can reach the API.",
+    "hero": {
+      "headline": "Choose the exact table you’ll sit at",
+      "lead": "See the restaurant’s real floor plan, pick a free table and reserve it: by the window, near the bar or wherever you like.",
+      "planFor": "Tonight, {time}, {guests, plural, one {# person} other {# people}}",
+      "planLabel": "Tables at {name}",
+      "hint": "Choose a table on the plan. Hatched ones are taken or too small.",
+      "chosen": "Table {label}, {seats, plural, one {# seat} other {# seats}}",
+      "reserve": "Reserve {label, select, other {table}} {label}",
+      "example": "Example: {name}, tonight"
+    },
+    "search": {
+      "label": "Find a table",
+      "city": "City",
+      "day": "Day",
+      "time": "Time",
+      "party": "Party size",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "guests": "{count, plural, one {# person} other {# people}}",
+      "submit": "Find a table"
+    },
+    "restaurants": {
+      "title": "Free tables tonight",
+      "empty": "No restaurant has a free table tonight. Try another day.",
+      "price": {
+        "1": "Inexpensive",
+        "2": "Mid-range",
+        "3": "Upscale"
+      },
+      "times": "Free times at {name}",
+      "book": "Book {time} at {name}"
+    },
+    "demo": {
+      "title": "Step inside a working restaurant",
+      "lead": "The demo opens {name} with made-up guests and orders. No sign-up, and no real money moves.",
+      "open": "Open the demo",
+      "cashier": "The cashier",
+      "cashierText": "Every table’s state on the floor plan",
+      "floorLabel": "Floor plan showing which tables are free, reserved, seated and waiting to pay",
+      "guest": "The guest",
+      "guestText": "The order, from their own phone",
+      "kitchen": "The kitchen",
+      "kitchenText": "Tickets arrive in the kitchen’s own language, here Hungarian",
+      "orderTitle": "Your order, table {table}",
+      "total": "Total",
+      "ticketTable": "Table {table}",
+      "round": "Round {round}",
+      "minutes": "{count} min",
+      "guests": "{count, plural, one {# guest} other {# guests}}"
+    }
   },
   "ApiStatus": {
     "title": "System status",
@@ -161,6 +211,232 @@
       "paying": "Waiting to pay",
       "unavailable": "Not available",
       "skeleton": "Skeleton"
+    }
+  },
+  "Kitchen": {
+    "title": "Kitchen orders",
+    "table": "Table <big>{table}</big>",
+    "round": "Round {round, number}",
+    "age": "{minutes, number} min",
+    "slow": "slow",
+    "late": "late",
+    "note": "Note",
+    "allergy": "Allergy",
+    "state": {
+      "queued": "Queued",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "served": "Served"
+    },
+    "next": {
+      "queued": "Start preparing",
+      "preparing": "Mark ready",
+      "ready": "Mark served"
+    },
+    "advance": {
+      "queued": "Start preparing: table {table}, round {round, number}",
+      "preparing": "Mark ready: table {table}, round {round, number}",
+      "ready": "Mark served: table {table}, round {round, number}",
+      "served": "Served: table {table}, round {round, number}"
+    },
+    "done": {
+      "queued": "Table {table}, round {round, number} is being prepared",
+      "preparing": "Table {table}, round {round, number} is ready",
+      "ready": "Table {table}, round {round, number} was served"
+    },
+    "undo": "Undo table {table}",
+    "count": {
+      "queued": "<b>{count, number}</b> queued",
+      "preparing": "<b>{count, number}</b> preparing",
+      "ready": "<b>{count, number}</b> ready"
+    },
+    "more": "{count, number} more",
+    "online": "Connected",
+    "offline": "Offline",
+    "outOfDate": "No connection. This screen may be out of date. Last update {time}.",
+    "empty": "No orders waiting",
+    "lastOrder": "Last order at {time}",
+    "older": "{count, number} older",
+    "showOlder": "Show {count, number} older {count, plural, one {order} other {orders}}",
+    "showMore": "Show {count, number} more {count, plural, one {order} other {orders}}"
+  },
+  "Manage": {
+    "views": "Views",
+    "floor": "Floor",
+    "cashier": "Cashier",
+    "kitchen": "Kitchen",
+    "connected": "Live",
+    "reconnecting": "Reconnecting since {time}"
+  },
+  "Floor": {
+    "title": "Floor",
+    "planTab": "Floor plan",
+    "tablesTab": "Tables",
+    "planLabel": "Tables on the floor",
+    "tablesLabel": "All tables",
+    "filters": "Show tables by status",
+    "status": {
+      "free": "Free",
+      "reserved": "Reserved",
+      "seated": "Seated",
+      "paying": "Waiting to pay",
+      "unavailable": "Not available"
+    },
+    "arrivals": "Arrivals",
+    "arrivalsHint": "Next 2 hours",
+    "noArrivals": "No more arrivals in the next 2 hours.",
+    "waitlist": "Waitlist",
+    "noWaitlist": "Nobody is waiting.",
+    "waiting": "Waiting {count} min",
+    "guests": "{count, plural, one {# guest} other {# guests}}",
+    "guestCount": "{count} guests",
+    "tableShort": "Table {label}",
+    "late": "{count} min late",
+    "minutes": "{count, plural, =0 {now} other {# min}}",
+    "nextAt": "Next at {time}",
+    "billSince": "{count, plural, =0 {Bill requested just now} other {Bill requested # min ago}}",
+    "back": "Back to overview",
+    "seats": "{count, plural, one {# seat} other {# seats}}",
+    "fields": {
+      "guestName": "Name",
+      "guests": "Guests",
+      "reservedFor": "Reserved for",
+      "seatedSince": "Seated since",
+      "billAsked": "Bill requested",
+      "nextBooking": "Next reservation",
+      "note": "Note"
+    },
+    "noBooking": "None tonight",
+    "duration": "{time}, {count, plural, =0 {just now} other {# min ago}}",
+    "order": "Open order",
+    "noOrder": "No order yet.",
+    "orderTaken": "Order taken at {time}.",
+    "each": "{price} each",
+    "total": "Total",
+    "walkIn": "Guests walking in",
+    "fewer": "Fewer guests",
+    "more": "More guests",
+    "actions": {
+      "seatWalkIn": "Seat {count, plural, one {# guest} other {# guests}}",
+      "seatParty": "Seat party of {count}",
+      "noShow": "Mark as no-show",
+      "takeOrder": "Take order",
+      "closeBill": "Close the bill",
+      "clear": "Free the table",
+      "paid": "Mark as paid",
+      "reopen": "Guests are ordering again"
+    },
+    "done": {
+      "seated": "Table {label} is seated.",
+      "noShow": "Table {label} is marked as a no-show.",
+      "orderTaken": "Order taken for table {label}.",
+      "billClosed": "Table {label} is waiting to pay.",
+      "cleared": "Table {label} is free.",
+      "paid": "Table {label} paid and is free.",
+      "reopened": "Table {label} is seated again."
+    },
+    "undo": "Undo",
+    "minutesShort": "{count, plural, =0 {now} other {{count}′}}",
+    "pendingSync": "Saved on this device. It will be sent when the connection is back.",
+    "lastUpdated": "Last updated {time}"
+  },
+  "Site": {
+    "navigation": "Main",
+    "footerNavigation": "Footer",
+    "restaurants": "Restaurants",
+    "demo": "Demo",
+    "signIn": "Sign in",
+    "preferences": "Preferences",
+    "privacy": "Privacy",
+    "about": "About",
+    "note": "SmartDine is a portfolio project. The restaurants are made up and payments run in Stripe test mode.",
+    "menu": "Menu",
+    "placeholder": {
+      "signIn": "Signing in is not built yet. You can reserve and try the demo without an account.",
+      "privacy": "The privacy notice is not written yet. This mockup sends and stores none of what you enter.",
+      "about": "SmartDine is a portfolio project about booking, ordering and running a restaurant. A longer description is coming.",
+      "back": "Back to the home page"
+    }
+  },
+  "Booking": {
+    "title": "Reserve a table",
+    "today": "Today",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "summary": "Your choices",
+    "change": "Change",
+    "changeStep": "Change: {step}",
+    "steps": {
+      "party": "Guests and day",
+      "time": "Time",
+      "table": "Table",
+      "details": "Your details"
+    },
+    "party": {
+      "size": "Guests",
+      "fewer": "One guest fewer",
+      "more": "One guest more",
+      "day": "Day"
+    },
+    "plan": {
+      "region": "Choose a table",
+      "label": "Tables at {time}",
+      "free": "{count, plural, =0 {No free table} one {# free table} other {# free tables}} for {guests}",
+      "showList": "Show as list",
+      "showPlan": "Show plan"
+    },
+    "reason": {
+      "small": "Too small for {count}",
+      "taken": "Taken at {time}"
+    },
+    "place": {
+      "window": "By the window",
+      "bar": "By the bar",
+      "door": "Near the door",
+      "kitchen": "Near the kitchen",
+      "middle": "In the middle of the room"
+    },
+    "table": {
+      "name": "Table {label}",
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "hold": "When you continue, we hold it for you for {count, plural, one {# minute} other {# minutes}}.",
+      "choose": "Pick a free one on the plan or in the list.",
+      "none": "No table is free for {count} then. Try another time.",
+      "heading": "Choose a table",
+      "tooSmall": "This table is too small for {count}. Choose another one.",
+      "gone": "This table is already taken then. Choose another one."
+    },
+    "next": {
+      "time": "Continue to time",
+      "table": "Continue to tables",
+      "details": "Continue to your details"
+    },
+    "details": {
+      "held": "We hold this table for you until {until}.",
+      "name": "Name",
+      "nameError": "Enter the name for the reservation.",
+      "email": "Email",
+      "emailError": "Enter an email address like anna@example.com.",
+      "phone": "Phone",
+      "phoneError": "Enter a phone number with at least 8 digits.",
+      "note": "Note (optional)",
+      "noteHint": "Allergies, a high chair, a birthday"
+    },
+    "reserve": "Reserve {label, select, other {table}} {label} for {time}",
+    "taken": {
+      "title": "Someone else just took table {label} for {time}.",
+      "kept": "Your details are saved. Pick another one:",
+      "option": "Table {label} at {time}"
+    },
+    "confirmation": {
+      "title": "Your table is booked",
+      "intro": "Your reservation is confirmed. See you there.",
+      "day": "Day",
+      "time": "Time",
+      "guests": "Guests",
+      "name": "Name",
+      "plan": "Table {label} on the floor plan: {place}",
+      "calendar": "Add to calendar",
+      "event": "{name}, table {label}"
     }
   }
 }

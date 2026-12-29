@@ -18,7 +18,7 @@
     "api": {
       "root": "apps/api/",
       "framework": "nestjs",
-      "buildCommand": "turbo run db:migrate --filter=@smartdine/db && turbo run build --filter=@smartdine/api"
+      "buildCommand": "turbo run db:migrate --filter=@smartdine/db && turbo run db:seed --filter=@smartdine/db && turbo run build --filter=@smartdine/api"
     }
   },
   "rewrites": [

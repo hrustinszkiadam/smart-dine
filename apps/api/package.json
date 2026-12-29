@@ -22,6 +22,7 @@
     "@smartdine/contracts": "workspace:*",
     "@smartdine/db": "workspace:*",
     "@socket.io/redis-adapter": "^8.3.0",
+    "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",
     "ioredis": "^6.2.0",
     "reflect-metadata": "^0.2.2",

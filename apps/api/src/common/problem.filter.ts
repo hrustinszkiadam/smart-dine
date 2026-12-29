@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import type { ErrorCode, Problem } from '@smartdine/contracts';
 import type { Request, Response } from 'express';
+import { CodedException } from './coded.exception.js';
 import { describeError } from './describe-error.js';
 import { ValidationException } from './validation.exception.js';
 
@@ -47,7 +48,8 @@ export class ProblemFilter implements ExceptionFilter {
       type: 'about:blank',
       title: STATUS_CODES[status] ?? 'Error',
       status,
-      code: codeFor(status),
+      code:
+        exception instanceof CodedException ? exception.code : codeFor(status),
       instance: `urn:request:${requestId}`,
       ...(exception instanceof ValidationException && {
         errors: exception.errors,

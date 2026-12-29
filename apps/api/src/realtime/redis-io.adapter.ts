@@ -6,7 +6,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import type { Redis } from 'ioredis';
 import type { Server, ServerOptions } from 'socket.io';
 import { createRedisClient } from '../common/redis-client.js';
-import { type Env, redisPrefix } from '../config/env.js';
+import { type Env, redisPrefix, siteOrigins } from '../config/env.js';
 
 // quit() lets subscriptions that are still in flight finish, which disconnect()
 // would reject with nobody to catch it. It never returns while Redis is down.
@@ -63,10 +63,6 @@ export class RedisIoAdapter extends IoAdapter {
   }
 
   private isAllowedOrigin({ headers }: IncomingMessage): boolean {
-    const { origin, host } = headers;
-    if (!origin || !URL.canParse(origin)) return false;
-    if (origin === new URL(this.env.APP_URL).origin) return true;
-    // Each Vercel preview has its own domain, which APP_URL cannot name.
-    return this.env.VERCEL_ENV === 'preview' && new URL(origin).host === host;
+    return siteOrigins(this.env).includes(headers.origin ?? '');
   }
 }

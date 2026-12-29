@@ -1,4 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
+import { AuthModule } from './auth/auth.module.js';
 import { DatabaseModule } from './common/database.module.js';
 import { RedisModule } from './common/redis.module.js';
 import { ConfigModule } from './config/config.module.js';
@@ -16,6 +17,7 @@ export class AppModule {
         ConfigModule.forRoot(env),
         DatabaseModule,
         RedisModule,
+        AuthModule,
         HealthModule,
         RestaurantsModule,
         ...(env.VERCEL_ENV === 'production' ? [] : [ExperimentsModule]),

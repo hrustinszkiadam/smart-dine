@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseEnv } from './env.js';
+import { type Env, parseEnv, siteOrigins } from './env.js';
 
 const valid = {
   DATABASE_URL: 'postgresql://user:password@localhost:5432/smartdine',
   REDIS_URL: 'redis://localhost:6379',
   APP_URL: 'http://localhost:3000',
+  BETTER_AUTH_SECRET: 'x'.repeat(32),
 };
 
 function messageFor(source: Record<string, string>): string {
@@ -26,6 +27,7 @@ describe('parseEnv', () => {
     expect(message).toContain('DATABASE_URL is missing');
     expect(message).toContain('REDIS_URL is missing');
     expect(message).toContain('APP_URL is missing');
+    expect(message).toContain('BETTER_AUTH_SECRET is missing');
   });
 
   it('names bad variables without showing their values', () => {
@@ -57,5 +59,27 @@ describe('parseEnv', () => {
     expect(parseEnv({ ...valid, STRIPE_SECRET_KEY: '' })).not.toHaveProperty(
       'STRIPE_SECRET_KEY',
     );
+  });
+});
+
+describe('siteOrigins', () => {
+  const hosts = {
+    VERCEL_URL: 'smartdine-abc.vercel.app',
+    VERCEL_BRANCH_URL: 'smartdine-git-x.vercel.app',
+  };
+  const origins = (changes: Partial<Env>) =>
+    siteOrigins({ ...parseEnv(valid), ...hosts, ...changes });
+
+  it('trusts only the main address in production', () => {
+    expect(origins({ VERCEL_ENV: 'production' })).toEqual([
+      'http://localhost:3000',
+    ]);
+  });
+
+  it("trusts a preview's own addresses and not the main one", () => {
+    expect(origins({ VERCEL_ENV: 'preview' })).toEqual([
+      'https://smartdine-git-x.vercel.app',
+      'https://smartdine-abc.vercel.app',
+    ]);
   });
 });

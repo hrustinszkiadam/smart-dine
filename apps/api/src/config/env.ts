@@ -7,10 +7,20 @@ const url = (protocol: RegExp, expected: string) =>
       issue.input === undefined ? 'is missing' : `must be ${expected}`,
   });
 
+const optionalSecret = z.string().min(1).optional();
+
 const envSchema = z.object({
   DATABASE_URL: url(/^postgres(ql)?$/, 'a PostgreSQL URL'),
   REDIS_URL: url(/^rediss?$/, 'a Redis URL'),
   APP_URL: url(/^https?$/, 'an HTTP URL'),
+  BETTER_AUTH_SECRET: z
+    .string('is missing')
+    .min(32, 'must have at least 32 characters'),
+  GOOGLE_CLIENT_ID: optionalSecret,
+  GOOGLE_CLIENT_SECRET: optionalSecret,
+  GITHUB_CLIENT_ID: optionalSecret,
+  GITHUB_CLIENT_SECRET: optionalSecret,
+  CRON_SECRET: optionalSecret,
   PORT: z.coerce
     .number('must be a port number')
     .int('must be a port number')
@@ -23,6 +33,8 @@ const envSchema = z.object({
     })
     .optional(),
   VERCEL_GIT_COMMIT_REF: z.string().optional(),
+  VERCEL_URL: z.string().optional(),
+  VERCEL_BRANCH_URL: z.string().optional(),
   STRIPE_SECRET_KEY: z
     .string()
     .refine((key) => !key.startsWith('sk_live_'), {
@@ -34,6 +46,16 @@ const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 export const ENV = Symbol('ENV');
+
+/** The site's own addresses, the main one first. APP_URL can't name a preview's domains. */
+export function siteOrigins(env: Env): [string, ...string[]] {
+  const origin = new URL(env.APP_URL).origin;
+  if (env.VERCEL_ENV !== 'preview') return [origin];
+  const [first, ...rest] = [env.VERCEL_BRANCH_URL, env.VERCEL_URL].flatMap(
+    (host) => (host ? [`https://${host}`] : []),
+  );
+  return first ? [first, ...rest] : [origin];
+}
 
 /** Previews share one Redis with production, so every key and channel starts with this. */
 export function redisPrefix(env: Env): string {

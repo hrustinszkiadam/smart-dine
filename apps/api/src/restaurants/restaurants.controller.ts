@@ -19,8 +19,10 @@ import {
   type RestaurantQuery,
 } from '@smartdine/contracts';
 import { z } from 'zod';
+import { Access } from '../auth/access.js';
 import { RestaurantsService } from './restaurants.service.js';
 
+@Access('public')
 @ApiTags('restaurants')
 @Controller('restaurants')
 export class RestaurantsController {

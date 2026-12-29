@@ -7,7 +7,7 @@ export async function ApiStatus() {
 
   if (!readiness) {
     return (
-      <div role="alert" className="rounded border border-red-700 p-4">
+      <div role="alert" className="rounded border-red-700 border p-4">
         <p className="font-medium">{t('offlineTitle')}</p>
         <p>{t('offlineDescription')}</p>
       </div>

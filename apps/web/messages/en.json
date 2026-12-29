@@ -26,5 +26,12 @@
     "title": "Something went wrong",
     "description": "The page couldn't be loaded.",
     "retry": "Try again"
+  },
+  "Preferences": {
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Same as device"
   }
 }

@@ -26,6 +26,12 @@ describe('alternatesOf', () => {
     expect(pageUrl('/', 'hu')).toBe('https://example.test/hu');
   });
 
+  it('gives a preview its own address', () => {
+    vi.stubEnv('APP_URL', '');
+    vi.stubEnv('VERCEL_BRANCH_URL', 'preview.example.test');
+    expect(pageUrl('/', 'hu')).toBe('https://preview.example.test/hu');
+  });
+
   it('refuses to publish production pages without a known address', () => {
     vi.stubEnv('APP_URL', '');
     vi.stubEnv('VERCEL_ENV', 'production');

@@ -8,10 +8,12 @@ const openGraphLocales: Record<Locale, string> = { en: 'en_US', hu: 'hu_HU' };
 export const shareImageSize = { width: 1200, height: 630 };
 
 function siteUrl() {
-  const { APP_URL, VERCEL_ENV } = process.env;
+  const { APP_URL, VERCEL_BRANCH_URL, VERCEL_ENV } = process.env;
   if (APP_URL) return APP_URL;
   if (VERCEL_ENV === 'production') throw new Error('APP_URL is not set');
-  return 'http://localhost:3000';
+  return VERCEL_BRANCH_URL
+    ? `https://${VERCEL_BRANCH_URL}`
+    : 'http://localhost:3000';
 }
 
 /** The full address of a file in `public`, or of anything else without a language. */

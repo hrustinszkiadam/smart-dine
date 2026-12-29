@@ -21,3 +21,29 @@ Vercel limits the older `crons` setting to one run a day on the Hobby plan. The 
 ## API_URL is only available at runtime
 
 Vercel doesn't resolve service bindings during a build. The web app reads `API_URL` when it handles a request and never while it builds.
+
+## Phase 1 experiments
+
+Run on Vercel previews on 29 December 2026.
+
+| Question                                                                                   | Result                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Does ESM NestJS, built with TypeScript 7, run as a Vercel Service with workspace packages? | Yes. The entry file must not wait for `listen()` at its top level, because Vercel completes it only after the file has loaded                                                                        |
+| Does Socket.IO work through it?                                                            | Yes. Vercel closed both connections after about 5 minutes, and they reconnected and exchanged messages again. Both clients were on one instance. The test with two instances runs in `apps/api/test` |
+| Does the restricted database role work through Neon's pooler?                              | Yes. The policy hid the row, and the role and setting were gone in the next transaction on the same connection                                                                                       |
+| Does each preview get its own database?                                                    | Yes. A migration on a branch created a table that never appeared in production                                                                                                                       |
+| Can Next.js call the API through the binding, for free?                                    | Yes. The home page shows live API data. The usage page has no charge, and Hobby pauses a project instead of billing it                                                                               |
+
+No fallback from the plan was needed.
+
+## Shared Redis
+
+Upstash's free plan has one database, so previews share it with production. Every key and channel starts with the environment, and with the branch in previews.
+
+## Swagger UI from a CDN
+
+Vercel leaves out the files that Swagger UI loads at runtime, so `/api/docs` gets them from jsDelivr, pinned to one version.
+
+## The language cookie
+
+next-intl sets its cookie on every `/hu` visit. `proxy.ts` removes it, so that only the language switch remembers a choice.

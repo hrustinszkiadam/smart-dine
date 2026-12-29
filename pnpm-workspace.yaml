@@ -1,0 +1,40 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+  - e2e
+
+catalog:
+  '@types/node': ^26.0.0
+  typescript: ~7.1.2
+  vitest: ^5.1.2
+  zod: ^4.6.7
+
+minimumReleaseAgeExclude:
+  - '@nestjs/common@12.8.0'
+  - '@nestjs/core@12.8.0'
+  - '@nestjs/platform-express@12.8.0'
+  - '@nestjs/platform-socket.io@12.8.0'
+  - '@nestjs/testing@12.8.0'
+  - '@nestjs/websockets@12.8.0'
+  - '@turbo/darwin-64@2.11.18'
+  - '@turbo/darwin-arm64@2.11.18'
+  - '@turbo/linux-64@2.11.18'
+  - '@turbo/linux-arm64@2.11.18'
+  - '@turbo/windows-64@2.11.18'
+  - '@turbo/windows-arm64@2.11.18'
+  - turbo@2.11.18
+
+peerDependencyRules:
+  allowedVersions:
+    '@thallesp/nestjs-better-auth>typescript': '7'
+
+allowBuilds:
+  '@parcel/watcher': false
+  '@scarf/scarf': false
+  '@swc/core': false
+  cpu-features: false
+  esbuild: true
+  lefthook: true
+  protobufjs: false
+  ssh2: false

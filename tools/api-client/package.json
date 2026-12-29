@@ -1,0 +1,14 @@
+{
+  "name": "@smartdine/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:client": "pnpm --filter @smartdine/api openapi && openapi-ts"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@smartdine/api": "workspace:*",
+    "typescript": "~6.0.3"
+  }
+}

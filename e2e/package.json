@@ -10,8 +10,10 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
+    "@smartdine/db": "workspace:*",
     "@smartdine/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "socket.io-client": "^4.8.4",
     "typescript": "catalog:"
   }
 }

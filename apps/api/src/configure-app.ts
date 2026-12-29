@@ -17,6 +17,9 @@ import { ValidationException } from './common/validation.exception.js';
 import type { Env } from './config/env.js';
 import { RedisIoAdapter } from './realtime/redis-io.adapter.js';
 
+// Vercel leaves the package's own files out of the deployment.
+const swaggerUi = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0';
+
 export function createDocument(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle('SmartDine API')
@@ -59,5 +62,11 @@ export function configureApp(app: INestApplication, env: Env): void {
   app.useGlobalFilters(new ProblemFilter());
   app.useWebSocketAdapter(new RedisIoAdapter(app, env));
   app.enableShutdownHooks();
-  SwaggerModule.setup('api/docs', app, () => createDocument(app));
+  SwaggerModule.setup('api/docs', app, () => createDocument(app), {
+    customCssUrl: `${swaggerUi}/swagger-ui.css`,
+    customJs: [
+      `${swaggerUi}/swagger-ui-bundle.js`,
+      `${swaggerUi}/swagger-ui-standalone-preset.js`,
+    ],
+  });
 }

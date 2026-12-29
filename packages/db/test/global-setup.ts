@@ -8,7 +8,7 @@ declare module 'vitest' {
 }
 
 export default async function setup(project: TestProject) {
-  const container = await new PostgreSqlContainer('postgres:19-alpine').start();
+  const container = await new PostgreSqlContainer('postgres:18-alpine').start();
   project.provide('serverUrl', container.getConnectionUri());
   return async () => {
     await container.stop();

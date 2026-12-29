@@ -22,6 +22,10 @@ Vercel limits the older `crons` setting to one run a day on the Hobby plan. The 
 
 Vercel doesn't resolve service bindings during a build. The web app reads `API_URL` when it handles a request and never while it builds.
 
+## Image settings are in vercel.json
+
+With several services, Vercel ignores the `images` settings Next.js builds and answers `/_next/image` with 404. The top-level `images` setting turns resizing on. Its sizes, formats and paths must allow everything `next/image` asks for, so change both together.
+
 ## Phase 1 experiments
 
 Run on Vercel previews on 29 December 2026.

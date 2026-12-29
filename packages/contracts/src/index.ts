@@ -5,5 +5,7 @@ export * from './money.js';
 export * from './opening-hours.js';
 export * from './places.js';
 export * from './problem.js';
+export * from './reservation.js';
 export * from './restaurant.js';
 export * from './translated.js';
+export * from './user.js';

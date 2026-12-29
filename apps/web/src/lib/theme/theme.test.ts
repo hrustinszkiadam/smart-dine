@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
+import { render } from '@testing-library/react';
+import { createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyTheme, readTheme, themeScript } from './theme';
+import { ThemeSync } from './theme-sync';
 
 describe('readTheme', () => {
   it.each([
@@ -14,29 +17,50 @@ describe('readTheme', () => {
   });
 });
 
-describe('themeScript', () => {
-  const device = {
-    matches: false,
-    onChange: () => {},
-    addEventListener(_: string, listener: () => void) {
-      this.onChange = listener;
-    },
-  };
-  let cookies = '';
+// oxlint-disable-next-line no-eval -- the script is a string that browsers run as is
+const runScript = () => (0, eval)(themeScript);
+
+describe('the theme on the page', () => {
+  const { dataset } = document.documentElement;
+  const device = Object.assign(new EventTarget(), { matches: false });
+  let cookies: string;
 
   beforeEach(() => {
+    cookies = '';
+    device.matches = false;
+    delete dataset.theme;
     vi.stubGlobal('matchMedia', () => device);
     vi.spyOn(document, 'cookie', 'get').mockImplementation(() => cookies);
   });
 
+  it.each([
+    { cookies: '', matches: false, theme: 'light' },
+    { cookies: '', matches: true, theme: 'dark' },
+    { cookies: 'theme=system', matches: true, theme: 'dark' },
+    { cookies: 'locale=hu; theme=light', matches: true, theme: 'light' },
+    { cookies: 'theme=dark', matches: false, theme: 'dark' },
+  ])(
+    'is $theme for "$cookies" on a device where dark is $matches',
+    ({ theme, ...visitor }) => {
+      cookies = visitor.cookies;
+      device.matches = visitor.matches;
+
+      runScript();
+      expect(dataset.theme).toBe(theme);
+
+      delete dataset.theme;
+      applyTheme();
+      expect(dataset.theme).toBe(theme);
+    },
+  );
+
   it('follows the device until the visitor chooses a theme', () => {
-    const { dataset } = document.documentElement;
-    // oxlint-disable-next-line no-eval -- the script is a string that browsers run as is
-    (0, eval)(themeScript);
+    // Also without the script, which React doesn't run on a page that only the browser renders
+    render(createElement(ThemeSync));
     expect(dataset.theme).toBe('light');
 
     device.matches = true;
-    device.onChange();
+    device.dispatchEvent(new Event('change'));
     expect(dataset.theme).toBe('dark');
 
     cookies = 'theme=light';

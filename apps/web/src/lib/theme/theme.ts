@@ -4,6 +4,7 @@ export const themes = ['light', 'dark', 'system'] as const;
 export type Theme = (typeof themes)[number];
 
 const changeEvent = 'themechange';
+export const darkDevice = '(prefers-color-scheme: dark)';
 
 export function readTheme(cookies: string): Theme {
   const value = /(?:^|; )theme=([^;]*)/.exec(cookies)?.[1];
@@ -11,6 +12,10 @@ export function readTheme(cookies: string): Theme {
 }
 
 export function applyTheme() {
+  const chosen = readTheme(document.cookie);
+  const device = matchMedia(darkDevice).matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme =
+    chosen === 'system' ? device : chosen;
   dispatchEvent(new Event(changeEvent));
 }
 
@@ -25,4 +30,4 @@ export function subscribeToTheme(onChange: () => void) {
 }
 
 /** Runs in the head before the first paint, so the wrong theme never flashes. */
-export const themeScript = `(()=>{const d=matchMedia('(prefers-color-scheme: dark)');const a=()=>{const t=/(?:^|; )theme=(light|dark)(?:;|$)/.exec(document.cookie);document.documentElement.dataset.theme=t?t[1]:d.matches?'dark':'light'};a();d.addEventListener('change',a);addEventListener('${changeEvent}',a)})()`;
+export const themeScript = `(()=>{const t=/(?:^|; )theme=(light|dark)(?:;|$)/.exec(document.cookie);document.documentElement.dataset.theme=t?t[1]:matchMedia('${darkDevice}').matches?'dark':'light'})()`;

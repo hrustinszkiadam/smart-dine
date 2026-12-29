@@ -1,11 +1,14 @@
 {
   "Metadata": {
-    "title": "SmartDine",
-    "description": "Foglalj asztalt a valódi alaprajzon, és rendelj a telefonodról."
+    "title": "SmartDine: nézd meg az éttermet, mielőtt odamész",
+    "description": "Böngéssz az éttermek között: alaprajz, étlap, árak és nyitvatartás egy helyen.",
+    "template": "%s | SmartDine"
+  },
+  "Breadcrumbs": {
+    "label": "Itt vagy",
+    "home": "Főoldal"
   },
   "Home": {
-    "title": "SmartDine",
-    "intro": "Ez az oldal azt ellenőrzi, hogy a webalkalmazás eléri-e az API-t.",
     "hero": {
       "headline": "Te választod ki az asztalt",
       "lead": "Nézd meg az étterem valódi alaprajzát, és foglald le a neked tetsző szabad asztalt: az ablak mellett, a pultnál vagy bárhol.",
@@ -30,11 +33,6 @@
     "restaurants": {
       "title": "Ma estére van szabad asztal",
       "empty": "Ma estére egyik étteremben sincs szabad asztal. Nézz meg egy másik napot.",
-      "price": {
-        "1": "Kedvező árú",
-        "2": "Közepes árú",
-        "3": "Felső kategória"
-      },
       "times": "Szabad időpontok: {name}",
       "book": "Foglalás: {name}, {time}"
     },
@@ -54,28 +52,33 @@
       "ticketTable": "{table}. asztal",
       "round": "{round}. kör",
       "minutes": "{count} perc",
-      "guests": "{count, plural, one {# vendég} other {# vendég}}"
+      "guests": "{count, plural, one {# vendég} other {# vendég}}",
+      "illustrationTitle": "Egy rendelés, három képernyő",
+      "illustrationLead": "Ez az ábra azt mutatja, hogyan dolgozik majd egy étterem a SmartDine-nal. A vendégek és a rendelések kitaláltak, a képernyők pedig még nem élnek."
+    },
+    "welcome": {
+      "headline": "Nézz körül, mielőtt odamész",
+      "lead": "Itt minden étterem megmutatja az alaprajzát, így előre tudod, hol az ablak, hol a pult és hol a csendes sarok. Nézd meg az étlapot, hasonlítsd össze az árakat, és derítsd ki, ki van nyitva.",
+      "tables": "{count, plural, one {# asztal} other {# asztal}}, a legnagyobb {max} személyes",
+      "visit": "Megnézem az éttermet",
+      "planLabel": "{name} alaprajza"
+    },
+    "featured": {
+      "title": "Néhány hely kezdésnek",
+      "empty": "Még nincs itt egy étterem sem.",
+      "all": "Az összes étterem"
     }
-  },
-  "ApiStatus": {
-    "title": "A rendszer állapota",
-    "loading": "Az API ellenőrzése…",
-    "database": "Adatbázis",
-    "redis": "Redis",
-    "up": "Működik",
-    "down": "Nem válaszol",
-    "offlineTitle": "Az API nem érhető el",
-    "offlineDescription": "Nem sikerült elérni a szervert. Töltsd újra az oldalt egy kicsit később."
   },
   "NotFound": {
     "title": "Az oldal nem található",
-    "description": "Ezen a címen nincs semmi.",
-    "home": "Vissza a kezdőlapra"
+    "description": "Ezen a címen nincs semmi. Lehet, hogy az oldal elköltözött, vagy elírás van a linkben.",
+    "home": "Vissza a kezdőlapra",
+    "restaurants": "Megnézem az éttermeket"
   },
   "Error": {
     "title": "Valami hiba történt",
-    "description": "Az oldalt nem sikerült betölteni.",
-    "retry": "Próbáld újra"
+    "description": "Az oldalt nem sikerült betölteni. Próbáld újra egy perc múlva.",
+    "retry": "Újrapróbálom"
   },
   "Preferences": {
     "language": "Nyelv",
@@ -349,7 +352,7 @@
     "preferences": "Beállítások",
     "privacy": "Adatvédelem",
     "about": "A projektről",
-    "note": "A SmartDine egy portfólióprojekt. Az éttermek kitaláltak, a fizetés a Stripe tesztmódjában fut.",
+    "note": "A SmartDine egy portfólióprojekt. Az éttermek kitaláltak, a címük és a telefonszámuk is.",
     "menu": "Menü",
     "placeholder": {
       "signIn": "A belépés még nem készült el. Foglalni és a demót kipróbálni fiók nélkül is tudsz.",
@@ -437,6 +440,186 @@
       "plan": "{label}. asztal az alaprajzon: {place}",
       "calendar": "Hozzáadás a naptárhoz",
       "event": "{name}, {label}. asztal"
+    }
+  },
+  "Restaurants": {
+    "price": {
+      "1": "Kedvező árú",
+      "2": "Közepes árú",
+      "3": "Felső kategória"
+    },
+    "title": "Éttermek",
+    "description": "A SmartDine összes étterme étlappal, árakkal, nyitvatartással és alaprajzzal. Keress név, város vagy konyha szerint.",
+    "count": "{count, plural, one {# étterem} other {# étterem}}",
+    "next": "További éttermek",
+    "first": "Vissza az elejére",
+    "byCity": "Városok szerint",
+    "byCuisine": "Konyhák szerint",
+    "search": {
+      "label": "Étteremkeresés",
+      "q": "Név vagy kulcsszó",
+      "city": "Város",
+      "cuisine": "Konyha",
+      "anyCity": "Bármelyik",
+      "anyCuisine": "Bármilyen",
+      "submit": "Éttermet keresek",
+      "clear": "Keresés törlése"
+    },
+    "empty": {
+      "title": "Erre nincs találat",
+      "text": "Próbáld rövidebb szóval vagy kevesebb szűrővel, vagy válassz lent várost vagy konyhát.",
+      "all": "Mutasd az összes éttermet"
+    },
+    "failed": "Nem sikerült betölteni az éttermeket. Próbáld újra egy perc múlva.",
+    "retry": "Újrapróbálom"
+  },
+  "OpenState": {
+    "open": "Nyitva {time}-ig",
+    "closed": "{day, select, today {Zárva, ma {time}-kor nyit} tomorrow {Zárva, holnap {time}-kor nyit} other {Zárva, nyitás: {date}, {time}}}",
+    "unknown": "Jelenleg zárva"
+  },
+  "Places": {
+    "city": {
+      "budapest": {
+        "title": "Éttermek Budapesten",
+        "description": "Budapesti éttermek a magyaros konyhától a borbárig, mindegyik étlappal és alaprajzzal.",
+        "intro": "Budapesten minden hangulathoz akad asztal: egyik este paprika és lassan sült hús, másnap friss tészta vagy egy üveg bor. Nézd meg előre az alaprajzot, és már tudod, hogy az ablak mellé vagy a csendes sarokba ülnél."
+      },
+      "szeged": {
+        "title": "Éttermek Szegeden",
+        "description": "Hol egyél Szegeden? Hasonlítsd össze az étlapokat és az árakat, és nézd meg, milyen a terem.",
+        "intro": "Szeged egyetemi város a Tisza partján: a vacsora lehet egy gyors pizza, de egy hosszú baráti este is. És persze ez a halászlé és a paprika vidéke. Hasonlítsd össze az étlapokat, aztán nézd meg, milyen a terem."
+      },
+      "gyor": {
+        "title": "Éttermek Győrben",
+        "description": "Győri éttermek, ha Budapest és Bécs között megállnál enni: nyitvatartás, étlap és alaprajz.",
+        "intro": "Győr nagyjából félúton van Budapest és Bécs között, ott, ahol a Rába a Mosoni-Dunába ömlik. Jó megálló egy vacsorára, a belvárosa pedig gyalog is bejárható. Ha hétfőn jössz, előbb nézd meg a nyitvatartást."
+      },
+      "vienna": {
+        "title": "Éttermek Bécsben",
+        "description": "Bécsi éttermek euróban megadott árakkal, nyitvatartással és a termek alaprajzával.",
+        "intro": "Bécsben egy kávé eltarthat egész délután, egy pohár bor pedig egész este. Az árak euróban vannak, és minden étlapot elolvashatsz, mielőtt leülnél. Az alaprajzokon látod, hol a pult, hol az ablak és hol vannak az asztalok."
+      }
+    },
+    "cuisine": {
+      "hungarian": {
+        "title": "Magyar éttermek",
+        "kind": "magyar étterem",
+        "description": "Magyar éttermek gulyással, paprikással és diós desszertekkel. Nézd meg az étlapot, az árakat és az allergéneket.",
+        "intro": "Gulyás, paprikás és valami diós a végére: a magyar konyha bőkezű, és nem siet. Az ételeknél látod az allergéneket, így könnyen kiderül, miben van tejföl vagy liszt."
+      },
+      "italian": {
+        "title": "Olasz éttermek",
+        "kind": "olasz étterem",
+        "description": "Olasz éttermek friss tésztával, pizzával és borral, teljes étlappal és árakkal.",
+        "intro": "Friss tészta, pizza és pár jó bor. Az olasz konyhának kevés alapanyag is elég, ezért érdemes elolvasni a leírásokat: kiderül belőlük, mi kerül a tányérodra."
+      },
+      "bistro": {
+        "title": "Bisztrók",
+        "kind": "bisztró",
+        "description": "Bisztrók reggelihez, ebédhez vagy egy ráérős vacsorához. Nyitvatartás, étlap és alaprajz.",
+        "intro": "Bisztróba terv nélkül is beülhetsz: egy késői reggelire, egy gyors ebédre vagy egy vacsorára, amiből hosszú este lesz. Nézd meg a nyitvatartást, mert mindegyik más ritmusban él."
+      },
+      "asian": {
+        "title": "Ázsiai éttermek",
+        "kind": "ázsiai étterem",
+        "description": "Ázsiai éttermek gombócokkal, tésztákkal és wokban készült ételekkel. Étlap árakkal és allergénekkel.",
+        "intro": "Gombócok, tészták és forró wokban készült fogások. Ázsiának sokféle konyhája van, ezért kezdd az étterem leírásával. Ha kerülöd a szóját, a szezámot vagy a földimogyorót, nézd meg az ételeknél az allergéneket."
+      },
+      "wine-bar": {
+        "title": "Borbárok",
+        "kind": "borbár",
+        "description": "Borbárok poharas borokkal és kis tányérokkal. Nézd meg a kínálatot, az árakat és azt, hol a pult.",
+        "intro": "Egy pohárra ülsz be, de kettő lesz belőle. Az étlapon poharas borokat és hozzájuk illő kis tányérokat találsz, az alaprajzon pedig látod, hol a pult és hol vannak az asztalok."
+      }
+    }
+  },
+  "Restaurant": {
+    "title": "{name}, {kind}, {city}",
+    "menu": "Étlap",
+    "seeMenu": "Megnézem az étlapot",
+    "unavailable": "Most nem rendelhető",
+    "allergens": "Allergének: {list}",
+    "allergensNote": "Az EU által előírt 14 allergént annál az ételnél látod, amelyik tartalmazza.",
+    "hours": "Nyitvatartás",
+    "closed": "Zárva",
+    "closures": "Ezeken a napokon zárva",
+    "dayRange": "{from}–{to}",
+    "period": "{opens}–{closes}",
+    "contact": "Cím és telefon",
+    "map": "Megnyitás az OpenStreetMapen",
+    "madeUp": "Az étterem kitalált, ahogy a cím és a telefonszám is. A térkép egy közeli közterületet mutat.",
+    "room": "A terem",
+    "roomText": "{count, plural, one {# asztal} other {# asztal}}, a legnagyobb {max} személyes. Az asztalon látható szám az asztal neve, így azt is kérheted.",
+    "planLabel": "{name} alaprajza",
+    "dayPair": "{from} és {to}",
+    "shareImageAlt": "{name} és az alaprajza"
+  },
+  "Allergens": {
+    "celery": "zeller",
+    "crustaceans": "rákfélék",
+    "eggs": "tojás",
+    "fish": "hal",
+    "gluten": "glutén",
+    "lupin": "csillagfürt",
+    "milk": "tej",
+    "molluscs": "puhatestűek",
+    "mustard": "mustár",
+    "nuts": "diófélék",
+    "peanuts": "földimogyoró",
+    "sesame": "szezám",
+    "soy": "szója",
+    "sulphites": "szulfitok"
+  },
+  "About": {
+    "title": "A SmartDine-ról",
+    "description": "Mi a SmartDine, mi működik már belőle, és hogyan épül Next.js, NestJS és PostgreSQL alapokon.",
+    "lead": "A SmartDine egy portfólióprojekt: a vendég alaprajz alapján választ éttermet, az étterem pedig ezen kezeli az asztalait és a konyháját.",
+    "madeUp": {
+      "title": "Egyik étterem sem létezik",
+      "text": "A nevük, az étlapjuk, a címük és a telefonszámuk is kitalált. A fotók közkincsnek számítanak, és más helyeken készültek."
+    },
+    "today": {
+      "title": "Ami már működik",
+      "text": "Böngészhetsz az éttermek között város és konyha szerint, elolvashatod az étlapokat, megnézheted a nyitvatartást és az alaprajzokat, magyarul és angolul. A foglalás, a telefonos rendelés és a személyzet képernyői ezután jönnek."
+    },
+    "built": {
+      "title": "Hogyan épül",
+      "web": "<b>A weboldal</b> Next.js-szel készül. Egy étterem oldala az első látogatáskor jön létre, utána gyorsítótárból érkezik, ezért gyors, és a szövege JavaScript nélkül is ott van.",
+      "api": "<b>Az API</b> külön NestJS-szolgáltatás. Ugyanazokat a Zod-sémákat használja, mint a weboldal, így mindkettő ugyanazt érti az adatokon.",
+      "data": "<b>Az adatok</b> PostgreSQL-ben vannak. Az adatbázis soronkénti védelme gondoskodik róla, hogy az éttermek ne lássák egymás adatait.",
+      "plan": "<b>Az alaprajzok</b> centiméterben megadott koordinátákból, SVG-ként készülnek, ezért az asztalok méretarányosak."
+    },
+    "code": "A kód a GitHubon"
+  },
+  "Privacy": {
+    "title": "Adatvédelem",
+    "description": "A SmartDine-ban nincs fiók, látogatottságmérés és hirdetés. Itt találod a két sütit és a szolgáltatókat.",
+    "lead": "Röviden: itt nincs fiók, nincs látogatottságmérés és nincs hirdetés. A SmartDine adatbázisában semmi nincs rólad.",
+    "cookies": {
+      "title": "Két süti",
+      "text": "Mindkettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A választásodon kívül semmit nem tárolnak, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
+      "locale": "A választott nyelv: angol vagy magyar.",
+      "theme": "A választott téma: világos, sötét vagy az eszközöddel egyező."
+    },
+    "search": {
+      "title": "Keresések",
+      "text": "Amire rákeresel, az bekerül az oldal webcímébe, így megjelenhet a tárhelyszolgáltató naplójában. Máshová nem mentjük el."
+    },
+    "services": {
+      "title": "Ki üzemelteti a szervereket",
+      "vercel": "Itt fut a weboldal és az API. Mint minden tárhelyszolgáltató, látja az IP-címedet és azt, melyik oldalt kérted le, és korlátozott ideig naplózza is.",
+      "neon": "Itt van az adatbázis. Egyelőre csak a kitalált éttermek vannak benne.",
+      "upstash": "Egy Redis-tárat futtat, amelyen keresztül a szerverek egymással beszélnek. A látogatókról semmit nem tárol."
+    },
+    "links": {
+      "title": "Hivatkozások más oldalakra",
+      "text": "A térkép és a kód hivatkozása az OpenStreetMapre és a GitHubra visz, ott az ő szabályaik érvényesek. Amíg nem kattintasz rájuk, semmit nem töltünk be tőlük."
+    },
+    "changes": {
+      "title": "Mi fog változni",
+      "text": "Fiókokat és foglalást is tervezünk. Mielőtt elindulnak, itt leírjuk, mit jelentenek az adataidra nézve.",
+      "updated": "Utoljára frissítve: {date}"
     }
   }
 }

@@ -1,23 +1,27 @@
-import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { sitePage } from '@/components/site/styles';
-import { Link } from '@/i18n/navigation';
-import { cn } from '@/lib/cn';
 import type { Locale } from '@smartdine/contracts';
-import { useClockTime } from './format';
+import Image from 'next/image';
+import type { ReactNode } from 'react';
+import { sitePage } from '@/components/site/styles';
+import { PendingLink } from '@/components/site/pending-link';
+import { RestaurantFacts } from '@/features/restaurants/restaurant-facts';
+import { cn } from '@/lib/cn';
 
-type Localized = Record<Locale, string>;
+interface Text {
+  text: string;
+  locale: Locale;
+}
 
 export interface ShowcaseRestaurant {
   slug: string;
   name: string;
-  city: Localized;
-  cuisine: Localized;
-  summary: Localized;
-  priceLevel: 1 | 2 | 3;
-  photo: string;
-  photoAlt: Localized;
-  freeTimes: string[];
+  city: string;
+  cuisine: string;
+  summary: Text;
+  priceLevel: number;
+  photo: { src: string; alt: Text };
+  href?: string;
+  /** What helps to decide right now, such as free times. */
+  now: ReactNode;
 }
 
 // One large and four smaller places, in rows of different splits. Sized for up to five.
@@ -50,16 +54,16 @@ const places = [
 ];
 
 export function RestaurantShowcase({
+  title,
+  empty,
   restaurants,
-  bookingHref,
+  children,
 }: {
+  title: string;
+  empty: string;
   restaurants: readonly ShowcaseRestaurant[];
-  bookingHref: string;
+  children?: ReactNode;
 }) {
-  const t = useTranslations('Home.restaurants');
-  const locale = useLocale();
-  const clock = useClockTime();
-
   return (
     <section
       id="restaurants"
@@ -67,18 +71,22 @@ export function RestaurantShowcase({
       className={cn(sitePage, 'scroll-mt-6 py-12 lg:py-18')}
     >
       <h2 id="restaurants-title" className="type-heading">
-        {t('title')}
+        {title}
       </h2>
       {restaurants.length === 0 ? (
-        <p className="mt-4 text-on-bg-muted">{t('empty')}</p>
+        <p className="mt-4 text-on-bg-muted">{empty}</p>
       ) : (
         <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-12">
           {restaurants.map((restaurant, index) => {
             const place = places[index % places.length]!;
+            const { slug, name, href, photo, summary, now } = restaurant;
             return (
               <li
-                key={restaurant.slug}
-                className={cn('flex min-w-0 flex-col gap-3', place.cell)}
+                key={slug}
+                className={cn(
+                  'group relative flex min-w-0 flex-col gap-3',
+                  place.cell,
+                )}
               >
                 <div
                   className={cn(
@@ -87,8 +95,9 @@ export function RestaurantShowcase({
                   )}
                 >
                   <Image
-                    src={restaurant.photo}
-                    alt={restaurant.photoAlt[locale]}
+                    src={photo.src}
+                    alt={photo.alt.text}
+                    lang={photo.alt.locale}
                     fill
                     sizes={place.sizes}
                     className="object-cover"
@@ -96,44 +105,24 @@ export function RestaurantShowcase({
                 </div>
                 <div className="flex flex-1 flex-col gap-1">
                   <h3 className={index === 0 ? 'type-heading' : 'type-title'}>
-                    {restaurant.name}
+                    {href ? (
+                      <PendingLink href={href}>{name}</PendingLink>
+                    ) : (
+                      name
+                    )}
                   </h3>
-                  <p className="type-small text-on-bg-muted">
-                    {[
-                      restaurant.cuisine[locale],
-                      restaurant.city[locale],
-                      t(`price.${restaurant.priceLevel}`),
-                    ].join(' · ')}
+                  <RestaurantFacts {...restaurant} />
+                  <p lang={summary.locale} className="max-w-[55ch]">
+                    {summary.text}
                   </p>
-                  <p className="max-w-[55ch]">{restaurant.summary[locale]}</p>
                 </div>
-                <ul
-                  aria-label={t('times', { name: restaurant.name })}
-                  className="flex flex-wrap gap-2"
-                >
-                  {restaurant.freeTimes.map((time) => (
-                    <li key={time}>
-                      <Link
-                        href={{
-                          pathname: bookingHref,
-                          query: { restaurant: restaurant.slug, time },
-                        }}
-                        aria-label={t('book', {
-                          time: clock(time),
-                          name: restaurant.name,
-                        })}
-                        className="inline-flex min-h-11 min-w-16 items-center justify-center rounded-md border-2 border-wall bg-surface px-3 font-semibold text-ink tabular-nums transition-colors duration-200 hover:border-ink"
-                      >
-                        {clock(time)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                {now}
               </li>
             );
           })}
         </ul>
       )}
+      {children}
     </section>
   );
 }

@@ -8,15 +8,17 @@ import { siteLink, sitePage } from './styles';
 export interface SiteHeaderLinks {
   home: string;
   restaurants: string;
-  demoSection: string;
-  signIn: string;
+  demoSection?: string;
+  signIn?: string;
 }
 
 export function SiteHeader({ links }: { links: SiteHeaderLinks }) {
   const t = useTranslations('Site');
   const sections = [
     { href: links.restaurants, label: t('restaurants') },
-    { href: links.demoSection, label: t('demo') },
+    ...(links.demoSection
+      ? [{ href: links.demoSection, label: t('demo') }]
+      : []),
   ];
 
   return (
@@ -38,9 +40,11 @@ export function SiteHeader({ links }: { links: SiteHeaderLinks }) {
             </Link>
           ))}
         </nav>
-        <Link href={links.signIn} className={siteLink}>
-          {t('signIn')}
-        </Link>
+        {links.signIn && (
+          <Link href={links.signIn} className={siteLink}>
+            {t('signIn')}
+          </Link>
+        )}
         <PreferencesMenu className="max-sm:hidden" />
         <PreferencesMenu className="sm:hidden" sections={sections} />
       </div>

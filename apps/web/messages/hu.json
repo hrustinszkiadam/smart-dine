@@ -26,5 +26,12 @@
     "title": "Valami hiba történt",
     "description": "Az oldalt nem sikerült betölteni.",
     "retry": "Próbáld újra"
+  },
+  "Preferences": {
+    "language": "Nyelv",
+    "theme": "Téma",
+    "light": "Világos",
+    "dark": "Sötét",
+    "system": "Mint az eszközön"
   }
 }

@@ -10,6 +10,7 @@ const request = vi.hoisted(() => ({ headers: new Headers() }));
 vi.mock('next/headers', () => ({
   headers: () => Promise.resolve(request.headers),
 }));
+vi.mock('./fonts', () => ({ archivo: { variable: 'font' } }));
 vi.mock('next-intl/server', () => ({
   getTranslations: ({ locale }: { locale: 'en' | 'hu' }) =>
     createTranslator({
@@ -28,13 +29,13 @@ async function render(locale?: string) {
 
 it('renders a Hungarian document with a link to the Hungarian home', async () => {
   const html = await render('hu');
-  expect(html).toContain('<html lang="hu">');
+  expect(html).toContain('<html lang="hu" ');
   expect(html).toContain(hu.NotFound.title);
   expect(html).toContain('href="/hu"');
 });
 
 it('falls back to English when the proxy did not run', async () => {
   const html = await render();
-  expect(html).toContain('<html lang="en">');
+  expect(html).toContain('<html lang="en" ');
   expect(html).toContain(en.NotFound.title);
 });

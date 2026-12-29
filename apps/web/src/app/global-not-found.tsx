@@ -5,6 +5,8 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { themeScript } from '@/lib/theme/theme';
+import { archivo } from './fonts';
 import './globals.css';
 
 export const instant = false;
@@ -29,10 +31,13 @@ export default async function GlobalNotFound() {
   const t = await getTranslations({ locale, namespace: 'NotFound' });
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={archivo.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <main className="mx-auto max-w-xl space-y-4 p-6">
-          <h1 className="text-2xl font-semibold">{t('title')}</h1>
+          <h1 className="type-heading">{t('title')}</h1>
           <p>{t('description')}</p>
           <Link href={getPathname({ href: '/', locale })} className="underline">
             {t('home')}

@@ -22,6 +22,7 @@ const envSchema = z.object({
       error: 'must be production, preview or development',
     })
     .optional(),
+  VERCEL_GIT_COMMIT_REF: z.string().optional(),
   STRIPE_SECRET_KEY: z
     .string()
     .refine((key) => !key.startsWith('sk_live_'), {
@@ -33,6 +34,13 @@ const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 export const ENV = Symbol('ENV');
+
+/** Previews share one Redis with production, so every key and channel starts with this. */
+export function redisPrefix(env: Env): string {
+  return env.VERCEL_ENV === 'preview'
+    ? `preview:${env.VERCEL_GIT_COMMIT_REF ?? 'cli'}`
+    : (env.VERCEL_ENV ?? 'local');
+}
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
   // An empty line in .env means the variable is not set.

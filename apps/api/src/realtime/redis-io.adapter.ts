@@ -6,7 +6,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import type { Redis } from 'ioredis';
 import type { Server, ServerOptions } from 'socket.io';
 import { createRedisClient } from '../common/redis-client.js';
-import type { Env } from '../config/env.js';
+import { type Env, redisPrefix } from '../config/env.js';
 
 // quit() lets subscriptions that are still in flight finish, which disconnect()
 // would reject with nobody to catch it. It never returns while Redis is down.
@@ -50,7 +50,11 @@ export class RedisIoAdapter extends IoAdapter {
       allowRequest: (request, callback) =>
         callback(null, this.isAllowedOrigin(request)),
     });
-    server.adapter(createAdapter(this.publisher, this.subscriber));
+    server.adapter(
+      createAdapter(this.publisher, this.subscriber, {
+        key: `${redisPrefix(this.env)}:socket.io`,
+      }),
+    );
     return server;
   }
 

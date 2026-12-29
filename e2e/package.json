@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "e2e": "playwright test",
+    "lighthouse": "lhci autorun",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "@smartdine/db": "workspace:*",
     "@smartdine/tsconfig": "workspace:*",

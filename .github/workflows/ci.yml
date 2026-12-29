@@ -105,6 +105,8 @@ jobs:
       APP_URL: http://localhost:3000
       API_URL: http://localhost:4000
       PORT: 4000
+      # Other builds tell search engines to stay away, which Lighthouse counts as an error
+      VERCEL_ENV: production
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: pnpm/action-setup@v6.1.1
@@ -115,11 +117,22 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm db:migrate
+      - run: pnpm db:seed
       - run: pnpm --filter @smartdine/e2e exec playwright install --with-deps chromium
       - run: pnpm --filter @smartdine/e2e e2e --project=chromium-desktop --project=chromium-phone
+      - name: Lighthouse
+        run: |
+          pnpm --filter @smartdine/api start &
+          pnpm --filter @smartdine/web start &
+          for url in http://localhost:4000/api/health http://localhost:3000/restaurants; do
+            curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors "$url"
+          done
+          pnpm --filter @smartdine/e2e lighthouse
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
-          name: playwright-report
-          path: e2e/playwright-report
+          name: browser-reports
+          path: |
+            e2e/playwright-report
+            e2e/lighthouse-report
           retention-days: 7

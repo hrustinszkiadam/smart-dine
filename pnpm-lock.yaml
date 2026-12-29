@@ -391,12 +391,18 @@ importers:
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
+      '@smartdine/db':
+        specifier: workspace:*
+        version: link:../packages/db
       '@smartdine/tsconfig':
         specifier: workspace:*
         version: link:../packages/tsconfig
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      socket.io-client:
+        specifier: ^4.8.4
+        version: 4.8.4(supports-color@11.0.0)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

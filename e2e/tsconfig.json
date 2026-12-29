@@ -1,0 +1,10 @@
+{
+  "extends": "@smartdine/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["DOM", "ES2024"],
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["playwright.config.ts", "tests", "experiments"]
+}

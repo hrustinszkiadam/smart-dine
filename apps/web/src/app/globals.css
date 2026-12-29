@@ -4,6 +4,8 @@
 [data-theme='light'] {
   color-scheme: light;
   --bg: #eef2ef;
+  --on-bg: var(--ink);
+  --on-bg-muted: var(--muted);
   --surface: #ffffff;
   --sunken: #e1e8e3;
   --ink: #14251d;
@@ -11,6 +13,7 @@
   --line: #c3cfc7;
   --wall: #5f7369;
   --accent: #c2330f;
+  --accent-hover: var(--accent-ink);
   --on-accent: #ffffff;
   --accent-soft: #fbe3da;
   --accent-ink: #9c270a;
@@ -29,6 +32,8 @@
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: #16211c;
+  --on-bg: var(--ink);
+  --on-bg-muted: var(--muted);
   --surface: #1f2d26;
   --sunken: #101915;
   --ink: #edf3ef;
@@ -36,6 +41,7 @@
   --line: #3a4c43;
   --wall: #7e9388;
   --accent: #ff8159;
+  --accent-hover: var(--accent-ink);
   --on-accent: #2a0b02;
   --accent-soft: #4a2115;
   --accent-ink: #ffa98c;
@@ -56,6 +62,8 @@
   :root:not([data-theme]) {
     color-scheme: dark;
     --bg: #16211c;
+    --on-bg: var(--ink);
+    --on-bg-muted: var(--muted);
     --surface: #1f2d26;
     --sunken: #101915;
     --ink: #edf3ef;
@@ -63,6 +71,7 @@
     --line: #3a4c43;
     --wall: #7e9388;
     --accent: #ff8159;
+    --accent-hover: var(--accent-ink);
     --on-accent: #2a0b02;
     --accent-soft: #4a2115;
     --accent-ink: #ffa98c;
@@ -82,6 +91,9 @@
 [data-theme='kitchen'] {
   color-scheme: light;
   --bg: #0e3b2c;
+  --on-bg: #ffffff;
+  --on-bg-muted: #b9cfc4;
+  color: var(--on-bg);
   --surface: #ffffff;
   --sunken: #e6ede9;
   --ink: #07140e;
@@ -89,6 +101,7 @@
   --line: #9fb0a6;
   --wall: #33453c;
   --accent: #ffd23f;
+  --accent-hover: #ffe27a;
   --on-accent: #1f1700;
   --accent-soft: #fff0b8;
   --accent-ink: #5a4300;
@@ -109,6 +122,8 @@
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-bg: var(--bg);
+  --color-on-bg: var(--on-bg);
+  --color-on-bg-muted: var(--on-bg-muted);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
   --color-ink: var(--ink);
@@ -116,6 +131,7 @@
   --color-line: var(--line);
   --color-wall: var(--wall);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
@@ -139,12 +155,20 @@
 
   --shadow-*: initial;
   --shadow-floating: var(--floating);
+
+  --animate-skeleton: skeleton 2s ease-in-out infinite;
+
+  @keyframes skeleton {
+    50% {
+      opacity: 0.6;
+    }
+  }
 }
 
 @layer base {
   html {
     background: var(--bg);
-    color: var(--ink);
+    color: var(--on-bg);
     font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
     line-height: 1.5;
     -webkit-text-size-adjust: 100%;
@@ -172,6 +196,11 @@
 
   [data-theme='kitchen'] :focus-visible {
     outline-color: var(--accent);
+  }
+
+  /* The kitchen accent is too light to see on a white surface */
+  [data-theme='kitchen'] :is(.bg-surface, [data-surface]) :focus-visible {
+    outline-color: var(--ink);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -40,7 +40,7 @@ export function SegmentedControl<Value extends string>({
       disabled={disabled}
       orientation="horizontal"
       className={cn(
-        'inline-flex h-12 rounded-md border-2 border-wall bg-surface p-0.5',
+        'inline-flex h-12 rounded-md border-2 border-wall bg-surface',
         className,
       )}
     >
@@ -52,7 +52,7 @@ export function SegmentedControl<Value extends string>({
             lang={lang}
             aria-label={iconOnly ? name : undefined}
             title={iconOnly ? name : undefined}
-            className="inline-flex min-w-11 flex-1 items-center justify-center gap-2 rounded-sm px-3 font-medium whitespace-nowrap text-muted transition-colors duration-200 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-ink data-[state=checked]:text-bg"
+            className="inline-flex min-w-11 flex-1 items-center justify-center gap-2 rounded-md border-2 border-transparent bg-clip-padding px-3 font-medium whitespace-nowrap text-muted transition-colors duration-200 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-ink data-[state=checked]:text-surface"
             {...rest}
           >
             {Icon && <Icon aria-hidden size={20} strokeWidth={1.75} />}

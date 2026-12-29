@@ -6,6 +6,8 @@ dist/
 coverage/
 playwright-report/
 test-results/
+.lighthouseci/
+lighthouse-report/
 *.tsbuildinfo
 next-env.d.ts
 .env

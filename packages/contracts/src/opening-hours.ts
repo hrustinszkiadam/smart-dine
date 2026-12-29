@@ -1,0 +1,52 @@
+import type { Closure, OpeningPeriod } from './restaurant.js';
+
+export interface Schedule {
+  timeZone: string;
+  openingHours: readonly OpeningPeriod[];
+  closures: readonly Pick<Closure, 'date'>[];
+}
+
+export type OpenState =
+  | { isOpen: true; closesAt: Temporal.ZonedDateTime }
+  | { isOpen: false; opensAt: Temporal.ZonedDateTime | null };
+
+interface OpenSpan {
+  opensAt: Temporal.ZonedDateTime;
+  closesAt: Temporal.ZonedDateTime;
+}
+
+/** The periods that begin on this date, in order. One may end on the next day. */
+export function openSpans(
+  { timeZone, openingHours, closures }: Schedule,
+  date: Temporal.PlainDate,
+): OpenSpan[] {
+  if (closures.some((closure) => date.equals(closure.date))) return [];
+  return openingHours
+    .filter(({ weekday }) => weekday === date.dayOfWeek)
+    .toSorted((a, b) => a.opens.localeCompare(b.opens))
+    .map(({ opens, closes }) => ({
+      opensAt: date.toZonedDateTime({ timeZone, plainTime: opens }),
+      closesAt: date
+        .add({ days: closes <= opens ? 1 : 0 })
+        .toZonedDateTime({ timeZone, plainTime: closes }),
+    }));
+}
+
+export function openState(
+  schedule: Schedule,
+  now: Temporal.Instant,
+): OpenState {
+  const today = now.toZonedDateTimeISO(schedule.timeZone).toPlainDate();
+  // From yesterday, because last night's period may still run, to two weeks ahead, past any holiday week
+  const spans = Array.from({ length: 16 }, (_, index) =>
+    openSpans(schedule, today.add({ days: index - 1 })),
+  ).flat();
+
+  const isAfterNow = (time: Temporal.ZonedDateTime) =>
+    Temporal.Instant.compare(time.toInstant(), now) > 0;
+  const next = spans.find(({ closesAt }) => isAfterNow(closesAt));
+  if (!next) return { isOpen: false, opensAt: null };
+  return isAfterNow(next.opensAt)
+    ? { isOpen: false, opensAt: next.opensAt }
+    : { isOpen: true, closesAt: next.closesAt };
+}

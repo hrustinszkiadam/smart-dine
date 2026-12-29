@@ -6,7 +6,7 @@ The rules for every screen. A file in `pages/` overrides this one for its settin
 
 ## The idea
 
-**The floor plan is the product.** Guests choose a table on it, staff work from it, and owners draw it. The interface borrows from an architect's plan: thin wall lines, furniture seen from above, and compact lettering. Everything else is quiet, so that food photos and the plan carry the page.
+**The floor plan is the product.** Guests choose a table on it, staff work from it, and owners draw it. The interface borrows from an architect's plan: thin wall lines, furniture seen from above, compact lettering, and the navy ink of a blueprint. Everything else is quiet, so that food photos and the plan carry the page.
 
 One rule links all three settings: **paprika marks the choice being made.** The selected table, the selected time and the button that confirms them share the color. Nothing else uses it.
 
@@ -20,29 +20,29 @@ Components use only these tokens. A raw color in a component is a mistake.
 
 | Token | Light | Dark | Kitchen | Use |
 | --- | --- | --- | --- | --- |
-| `bg` | `#EEF2EF` | `#16211C` | `#0E3B2C` | Page |
+| `bg` | `#F3F6FC` | `#0D1530` | `#11204A` | Page |
 | `on-bg` | `ink` | `ink` | `#FFFFFF` | Text placed directly on the page |
-| `on-bg-muted` | `muted` | `muted` | `#B9CFC4` | Secondary text on the page |
-| `surface` | `#FFFFFF` | `#1F2D26` | `#FFFFFF` | Sheets, tickets, the floor |
-| `sunken` | `#E1E8E3` | `#101915` | `#E6EDE9` | Wells |
-| `ink` | `#14251D` | `#EDF3EF` | `#07140E` | Text, secondary buttons |
-| `muted` | `#4C5F55` | `#A9BAB0` | `#33453C` | Secondary text |
-| `line` | `#C3CFC7` | `#3A4C43` | `#9FB0A6` | Dividers, skeletons |
-| `wall` | `#5F7369` | `#7E9388` | `#33453C` | Walls, input borders, free tables |
-| `accent` | `#C2330F` | `#FF8159` | `#FFD23F` | The current choice and its button |
-| `accent-hover` | `accent-ink` | `accent-ink` | `#FFE27A` | Primary button on hover |
-| `on-accent` | `#FFFFFF` | `#2A0B02` | `#1F1700` | Text on accent |
-| `accent-soft` | `#FBE3DA` | `#4A2115` | `#FFF0B8` | Background of a choice |
-| `accent-ink` | `#9C270A` | `#FFA98C` | `#5A4300` | Accent as text |
-| `reserved` | `#F4D35E` | `#E9C545` | `#FFD23F` | Reserved |
-| `on-reserved` | `#3D2F00` | `#2B2100` | `#1F1700` | |
-| `seated` | `#1F6B4A` | `#5CC495` | `#0F6B46` | Seated, ready |
-| `on-seated` | `#FFFFFF` | `#06251A` | `#FFFFFF` | |
-| `paying` | `#24489E` | `#9DB6FF` | `#1E3F96` | Waiting to pay |
-| `on-paying` | `#FFFFFF` | `#0B1B45` | `#FFFFFF` | |
-| `danger` | `#A3123A` | `#FF8FA8` | `#B0002E` | Errors, destructive actions |
-| `on-danger` | `#FFFFFF` | `#3A0212` | `#FFFFFF` | |
-| `ok` | `#1B6343` | `#6FD3A5` | `#0F6B46` | Success text |
+| `on-bg-muted` | `muted` | `muted` | `#C2CDE8` | Secondary text on the page |
+| `surface` | `#FFFFFF` | `#162147` | `#FFFFFF` | Sheets, tickets, the floor |
+| `sunken` | `#E4EAF6` | `#091026` | `#E4EAF6` | Wells |
+| `ink` | `#11204A` | `#EDF1FB` | `#0A1330` | Text, secondary buttons |
+| `muted` | `#4C5A80` | `#A9B6D8` | `#36436B` | Secondary text |
+| `line` | `#C9D3E8` | `#304072` | `#A3B0CF` | Dividers, skeletons |
+| `wall` | `#5871AD` | `#7F94CC` | `#36436B` | Walls, input borders, free tables |
+| `accent` | `#D2311B` | `#FF7A5E` | `#FFD05C` | The current choice and its button |
+| `accent-hover` | `accent-ink` | `accent-ink` | `#FFE094` | Primary button on hover |
+| `on-accent` | `#FFFFFF` | `#2B0700` | `#2A1C00` | Text on accent |
+| `accent-soft` | `#FFE3DC` | `#4D1F22` | `#FFF0C9` | Background of a choice |
+| `accent-ink` | `#AB2210` | `#FFA592` | `#5C4000` | Accent as text |
+| `reserved` | `#FFD05C` | `#F2C653` | `#FFD05C` | Reserved |
+| `on-reserved` | `#3A2800` | `#2B2100` | `#2A1C00` | |
+| `seated` | `#11204A` | `#C3D0F5` | `#0A6B4E` | Seated, ready |
+| `on-seated` | `#FFFFFF` | `#0B1638` | `#FFFFFF` | |
+| `paying` | `#0B7A75` | `#4FCFC2` | `#1F4FB8` | Waiting to pay |
+| `on-paying` | `#FFFFFF` | `#032825` | `#FFFFFF` | |
+| `danger` | `#A3123A` | `#FF8FB0` | `#B3141E` | Errors, destructive actions |
+| `on-danger` | `#FFFFFF` | `#3A0214` | `#FFFFFF` | |
+| `ok` | `#0A6B4E` | `#63D3A4` | `#0A6B4E` | Success text |
 
 In the kitchen theme, only `on-bg` text and the primary button stand on the page. Everything else goes on a `surface`.
 

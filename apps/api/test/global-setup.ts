@@ -11,7 +11,7 @@ declare module 'vitest' {
 
 export default async function setup(project: TestProject) {
   const [database, redis] = await Promise.all([
-    new PostgreSqlContainer('postgres:19-alpine').start(),
+    new PostgreSqlContainer('postgres:18-alpine').start(),
     new RedisContainer('redis:8').start(),
   ]);
   project.provide('databaseUrl', database.getConnectionUri());

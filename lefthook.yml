@@ -1,0 +1,11 @@
+commit-msg:
+  jobs:
+    - run: pnpm exec commitlint --edit {1}
+pre-commit:
+  parallel: true
+  jobs:
+    - glob: '*.{ts,tsx,js}'
+      run: pnpm exec oxlint --deny-warnings {staged_files}
+    - glob: '*.{ts,tsx,js,json,css,md,yml,yaml}'
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true

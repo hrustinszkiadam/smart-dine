@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+packages/db/migrations
+apps/web/src/lib/api/generated
+apps/web/messages/*.d.json.ts
+apps/api/openapi.json
+design-system
+.agents
+.claude
+PLAN.md

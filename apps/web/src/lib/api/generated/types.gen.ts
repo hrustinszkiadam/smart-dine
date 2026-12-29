@@ -68,3 +68,229 @@ export type GetReadinessResponses = {
 };
 
 export type GetReadinessResponse = GetReadinessResponses[keyof GetReadinessResponses];
+
+export type ListRestaurantsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        city?: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+        cuisine?: 'hungarian' | 'italian' | 'bistro' | 'asian' | 'wine-bar';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/restaurants';
+};
+
+export type ListRestaurantsErrors = {
+    default: Problem;
+};
+
+export type ListRestaurantsError = ListRestaurantsErrors[keyof ListRestaurantsErrors];
+
+export type ListRestaurantsResponses = {
+    200: {
+        items: Array<{
+            id: string;
+            slug: string;
+            name: string;
+            summary: {
+                en?: string;
+                hu?: string;
+            };
+            city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+            cuisine: 'hungarian' | 'italian' | 'bistro' | 'asian' | 'wine-bar';
+            priceLevel: number;
+            photo: {
+                src: string;
+                alt: {
+                    en?: string;
+                    hu?: string;
+                };
+            };
+            updatedAt: string;
+        }>;
+        total: number;
+        nextCursor: string | null;
+    };
+};
+
+export type ListRestaurantsResponse = ListRestaurantsResponses[keyof ListRestaurantsResponses];
+
+export type GetRestaurantFacetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/restaurants/facets';
+};
+
+export type GetRestaurantFacetsErrors = {
+    default: Problem;
+};
+
+export type GetRestaurantFacetsError = GetRestaurantFacetsErrors[keyof GetRestaurantFacetsErrors];
+
+export type GetRestaurantFacetsResponses = {
+    200: {
+        cities: Array<{
+            city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+            count: number;
+        }>;
+        cuisines: Array<{
+            cuisine: 'hungarian' | 'italian' | 'bistro' | 'asian' | 'wine-bar';
+            count: number;
+        }>;
+    };
+};
+
+export type GetRestaurantFacetsResponse = GetRestaurantFacetsResponses[keyof GetRestaurantFacetsResponses];
+
+export type GetRestaurantData = {
+    body?: never;
+    path: {
+        slug: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{slug}';
+};
+
+export type GetRestaurantErrors = {
+    default: Problem;
+};
+
+export type GetRestaurantError = GetRestaurantErrors[keyof GetRestaurantErrors];
+
+export type GetRestaurantResponses = {
+    200: {
+        id: string;
+        slug: string;
+        name: string;
+        summary: {
+            en?: string;
+            hu?: string;
+        };
+        city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+        cuisine: 'hungarian' | 'italian' | 'bistro' | 'asian' | 'wine-bar';
+        priceLevel: number;
+        photo: {
+            src: string;
+            alt: {
+                en?: string;
+                hu?: string;
+            };
+        };
+        updatedAt: string;
+        description: {
+            en?: string;
+            hu?: string;
+        };
+        address: string;
+        postalCode: string;
+        country: string;
+        phone: string;
+        latitude: number;
+        longitude: number;
+        timeZone: string;
+        defaultLocale: 'en' | 'hu';
+        currency: 'HUF' | 'EUR';
+        depositPerGuest: {
+            amount: number;
+            currency: 'HUF' | 'EUR';
+        } | null;
+        openingHours: Array<{
+            weekday: number;
+            opens: string;
+            closes: string;
+        }>;
+        closures: Array<{
+            date: string;
+            reason: {
+                en?: string;
+                hu?: string;
+            } | null;
+        }>;
+        room: {
+            outline: Array<{
+                x: number;
+                y: number;
+            }>;
+            features: Array<{
+                kind: 'window' | 'door' | 'bar' | 'kitchen' | 'plant';
+                from: {
+                    x: number;
+                    y: number;
+                };
+                to: {
+                    x: number;
+                    y: number;
+                };
+            }>;
+        };
+        tables: Array<{
+            id: string;
+            label: string;
+            seats: number;
+            shape: 'round' | 'square' | 'rectangle';
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+            rotation: number;
+        }>;
+    };
+};
+
+export type GetRestaurantResponse = GetRestaurantResponses[keyof GetRestaurantResponses];
+
+export type GetMenuData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{id}/menu';
+};
+
+export type GetMenuErrors = {
+    default: Problem;
+};
+
+export type GetMenuError = GetMenuErrors[keyof GetMenuErrors];
+
+export type GetMenuResponses = {
+    200: {
+        categories: Array<{
+            id: string;
+            name: {
+                en?: string;
+                hu?: string;
+            };
+            items: Array<{
+                id: string;
+                name: {
+                    en?: string;
+                    hu?: string;
+                };
+                description: {
+                    en?: string;
+                    hu?: string;
+                } | null;
+                price: {
+                    amount: number;
+                    currency: 'HUF' | 'EUR';
+                };
+                allergens: Array<'celery' | 'crustaceans' | 'eggs' | 'fish' | 'gluten' | 'lupin' | 'milk' | 'molluscs' | 'mustard' | 'nuts' | 'peanuts' | 'sesame' | 'soy' | 'sulphites'>;
+                photo: {
+                    src: string;
+                    alt: {
+                        en?: string;
+                        hu?: string;
+                    };
+                } | null;
+                isAvailable: boolean;
+            }>;
+        }>;
+    };
+};
+
+export type GetMenuResponse = GetMenuResponses[keyof GetMenuResponses];

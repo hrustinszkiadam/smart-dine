@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetHealthData, GetHealthErrors, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses } from './types.gen';
+import type { GetHealthData, GetHealthErrors, GetHealthResponses, GetMenuData, GetMenuErrors, GetMenuResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -27,3 +27,23 @@ export const getHealth = <ThrowOnError extends boolean = false>(options?: Option
  * The database and Redis answer
  */
 export const getReadiness = <ThrowOnError extends boolean = false>(options?: Options<GetReadinessData, ThrowOnError>): RequestResult<GetReadinessResponses, GetReadinessErrors, ThrowOnError> => (options?.client ?? client).get<GetReadinessResponses, GetReadinessErrors, ThrowOnError>({ url: '/api/ready', ...options });
+
+/**
+ * Search the published restaurants
+ */
+export const listRestaurants = <ThrowOnError extends boolean = false>(options?: Options<ListRestaurantsData, ThrowOnError>): RequestResult<ListRestaurantsResponses, ListRestaurantsErrors, ThrowOnError> => (options?.client ?? client).get<ListRestaurantsResponses, ListRestaurantsErrors, ThrowOnError>({ url: '/api/v1/restaurants', ...options });
+
+/**
+ * How many restaurants each city and cuisine has
+ */
+export const getRestaurantFacets = <ThrowOnError extends boolean = false>(options?: Options<GetRestaurantFacetsData, ThrowOnError>): RequestResult<GetRestaurantFacetsResponses, GetRestaurantFacetsErrors, ThrowOnError> => (options?.client ?? client).get<GetRestaurantFacetsResponses, GetRestaurantFacetsErrors, ThrowOnError>({ url: '/api/v1/restaurants/facets', ...options });
+
+/**
+ * A restaurant with its hours and floor plan
+ */
+export const getRestaurant = <ThrowOnError extends boolean = false>(options: Options<GetRestaurantData, ThrowOnError>): RequestResult<GetRestaurantResponses, GetRestaurantErrors, ThrowOnError> => (options.client ?? client).get<GetRestaurantResponses, GetRestaurantErrors, ThrowOnError>({ url: '/api/v1/restaurants/{slug}', ...options });
+
+/**
+ * The menu of a restaurant
+ */
+export const getMenu = <ThrowOnError extends boolean = false>(options: Options<GetMenuData, ThrowOnError>): RequestResult<GetMenuResponses, GetMenuErrors, ThrowOnError> => (options.client ?? client).get<GetMenuResponses, GetMenuErrors, ThrowOnError>({ url: '/api/v1/restaurants/{id}/menu', ...options });

@@ -217,14 +217,12 @@ export function FloorPlan({
                     onKeyDown={(event) => onKeyDown(event, item)}
                     onFocus={() => onFocus(item)}
                   >
-                    <g aria-hidden>
-                      <TableDrawing
-                        item={item}
-                        selected={tableId === selectedId}
-                        scale={scale}
-                        hatch={`${id}${item.table.id}`}
-                      />
-                    </g>
+                    <TableDrawing
+                      item={item}
+                      selected={tableId === selectedId}
+                      scale={scale}
+                      hatch={`${id}${item.table.id}`}
+                    />
                   </g>
                 );
               })}

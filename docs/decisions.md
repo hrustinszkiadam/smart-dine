@@ -60,3 +60,7 @@ The plan's schema only has tables. The floor plan also needs the outline of the 
 ## Design pages
 
 `/design` shows every control and the mockups. It exists in development and previews, and returns 404 in production.
+
+## One axe rule doesn't fit the floor plan
+
+`label-content-name-mismatch` wants the text drawn on a table to appear word for word in its spoken name. A table shows "3" and "4", and its name is "Table 3, 4 guests, Seated, 4 seats". Both facts are in the name, so WCAG 2.5.3 is met, but the rule can't tell, and in Hungarian ("3. asztal") it never could. Automated checks skip this rule for the plan's tables only.

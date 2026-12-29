@@ -83,7 +83,8 @@ export function KitchenBar({
           className="shrink-0 font-bold whitespace-nowrap md:text-[1.25em]"
         >
           {format.dateTime(now, {
-            hour: 'numeric',
+            hour: '2-digit',
+            hourCycle: 'h23',
             minute: '2-digit',
             timeZone,
           })}

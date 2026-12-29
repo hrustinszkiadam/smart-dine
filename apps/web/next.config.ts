@@ -17,7 +17,7 @@ export default function config(phase: string): NextConfig {
     agentRules: false,
     cacheComponents: true,
     partialPrefetching: true,
-    experimental: { globalNotFound: true },
+    experimental: { globalNotFound: true, agentUpgrade: false },
     async rewrites() {
       // A root-level file name would otherwise be read as a locale and get an empty 404 page.
       // These rewrites run after the files in public/, so real files are still served.

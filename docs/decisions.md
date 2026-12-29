@@ -64,3 +64,20 @@ The plan's schema only has tables. The floor plan also needs the outline of the 
 ## One axe rule doesn't fit the floor plan
 
 `label-content-name-mismatch` wants the text drawn on a table to appear word for word in its spoken name. A table shows "3" and "4", and its name is "Table 3, 4 guests, Seated, 4 seats". Both facts are in the name, so WCAG 2.5.3 is met, but the rule can't tell, and in Hungarian ("3. asztal") it never could. Automated checks skip this rule for the plan's tables only.
+
+## Made-up restaurants are seeded on every deploy
+
+- The API's build runs `db:seed` after the migrations, so every preview and production has the same 15 restaurants. A slug that already exists is skipped, so later edits stay. A change to the seed therefore doesn't reach a restaurant that is already there.
+- Street names were checked against OpenStreetMap and don't exist in their city. The coordinates are in a public square or park. We found no official range of fictional numbers for Hungary or Austria, so every phone number has a 0 after the area code. As far as we know, no local number starts that way.
+
+## Share images have their own routes
+
+Next.js's `opengraph-image` file would put `/en` in the address, which redirects, and can't describe the image in both languages. `share-image/route.tsx` avoids both, and `pageMetadata()` links to it.
+
+## Only production is open to search engines
+
+`robots.txt` and the `noindex` tag follow `VERCEL_ENV`. A local build that should pass Lighthouse's SEO checks therefore needs `VERCEL_ENV=production` and `APP_URL`.
+
+## Public pages load more JavaScript than planned
+
+The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and the Next.js router alone take about 120 KB of it. Lighthouse CI warns about this size and fails on every other target from the plan.

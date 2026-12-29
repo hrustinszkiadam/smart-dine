@@ -27,4 +27,6 @@ None of them shows the made-up restaurants in this project.
 ## Font and icons
 
 - [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1, served by `next/font`.
+- `apps/web/assets/Archivo-SemiBold.ttf` is the unchanged file from the same repository, for the generated share images. It contains ő and ű. Its license is in `Archivo-OFL.txt` next to it.
+- `apps/web/src/app/apple-icon.png` and `apps/web/public/icons` were drawn from `icon.svg`, which is Lucide's `utensils-crossed`.
 - [Lucide](https://lucide.dev), ISC license.

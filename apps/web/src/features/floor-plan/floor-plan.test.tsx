@@ -92,7 +92,7 @@ describe('FloorPlan', () => {
   it('describes each table', () => {
     setup();
     expect(option('1').getAttribute('aria-label')).toBe(
-      'Table 1, 4 seats, Free',
+      'Table 1, Free, 4 seats',
     );
   });
 

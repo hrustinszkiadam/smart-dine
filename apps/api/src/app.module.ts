@@ -5,6 +5,7 @@ import { ConfigModule } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { ExperimentsModule } from './experiments/experiments.module.js';
 import { HealthModule } from './health/health.module.js';
+import { RestaurantsModule } from './restaurants/restaurants.module.js';
 
 @Module({})
 export class AppModule {
@@ -16,6 +17,7 @@ export class AppModule {
         DatabaseModule,
         RedisModule,
         HealthModule,
+        RestaurantsModule,
         ...(env.VERCEL_ENV === 'production' ? [] : [ExperimentsModule]),
       ],
     };

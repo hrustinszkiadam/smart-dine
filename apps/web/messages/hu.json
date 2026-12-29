@@ -1,0 +1,30 @@
+{
+  "Metadata": {
+    "title": "SmartDine",
+    "description": "Foglalj asztalt a valódi alaprajzon, és rendelj a telefonodról."
+  },
+  "Home": {
+    "title": "SmartDine",
+    "intro": "Ez az oldal azt ellenőrzi, hogy a webalkalmazás eléri-e az API-t."
+  },
+  "ApiStatus": {
+    "title": "A rendszer állapota",
+    "loading": "Az API ellenőrzése…",
+    "database": "Adatbázis",
+    "redis": "Redis",
+    "up": "Működik",
+    "down": "Nem válaszol",
+    "offlineTitle": "Az API nem érhető el",
+    "offlineDescription": "Nem sikerült elérni a szervert. Töltsd újra az oldalt egy kicsit később."
+  },
+  "NotFound": {
+    "title": "Az oldal nem található",
+    "description": "Ezen a címen nincs semmi.",
+    "home": "Vissza a kezdőlapra"
+  },
+  "Error": {
+    "title": "Valami hiba történt",
+    "description": "Az oldalt nem sikerült betölteni.",
+    "retry": "Próbáld újra"
+  }
+}

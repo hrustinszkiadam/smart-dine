@@ -1,0 +1,30 @@
+{
+  "Metadata": {
+    "title": "SmartDine",
+    "description": "Book a table on the real floor plan and order from your phone."
+  },
+  "Home": {
+    "title": "SmartDine",
+    "intro": "This page checks that the web app can reach the API."
+  },
+  "ApiStatus": {
+    "title": "System status",
+    "loading": "Checking the API…",
+    "database": "Database",
+    "redis": "Redis",
+    "up": "Working",
+    "down": "Not responding",
+    "offlineTitle": "The API is offline",
+    "offlineDescription": "We couldn't reach the server. Reload the page in a moment."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "There is nothing at this address.",
+    "home": "Back to the home page"
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "description": "The page couldn't be loaded.",
+    "retry": "Try again"
+  }
+}

@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { parseEnv } from './env.js';
+
+const valid = {
+  DATABASE_URL: 'postgresql://user:password@localhost:5432/smartdine',
+  REDIS_URL: 'redis://localhost:6379',
+  APP_URL: 'http://localhost:3000',
+};
+
+function messageFor(source: Record<string, string>): string {
+  try {
+    parseEnv(source);
+  } catch (error) {
+    if (error instanceof Error) return error.message;
+  }
+  throw new Error('The environment was accepted.');
+}
+
+describe('parseEnv', () => {
+  it('accepts a minimal environment and defaults the port', () => {
+    expect(parseEnv(valid)).toEqual({ ...valid, PORT: 4000 });
+  });
+
+  it('names every missing variable', () => {
+    const message = messageFor({});
+    expect(message).toContain('DATABASE_URL is missing');
+    expect(message).toContain('REDIS_URL is missing');
+    expect(message).toContain('APP_URL is missing');
+  });
+
+  it('names bad variables without showing their values', () => {
+    const message = messageFor({
+      ...valid,
+      DATABASE_URL: 'mysql://root:hunter2@localhost/db',
+      PORT: 'secret-port',
+      VERCEL_ENV: 'secret-stage',
+    });
+    expect(message).toContain('DATABASE_URL');
+    expect(message).toContain('PORT');
+    expect(message).toContain('VERCEL_ENV');
+    expect(message).not.toMatch(/hunter2|secret-/);
+  });
+
+  it('refuses a live Stripe key', () => {
+    const message = messageFor({
+      ...valid,
+      STRIPE_SECRET_KEY: 'sk_live_abc123',
+    });
+    expect(message).toContain('STRIPE_SECRET_KEY');
+    expect(message).not.toContain('abc123');
+  });
+
+  it('accepts a test Stripe key and treats an empty one as unset', () => {
+    expect(
+      parseEnv({ ...valid, STRIPE_SECRET_KEY: 'sk_test_abc' }),
+    ).toHaveProperty('STRIPE_SECRET_KEY', 'sk_test_abc');
+    expect(parseEnv({ ...valid, STRIPE_SECRET_KEY: '' })).not.toHaveProperty(
+      'STRIPE_SECRET_KEY',
+    );
+  });
+});

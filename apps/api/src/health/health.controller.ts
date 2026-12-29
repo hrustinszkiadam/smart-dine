@@ -19,8 +19,10 @@ import {
   type Readiness,
 } from '@smartdine/contracts';
 import type { Response } from 'express';
+import { Access } from '../auth/access.js';
 import { HealthService } from './health.service.js';
 
+@Access('public')
 @ApiTags('health')
 @Controller({ version: VERSION_NEUTRAL })
 export class HealthController {

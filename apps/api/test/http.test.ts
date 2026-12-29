@@ -48,6 +48,7 @@ describe('with the database and Redis up', () => {
       (path) => Object.values(path),
     );
     expect(operations.map((operation) => operation.operationId)).toEqual([
+      'getMe',
       'getHealth',
       'getReadiness',
       'listRestaurants',

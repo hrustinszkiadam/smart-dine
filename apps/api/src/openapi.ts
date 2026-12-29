@@ -11,6 +11,7 @@ const env: Env = {
   DATABASE_URL: 'postgresql://localhost/openapi',
   REDIS_URL: 'redis://localhost',
   APP_URL: 'http://localhost:3000',
+  BETTER_AUTH_SECRET: 'only-used-to-write-the-api-document',
   PORT: 4000,
 };
 const app = await NestFactory.create(AppModule.forRoot(env));

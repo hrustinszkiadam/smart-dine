@@ -7,12 +7,12 @@ import {
   restaurantListSchema,
   restaurantSchema,
 } from '@smartdine/contracts';
-import { createDatabase, schema } from '@smartdine/db';
+import { schema } from '@smartdine/db';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { runMigrations } from '../../../packages/db/dist/migrate.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDocument } from '../src/configure-app.js';
 import { createApp } from './create-app.js';
+import { createTestDatabase } from './database.js';
 import { testEnv } from './env.js';
 
 type NewRestaurant = typeof schema.restaurants.$inferInsert;
@@ -70,8 +70,7 @@ let app: INestApplication;
 const ids: Record<string, string> = {};
 
 beforeAll(async () => {
-  await runMigrations(inject('databaseUrl'));
-  const database = createDatabase(inject('databaseUrl'));
+  const database = await createTestDatabase();
   const { db } = database;
 
   const inserted = await db
@@ -158,7 +157,7 @@ beforeAll(async () => {
   }
   await database.close();
 
-  app = await createApp(testEnv());
+  app = await createApp(testEnv({ DATABASE_URL: database.url }));
   await app.init();
 });
 afterAll(() => app.close());

@@ -8,6 +8,7 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
     DATABASE_URL: inject('databaseUrl'),
     REDIS_URL: inject('redisUrl'),
     APP_URL: appOrigin,
+    BETTER_AUTH_SECRET: 'only-used-by-the-integration-tests',
     PORT: 4000,
     ...overrides,
   };

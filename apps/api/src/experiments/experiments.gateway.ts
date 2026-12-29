@@ -10,10 +10,12 @@ import {
 } from '@nestjs/websockets';
 import type { Namespace, Socket } from 'socket.io';
 import { z } from 'zod';
+import { Access } from '../auth/access.js';
 
 const joinSchema = z.object({ room: z.string().min(1).max(100) });
 const echoSchema = joinSchema.extend({ message: z.string().max(1000) });
 
+@Access('public')
 @WebSocketGateway({ namespace: '/experiments' })
 @UsePipes(
   new StandardSchemaValidationPipe({

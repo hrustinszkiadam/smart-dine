@@ -11,7 +11,11 @@ import {
   SwaggerModule,
 } from '@nestjs/swagger';
 import { problemSchema } from '@smartdine/contracts';
+import { toNodeHandler } from 'better-auth/node';
+import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
+import { type Auth, authRoutes } from './auth/auth.js';
+import { AUTH } from './auth/auth.token.js';
 import { ProblemFilter } from './common/problem.filter.js';
 import { ValidationException } from './common/validation.exception.js';
 import type { Env } from './config/env.js';
@@ -49,6 +53,15 @@ export function createDocument(app: INestApplication) {
 }
 
 export function configureApp(app: INestApplication, env: Env): void {
+  // Better Auth reads the request itself, so this comes before Nest's body parser
+  const handleAuth = toNodeHandler(app.get<Auth>(AUTH));
+  app.use(
+    '/api/auth',
+    (request: Request, response: Response, next: NextFunction) =>
+      authRoutes.includes(request.path)
+        ? handleAuth(request, response)
+        : next(),
+  );
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   app.useGlobalPipes(

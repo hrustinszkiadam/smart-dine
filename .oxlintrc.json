@@ -1,11 +1,20 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "import", "react", "nextjs", "jsx-a11y"],
-  "categories": { "correctness": "error", "suspicious": "error" },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
   "rules": {
     "typescript/no-explicit-any": "error",
     "import/no-unassigned-import": "off",
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "typescript/no-extraneous-class": [
+      "error",
+      {
+        "allowWithDecorator": true
+      }
+    ]
   },
   "ignorePatterns": ["**/dist", "**/.next", "apps/web/src/lib/api/generated"]
 }

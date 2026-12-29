@@ -4,7 +4,7 @@
 
 One theme, whatever the visitor chose. Everything here overrides `MASTER.md`.
 
-- White tickets on deep green, like paper on a rail. Tickets are the only surfaces.
+- White tickets on deep navy, like paper on a rail. Tickets are the only surfaces.
 - Oldest first, from the left, filling the height in columns. The order never changes by itself.
 - Sizes for a 1080p screen: table label 56 px, dish 34 px, quantity 34 px and heavier, note 26 px, age 34 px. Width 78 keeps long Hungarian names on one or two lines. Never cut a dish name or a note with an ellipsis.
 - A ticket's head shows the table, the round and its age in minutes. It is white under 10 minutes, `reserved` yellow with "slow" from 10, and `danger` with "late" from 20.

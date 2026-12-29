@@ -1,8 +1,10 @@
 import 'reflect-metadata';
 import type { AddressInfo } from 'node:net';
+import { setTimeout } from 'node:timers/promises';
 import type { INestApplication } from '@nestjs/common';
 import { io, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { Env } from '../src/config/env.js';
 import { createApp } from './create-app.js';
 import { appOrigin, testEnv } from './env.js';
 
@@ -11,8 +13,8 @@ interface Instance {
   url: string;
 }
 
-async function startInstance(): Promise<Instance> {
-  const app = await createApp(testEnv());
+async function startInstance(env: Partial<Env> = {}): Promise<Instance> {
+  const app = await createApp(testEnv(env));
   await app.listen(0, '127.0.0.1');
   const server: { address(): AddressInfo } = app.getHttpServer();
   return { app, url: `http://127.0.0.1:${server.address().port}` };
@@ -64,6 +66,30 @@ describe('realtime', () => {
       message: 'hello',
       instanceId: sent.instanceId,
     });
+  });
+
+  it('keeps the messages of a preview away from other deployments', async () => {
+    const preview = await startInstance({
+      VERCEL_ENV: 'preview',
+      VERCEL_GIT_COMMIT_REF: 'feat/other',
+    });
+    try {
+      const outsider = await connect(first, appOrigin);
+      const insider = await connect(preview, appOrigin);
+      await outsider.emitWithAck('join', { room: 'shared' });
+      await insider.emitWithAck('join', { room: 'shared' });
+      const heard: string[] = [];
+      outsider.on('echo', ({ message }) => heard.push(message));
+
+      insider.emit('echo', { room: 'shared', message: 'from the preview' });
+      // Arrives on the outsider's own instance, after anything Redis delivered first.
+      await setTimeout(300);
+      outsider.emit('echo', { room: 'shared', message: 'own' });
+
+      await expect.poll(() => heard).toEqual(['own']);
+    } finally {
+      await preview.app.close();
+    }
   });
 
   it('refuses a wrong origin at the handshake', async () => {

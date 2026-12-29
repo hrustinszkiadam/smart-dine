@@ -12,7 +12,7 @@ One rule links all three settings: **paprika marks the choice being made.** The 
 
 ## Logo
 
-A round table seen from above, with two chairs drawn as arcs at the top left and bottom right. The negative space reads as an S. One color, no gradient, clear at 16 px. The wordmark is Archivo at width 112, weight 650: "SmartDine".
+A round table for four seen from above, drawn like the tables on the floor plan. One color, no gradient, clear at 16 px. In the interface it is `ink`; only the browser icon is paprika. The wordmark is Archivo at width 112, weight 650: "SmartDine".
 
 ## Color
 
@@ -21,13 +21,16 @@ Components use only these tokens. A raw color in a component is a mistake.
 | Token | Light | Dark | Kitchen | Use |
 | --- | --- | --- | --- | --- |
 | `bg` | `#EEF2EF` | `#16211C` | `#0E3B2C` | Page |
+| `on-bg` | `ink` | `ink` | `#FFFFFF` | Text placed directly on the page |
+| `on-bg-muted` | `muted` | `muted` | `#B9CFC4` | Secondary text on the page |
 | `surface` | `#FFFFFF` | `#1F2D26` | `#FFFFFF` | Sheets, tickets, the floor |
-| `sunken` | `#E1E8E3` | `#101915` | `#E6EDE9` | Wells, skeletons |
+| `sunken` | `#E1E8E3` | `#101915` | `#E6EDE9` | Wells |
 | `ink` | `#14251D` | `#EDF3EF` | `#07140E` | Text, secondary buttons |
 | `muted` | `#4C5F55` | `#A9BAB0` | `#33453C` | Secondary text |
-| `line` | `#C3CFC7` | `#3A4C43` | `#9FB0A6` | Dividers |
+| `line` | `#C3CFC7` | `#3A4C43` | `#9FB0A6` | Dividers, skeletons |
 | `wall` | `#5F7369` | `#7E9388` | `#33453C` | Walls, input borders, free tables |
 | `accent` | `#C2330F` | `#FF8159` | `#FFD23F` | The current choice and its button |
+| `accent-hover` | `accent-ink` | `accent-ink` | `#FFE27A` | Primary button on hover |
 | `on-accent` | `#FFFFFF` | `#2A0B02` | `#1F1700` | Text on accent |
 | `accent-soft` | `#FBE3DA` | `#4A2115` | `#FFF0B8` | Background of a choice |
 | `accent-ink` | `#9C270A` | `#FFA98C` | `#5A4300` | Accent as text |
@@ -40,6 +43,8 @@ Components use only these tokens. A raw color in a component is a mistake.
 | `danger` | `#A3123A` | `#FF8FA8` | `#B0002E` | Errors, destructive actions |
 | `on-danger` | `#FFFFFF` | `#3A0212` | `#FFFFFF` | |
 | `ok` | `#1B6343` | `#6FD3A5` | `#0F6B46` | Success text |
+
+In the kitchen theme, only `on-bg` text and the primary button stand on the page. Everything else goes on a `surface`.
 
 All text pairs reach at least 4.5:1, body text 7:1, and walls and controls 3:1.
 
@@ -88,7 +93,7 @@ One variable family, **Archivo**, through `next/font` with the `wdth` axis, subs
 - Height 48 px for guests and staff, 40 px only for dense desktop tables. Targets are at least 44 px with 8 px between them.
 - Primary button: `accent`. One per view. Secondary: `ink` outline. Quiet: text with an underline on hover. Destructive: `danger`.
 - Every control has default, hover, focus, pressed, disabled, loading and, where it applies, error and selected states.
-- Focus: a 3 px `ink` ring with a 2 px offset, never removed.
+- Focus: a 3 px `ink` ring with a 2 px offset, never removed. It is drawn inside menu items and stepper buttons. On the kitchen page background it is `accent`.
 - Loading keeps the button's width and its label. Skeletons have the shape of the real layout.
 - Errors sit under the field, start with an icon, and say what to do next.
 - Icons: Lucide, 20 px, 1.75 stroke. An icon alone needs an accessible name.

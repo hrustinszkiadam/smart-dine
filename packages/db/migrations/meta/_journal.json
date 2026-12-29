@@ -15,6 +15,20 @@
       "when": 1798576215788,
       "tag": "0001_restaurants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798588042182,
+      "tag": "0002_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798588042374,
+      "tag": "0003_booking_rules",
+      "breakpoints": true
     }
   ]
 }

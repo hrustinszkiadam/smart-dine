@@ -33,7 +33,8 @@ export function TableList({
       className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6"
     >
       {tables.map((item) => {
-        const { table, status, detail, longDetail, lateText } = item;
+        const { table, status, detail, longDetail, lateText, headline } = item;
+        const seats = t('seats', { count: table.seats });
         const selected = table.id === selectedId;
         const style = selected ? selectedStyle : statusStyles[status];
         const Icon = selected ? Check : statusStyles[status].icon;
@@ -41,6 +42,7 @@ export function TableList({
           <li key={table.id} className="border-b border-line py-1">
             <button
               type="button"
+              data-list-table={table.id}
               aria-pressed={selected}
               disabled={!isSelectable(item)}
               onClick={() => onSelect(table.id)}
@@ -60,15 +62,25 @@ export function TableList({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="sr-only">, </span>
-                <span className="block font-medium">
-                  {t('seats', { count: table.seats })}
+                <span className="block font-medium tabular-nums">
+                  {headline ?? seats}
                 </span>
                 <span className="sr-only">, </span>
                 <span className="block type-small text-muted tabular-nums">
-                  {[t(`status.${status}`), longDetail ?? detail, lateText]
-                    .filter(Boolean)
-                    .join(' · ')}
+                  {headline
+                    ? seats
+                    : [t(`status.${status}`), longDetail ?? detail, lateText]
+                        .filter(Boolean)
+                        .join(' · ')}
                 </span>
+                {headline && lateText && (
+                  <>
+                    <span className="sr-only">, </span>
+                    <span className="block type-small font-semibold text-danger">
+                      {lateText}
+                    </span>
+                  </>
+                )}
               </span>
               {Icon && <Icon aria-hidden size={20} strokeWidth={1.75} />}
             </button>

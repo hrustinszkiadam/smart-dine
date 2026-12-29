@@ -147,7 +147,12 @@ export function KitchenDisplay({
   }
 
   const time = (date: Date) =>
-    format.dateTime(date, { hour: 'numeric', minute: '2-digit', timeZone });
+    format.dateTime(date, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZone,
+    });
 
   return (
     <div

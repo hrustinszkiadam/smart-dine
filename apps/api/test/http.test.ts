@@ -6,8 +6,9 @@ import { DrizzleQueryError } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
-import { configureApp, createApp, createDocument } from '../src/app.js';
+import { configureApp, createDocument } from '../src/configure-app.js';
 import { HealthService } from '../src/health/health.service.js';
+import { createApp } from './create-app.js';
 import { testEnv } from './env.js';
 
 const nowhere = {

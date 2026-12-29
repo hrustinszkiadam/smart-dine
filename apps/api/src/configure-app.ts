@@ -4,7 +4,7 @@ import {
   StandardSchemaValidationPipe,
   VersioningType,
 } from '@nestjs/common';
-import { NestFactory, Reflector } from '@nestjs/core';
+import { Reflector } from '@nestjs/core';
 import {
   type ApiResponseSchemaHost,
   DocumentBuilder,
@@ -12,7 +12,6 @@ import {
 } from '@nestjs/swagger';
 import { problemSchema } from '@smartdine/contracts';
 import { z } from 'zod';
-import { AppModule } from './app.module.js';
 import { ProblemFilter } from './common/problem.filter.js';
 import { ValidationException } from './common/validation.exception.js';
 import type { Env } from './config/env.js';
@@ -61,12 +60,4 @@ export function configureApp(app: INestApplication, env: Env): void {
   app.useWebSocketAdapter(new RedisIoAdapter(app, env));
   app.enableShutdownHooks();
   SwaggerModule.setup('api/docs', app, () => createDocument(app));
-}
-
-export async function createApp(env: Env): Promise<INestApplication> {
-  const app = await NestFactory.create(AppModule.forRoot(env), {
-    abortOnError: false,
-  });
-  configureApp(app, env);
-  return app;
 }

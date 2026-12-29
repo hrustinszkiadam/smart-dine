@@ -1,13 +1,10 @@
 import { cityNames, translate, type Restaurant } from '@smartdine/contracts';
-import { MapPin } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { sitePage, textLink } from '@/components/site/styles';
+import { sitePage } from '@/components/site/styles';
 import { groupOpeningHours } from '@/features/restaurants/opening-hours';
 import { clockTime } from '@/lib/clock-time';
 import { cn } from '@/lib/cn';
-
-const mapUrl = ({ latitude, longitude }: Restaurant) =>
-  `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`;
+import { MapLink } from './map-link';
 
 export function RestaurantInfo({ restaurant }: { restaurant: Restaurant }) {
   const locale = useLocale();
@@ -126,10 +123,13 @@ function Contact({ restaurant }: { restaurant: Restaurant }) {
         {new Intl.DisplayNames(locale, { type: 'region' }).of(country)}
         <span className="mt-2 block tabular-nums">{phone}</span>
       </address>
-      <a href={mapUrl(restaurant)} className={cn(textLink, 'mt-1')}>
-        <MapPin aria-hidden size={20} strokeWidth={1.75} />
+      <MapLink
+        name={restaurant.name}
+        latitude={restaurant.latitude}
+        longitude={restaurant.longitude}
+      >
         {t('map')}
-      </a>
+      </MapLink>
       <p className="mt-1 max-w-[45ch] type-small text-on-bg-muted">
         {t('madeUp')}
       </p>

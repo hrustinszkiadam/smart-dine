@@ -547,7 +547,7 @@
     "dayRange": "{from} to {to}",
     "period": "{opens} to {closes}",
     "contact": "Address and phone",
-    "map": "Open on OpenStreetMap",
+    "map": "Open in maps",
     "madeUp": "The restaurant is made up, and so are the address and the number. The map shows a public place nearby.",
     "room": "The room",
     "roomText": "{count, plural, one {# table} other {# tables}}, the largest for {max} people. The number on a table is its name, so you can ask for it.",
@@ -614,7 +614,7 @@
     },
     "links": {
       "title": "Links to other sites",
-      "text": "The map and code links lead to OpenStreetMap and GitHub, where their own privacy rules apply. Nothing is loaded from them until you follow a link."
+      "text": "The map link opens Apple Maps on Apple devices and Google Maps on others, and the code link leads to GitHub. Their own privacy rules apply there. Nothing is loaded from them until you follow a link."
     },
     "changes": {
       "title": "What will change",

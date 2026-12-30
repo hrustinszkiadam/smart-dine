@@ -7,23 +7,19 @@ import type {
   TableSession,
   TableToken,
 } from '@smartdine/contracts';
-import {
-  type Database,
-  schema,
-  type Tenant,
-  type Transaction,
-  withTenant,
-} from '@smartdine/db';
+import { type Database, schema, type Tenant, withTenant } from '@smartdine/db';
 import { and, eq } from 'drizzle-orm';
 import type { Actor } from '../auth/access.js';
 import { hashTableToken } from '../auth/table-token.js';
 import { CodedException } from '../common/coded.exception.js';
 import { DATABASE } from '../common/database.module.js';
 import { record } from '../kiosk/audit.js';
-import { billOf, readBillItems } from '../orders/bill.js';
+import { readBill } from '../orders/bill.js';
 import { insertRound } from '../orders/round.js';
 import { OutboxService } from '../outbox/outbox.service.js';
+import { StripeService } from '../payments/stripe.service.js';
 import { RestaurantsService } from '../restaurants/restaurants.service.js';
+import { ownTab } from './own-tab.js';
 
 const { restaurants, tables, tableSessions, tabs, tickets } = schema;
 
@@ -33,6 +29,7 @@ export class TableSessionsService {
     @Inject(DATABASE) private readonly db: Database,
     private readonly outbox: OutboxService,
     private readonly menus: RestaurantsService,
+    private readonly stripe: StripeService,
   ) {}
 
   create(actor: Actor, { tabId }: NewTableSession): Promise<TableToken> {
@@ -62,8 +59,12 @@ export class TableSessionsService {
         .from(tables)
         .innerJoin(restaurants, eq(restaurants.id, tables.restaurantId))
         .where(eq(tables.id, tab.tableId));
-      const items = await readBillItems(tx, [tab.id]);
-      return { ...place!, tab: billOf(tab, items.get(tab.id) ?? []) };
+      const bill = await readBill(tx, tab);
+      return {
+        ...place!,
+        tab: bill,
+        canPayOnline: this.stripe.canTake(bill.due),
+      };
     });
   }
 
@@ -92,12 +93,4 @@ export class TableSessionsService {
       return placed;
     });
   }
-}
-
-/** The only one that the database shows to this phone. */
-async function ownTab(tx: Transaction, { isLocked = false } = {}) {
-  const query = tx.select().from(tabs).limit(1);
-  const [tab] = await (isLocked ? query.for('update') : query);
-  if (!tab) throw new CodedException(401, 'TABLE_CLOSED');
-  return tab;
 }

@@ -10,6 +10,7 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
     APP_URL: appOrigin,
     BETTER_AUTH_SECRET: 'only-used-by-the-integration-tests',
     PORT: 4000,
+    RESEND_API_URL: 'http://localhost:9',
     ...overrides,
   };
 }

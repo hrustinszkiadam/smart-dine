@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddEmployeeData, AddEmployeeErrors, AddEmployeeResponses, CancelReservationData, CancelReservationErrors, CancelReservationResponses, ChangeTabData, ChangeTabErrors, ChangeTabResponses, CloseTabData, CloseTabErrors, CloseTabResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, CreateTableSessionData, CreateTableSessionErrors, CreateTableSessionResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetFloorData, GetFloorErrors, GetFloorResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetKioskData, GetKioskErrors, GetKioskResponses, GetKitchenData, GetKitchenErrors, GetKitchenResponses, GetMeData, GetMeErrors, GetMenuData, GetMenuErrors, GetMenuResponses, GetMeResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, GetTableMenuData, GetTableMenuErrors, GetTableMenuResponses, GetTableSessionData, GetTableSessionErrors, GetTableSessionResponses, HoldTableData, HoldTableErrors, HoldTableResponses, ListDayReservationsData, ListDayReservationsErrors, ListDayReservationsResponses, ListMyReservationsData, ListMyReservationsErrors, ListMyReservationsResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses, LockKioskData, LockKioskErrors, LockKioskResponses, MarkNoShowData, MarkNoShowErrors, MarkNoShowResponses, MoveTicketData, MoveTicketErrors, MoveTicketResponses, OrderFromTableData, OrderFromTableErrors, OrderFromTableResponses, PlaceOrderData, PlaceOrderErrors, PlaceOrderResponses, SeatReservationData, SeatReservationErrors, SeatReservationResponses, SeatWalkInData, SeatWalkInErrors, SeatWalkInResponses, UnlockKioskData, UnlockKioskErrors, UnlockKioskResponses, VoidItemData, VoidItemErrors, VoidItemResponses } from './types.gen';
+import type { AcceptOfferData, AcceptOfferErrors, AcceptOfferResponses, AddEmployeeData, AddEmployeeErrors, AddEmployeeResponses, CancelCheckoutData, CancelCheckoutErrors, CancelCheckoutResponses, CancelLinkedReservationData, CancelLinkedReservationErrors, CancelLinkedReservationResponses, CancelReservationData, CancelReservationErrors, CancelReservationResponses, ChangeTabData, ChangeTabErrors, ChangeTabResponses, CloseTabData, CloseTabErrors, CloseTabResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, CreateTableSessionData, CreateTableSessionErrors, CreateTableSessionResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetFloorData, GetFloorErrors, GetFloorResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetKioskData, GetKioskErrors, GetKioskResponses, GetKitchenData, GetKitchenErrors, GetKitchenResponses, GetLinkedReservationData, GetLinkedReservationErrors, GetLinkedReservationResponses, GetMeData, GetMeErrors, GetMenuData, GetMenuErrors, GetMenuResponses, GetMeResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, GetTableMenuData, GetTableMenuErrors, GetTableMenuResponses, GetTableSessionData, GetTableSessionErrors, GetTableSessionResponses, HoldTableData, HoldTableErrors, HoldTableResponses, JoinWaitlistData, JoinWaitlistErrors, JoinWaitlistResponses, LeaveWaitlistData, LeaveWaitlistErrors, LeaveWaitlistResponses, ListDayReservationsData, ListDayReservationsErrors, ListDayReservationsResponses, ListMyReservationsData, ListMyReservationsErrors, ListMyReservationsResponses, ListMyWaitlistData, ListMyWaitlistErrors, ListMyWaitlistResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses, LockKioskData, LockKioskErrors, LockKioskResponses, MarkNoShowData, MarkNoShowErrors, MarkNoShowResponses, MoveTicketData, MoveTicketErrors, MoveTicketResponses, OrderFromTableData, OrderFromTableErrors, OrderFromTableResponses, PayBillData, PayBillErrors, PayBillResponses, PayDepositData, PayDepositErrors, PayDepositResponses, PayLinkedDepositData, PayLinkedDepositErrors, PayLinkedDepositResponses, PlaceOrderData, PlaceOrderErrors, PlaceOrderResponses, SeatReservationData, SeatReservationErrors, SeatReservationResponses, SeatWalkInData, SeatWalkInErrors, SeatWalkInResponses, StopPayingBillData, StopPayingBillErrors, StopPayingBillResponses, UnlockKioskData, UnlockKioskErrors, UnlockKioskResponses, VoidItemData, VoidItemErrors, VoidItemResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -83,6 +83,18 @@ export const confirmReservation = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Open Stripe's page for the deposit that turns a hold into a reservation
+ */
+export const payDeposit = <ThrowOnError extends boolean = false>(options: Options<PayDepositData, ThrowOnError>): RequestResult<PayDepositResponses, PayDepositErrors, ThrowOnError> => (options.client ?? client).post<PayDepositResponses, PayDepositErrors, ThrowOnError>({
+    url: '/api/v1/reservations/{id}/checkout',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Cancel a hold or a reservation before it starts
  */
 export const cancelReservation = <ThrowOnError extends boolean = false>(options: Options<CancelReservationData, ThrowOnError>): RequestResult<CancelReservationResponses, CancelReservationErrors, ThrowOnError> => (options.client ?? client).post<CancelReservationResponses, CancelReservationErrors, ThrowOnError>({ url: '/api/v1/reservations/{id}/cancel', ...options });
@@ -96,6 +108,48 @@ export const listMyReservations = <ThrowOnError extends boolean = false>(options
  * A day's reservations, for the restaurant's staff
  */
 export const listDayReservations = <ThrowOnError extends boolean = false>(options: Options<ListDayReservationsData, ThrowOnError>): RequestResult<ListDayReservationsResponses, ListDayReservationsErrors, ThrowOnError> => (options.client ?? client).get<ListDayReservationsResponses, ListDayReservationsErrors, ThrowOnError>({ url: '/api/v1/restaurants/{restaurantId}/reservations', ...options });
+
+/**
+ * The reservation that the link belongs to
+ */
+export const getLinkedReservation = <ThrowOnError extends boolean = false>(options: Options<GetLinkedReservationData, ThrowOnError>): RequestResult<GetLinkedReservationResponses, GetLinkedReservationErrors, ThrowOnError> => (options.client ?? client).get<GetLinkedReservationResponses, GetLinkedReservationErrors, ThrowOnError>({ url: '/api/v1/linked-reservation', ...options });
+
+/**
+ * Accept the table that the waitlist offered
+ */
+export const acceptOffer = <ThrowOnError extends boolean = false>(options: Options<AcceptOfferData, ThrowOnError>): RequestResult<AcceptOfferResponses, AcceptOfferErrors, ThrowOnError> => (options.client ?? client).post<AcceptOfferResponses, AcceptOfferErrors, ThrowOnError>({ url: '/api/v1/linked-reservation/accept', ...options });
+
+/**
+ * Open Stripe's page for the deposit
+ */
+export const payLinkedDeposit = <ThrowOnError extends boolean = false>(options: Options<PayLinkedDepositData, ThrowOnError>): RequestResult<PayLinkedDepositResponses, PayLinkedDepositErrors, ThrowOnError> => (options.client ?? client).post<PayLinkedDepositResponses, PayLinkedDepositErrors, ThrowOnError>({ url: '/api/v1/linked-reservation/checkout', ...options });
+
+/**
+ * Cancel the reservation, or decline the offer
+ */
+export const cancelLinkedReservation = <ThrowOnError extends boolean = false>(options: Options<CancelLinkedReservationData, ThrowOnError>): RequestResult<CancelLinkedReservationResponses, CancelLinkedReservationErrors, ThrowOnError> => (options.client ?? client).post<CancelLinkedReservationResponses, CancelLinkedReservationErrors, ThrowOnError>({ url: '/api/v1/linked-reservation/cancel', ...options });
+
+/**
+ * Open Stripe's page for the bill of this table
+ */
+export const payBill = <ThrowOnError extends boolean = false>(options: Options<PayBillData, ThrowOnError>): RequestResult<PayBillResponses, PayBillErrors, ThrowOnError> => (options.client ?? client).post<PayBillResponses, PayBillErrors, ThrowOnError>({
+    url: '/api/v1/table-session/checkout',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Give up paying online, to order more
+ */
+export const stopPayingBill = <ThrowOnError extends boolean = false>(options: Options<StopPayingBillData, ThrowOnError>): RequestResult<StopPayingBillResponses, StopPayingBillErrors, ThrowOnError> => (options.client ?? client).post<StopPayingBillResponses, StopPayingBillErrors, ThrowOnError>({ url: '/api/v1/table-session/checkout/cancel', ...options });
+
+/**
+ * Stop an online payment, to take cash or a card instead
+ */
+export const cancelCheckout = <ThrowOnError extends boolean = false>(options: Options<CancelCheckoutData, ThrowOnError>): RequestResult<CancelCheckoutResponses, CancelCheckoutErrors, ThrowOnError> => (options.client ?? client).post<CancelCheckoutResponses, CancelCheckoutErrors, ThrowOnError>({ url: '/api/v1/restaurants/{restaurantId}/tabs/{tabId}/cancel-checkout', ...options });
 
 /**
  * Which employee is using this kiosk
@@ -256,3 +310,25 @@ export const orderFromTable = <ThrowOnError extends boolean = false>(options: Op
         ...options.headers
     }
 });
+
+/**
+ * Wait for a table that suits, on one day
+ */
+export const joinWaitlist = <ThrowOnError extends boolean = false>(options: Options<JoinWaitlistData, ThrowOnError>): RequestResult<JoinWaitlistResponses, JoinWaitlistErrors, ThrowOnError> => (options.client ?? client).post<JoinWaitlistResponses, JoinWaitlistErrors, ThrowOnError>({
+    url: '/api/v1/restaurants/{id}/waitlist',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Where the guest is waiting or has an offer
+ */
+export const listMyWaitlist = <ThrowOnError extends boolean = false>(options?: Options<ListMyWaitlistData, ThrowOnError>): RequestResult<ListMyWaitlistResponses, ListMyWaitlistErrors, ThrowOnError> => (options?.client ?? client).get<ListMyWaitlistResponses, ListMyWaitlistErrors, ThrowOnError>({ url: '/api/v1/me/waitlist', ...options });
+
+/**
+ * Stop waiting
+ */
+export const leaveWaitlist = <ThrowOnError extends boolean = false>(options: Options<LeaveWaitlistData, ThrowOnError>): RequestResult<LeaveWaitlistResponses, LeaveWaitlistErrors, ThrowOnError> => (options.client ?? client).post<LeaveWaitlistResponses, LeaveWaitlistErrors, ThrowOnError>({ url: '/api/v1/waitlist/{id}/cancel', ...options });

@@ -11,6 +11,7 @@ import {
   type TicketStatus,
   type TicketVersion,
   ticketItemTransitions,
+  unusedDeposit,
 } from '@smartdine/contracts';
 import {
   type Database,
@@ -25,11 +26,11 @@ import { DATABASE } from '../common/database.module.js';
 import { once } from '../common/once.js';
 import { record } from '../kiosk/audit.js';
 import { OutboxService } from '../outbox/outbox.service.js';
-import { isBilled, readBillItems, totalOf } from './bill.js';
+import { isBilled, readBill } from './bill.js';
+import { closeTab } from './close-tab.js';
 import { insertRound } from './round.js';
 
-const { reservations, restaurants, tables, tabs, ticketItems, tickets } =
-  schema;
+const { restaurants, tables, tabs, ticketItems, tickets } = schema;
 
 @Injectable()
 export class OrdersService {
@@ -209,6 +210,8 @@ export class OrdersService {
       if (!tabTransitions[tab.status].includes(status)) {
         throw new CodedException(409, 'WRONG_STATUS');
       }
+      const { isPayingOnline } = await readBill(tx, tab);
+      if (isPayingOnline) throw new CodedException(409, 'PAYING_ONLINE');
       await tx
         .update(tabs)
         .set({ status, payingSince: status === 'paying' ? sql`now()` : null })
@@ -227,24 +230,18 @@ export class OrdersService {
       if (!tabTransitions[tab.status].includes('closed')) {
         throw new CodedException(409, 'WRONG_STATUS');
       }
-      const items = (await readBillItems(tx, [tabId])).get(tabId) ?? [];
-      const needsPayment = items.some(isBilled);
-      if (totalOf(items) !== total || needsPayment !== Boolean(paidWith)) {
+      const bill = await readBill(tx, tab);
+      if (bill.isPayingOnline) throw new CodedException(409, 'PAYING_ONLINE');
+      const needsPayment = bill.due.amount > 0;
+      if (bill.total.amount !== total || needsPayment !== Boolean(paidWith)) {
         throw new CodedException(409, 'OUTDATED');
       }
-      await tx
-        .update(tabs)
-        .set({
-          status: 'closed',
-          paidWith,
-          payingSince: null,
-          closedAt: sql`now()`,
-        })
-        .where(eq(tabs.id, tabId));
-      await tx
-        .update(reservations)
-        .set({ status: 'completed' })
-        .where(eq(reservations.id, tab.reservationId));
+      // The deposit was paid online, and here it covers everything
+      await closeTab(tx, tab, paidWith ?? (total > 0 ? 'online' : null));
+      const unused = unusedDeposit(total, bill.deposit?.amount ?? 0);
+      await tx.execute(
+        sql`SELECT return_deposit(${tab.reservationId}, ${unused})`,
+      );
       await record(tx, actor, 'tab.closed', tabId, {
         paidWith,
         total,

@@ -33,6 +33,7 @@ import {
   type SQLWrapper,
 } from 'drizzle-orm';
 import { DATABASE } from '../common/database.module.js';
+import { StripeService } from '../payments/stripe.service.js';
 import { readHours } from './hours.js';
 
 const { menuCategories, menuItems, restaurants, tables } = schema;
@@ -42,7 +43,10 @@ const published = eq(restaurants.isPublished, true);
 
 @Injectable()
 export class RestaurantsService {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly stripe: StripeService,
+  ) {}
 
   list({ q, city, cuisine, cursor, limit }: RestaurantQuery) {
     const matches = and(
@@ -110,7 +114,7 @@ export class RestaurantsService {
         ...row,
         updatedAt: row.updatedAt.toISOString(),
         depositPerGuest:
-          row.depositPerGuest === null
+          row.depositPerGuest === null || !this.stripe.isOn
             ? null
             : { amount: row.depositPerGuest, currency: row.currency },
         ...hours,

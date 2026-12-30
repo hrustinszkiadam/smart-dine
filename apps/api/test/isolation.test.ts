@@ -12,7 +12,14 @@ import { testEnv } from './env.js';
 import { addRestaurant } from './restaurant.js';
 import { addMenu, signInDevice } from './staff.js';
 
-const { memberships, reservations, tabs, ticketItems, tickets } = schema;
+const {
+  memberships,
+  reservations,
+  tabs,
+  ticketItems,
+  tickets,
+  waitlistEntries,
+} = schema;
 
 /**
  * Every endpoint belongs in one of these groups. A new one fails the first test until it is
@@ -26,8 +33,19 @@ const groups = {
     'getRestaurantFacets',
   ],
   visitor: ['getRestaurant', 'getMenu', 'getMe', 'getAvailability'],
-  user: ['holdTable', 'listMyReservations'],
-  ownReservation: ['confirmReservation', 'cancelReservation'],
+  user: ['holdTable', 'listMyReservations', 'listMyWaitlist', 'joinWaitlist'],
+  own: [
+    'confirmReservation',
+    'payDeposit',
+    'cancelReservation',
+    'leaveWaitlist',
+  ],
+  link: [
+    'getLinkedReservation',
+    'acceptOffer',
+    'payLinkedDeposit',
+    'cancelLinkedReservation',
+  ],
   staff: ['getKiosk', 'unlockKiosk', 'lockKiosk'],
   kiosk: [
     'listDayReservations',
@@ -41,10 +59,17 @@ const groups = {
     'voidItem',
     'changeTab',
     'closeTab',
+    'cancelCheckout',
     'createTableSession',
   ],
   owner: ['addEmployee'],
-  table: ['getTableSession', 'getTableMenu', 'orderFromTable'],
+  table: [
+    'getTableSession',
+    'getTableMenu',
+    'orderFromTable',
+    'payBill',
+    'stopPayingBill',
+  ],
 };
 
 interface Operation {
@@ -59,6 +84,7 @@ let operations: Operation[];
 let restaurantId: string;
 let tableId: string;
 let reservationId: string;
+let entryId: string;
 let menuItemId: string;
 let tabId: string;
 let ticketId: string;
@@ -74,6 +100,24 @@ const today = Temporal.Now.plainDateISO('Europe/Budapest');
 const date = today.add({ days: 2 });
 const secrets = ['Kovács Anna', 'anna@example.com', '123 4567', 'Window seat'];
 
+const someone = {
+  name: 'Someone Else',
+  email: 'else@example.com',
+  phone: '+36 30 000 0000',
+};
+const at = (time: string) =>
+  date
+    .toZonedDateTime({ timeZone: 'Europe/Budapest', plainTime: time })
+    .toInstant()
+    .toString();
+const wanted = {
+  date: date.toString(),
+  from: at('12:00'),
+  until: at('13:00'),
+  partySize: 2,
+  locale: 'en' as const,
+};
+
 const inGroup = (group: keyof typeof groups) =>
   operations.filter(({ id }) => groups[group].includes(id));
 
@@ -88,6 +132,8 @@ const bodies = (): Record<string, object> => ({
   closeTab: { paidWith: 'cash', total: 3000 },
   createTableSession: { tabId },
   orderFromTable: { items: [{ menuItemId, quantity: 1 }] },
+  payBill: { locale: 'en' },
+  joinWaitlist: { ...wanted, details: someone },
 });
 
 function call(client: Client, { id, method, path }: Operation) {
@@ -100,7 +146,11 @@ function call(client: Client, { id, method, path }: Operation) {
     .replace('{tabId}', tabId)
     .replace(
       '{id}',
-      path.includes('/reservations/{id}') ? reservationId : restaurantId,
+      path.includes('/reservations/{id}')
+        ? reservationId
+        : path.includes('/waitlist/{id}')
+          ? entryId
+          : restaurantId,
     );
   const request = client[method](
     `${url}${/Availability|DayReservations/.test(id) ? `?date=${date}` : ''}`,
@@ -108,10 +158,7 @@ function call(client: Client, { id, method, path }: Operation) {
   if (id === 'holdTable') {
     return request.set('Idempotency-Key', randomUUID()).send({
       tableId,
-      startsAt: date
-        .toZonedDateTime({ timeZone: 'Europe/Budapest', plainTime: '12:00' })
-        .toInstant()
-        .toString(),
+      startsAt: at('12:00'),
       partySize: 2,
       locale: 'en',
     });
@@ -119,12 +166,8 @@ function call(client: Client, { id, method, path }: Operation) {
   if (id in bodies()) {
     return request.set('Idempotency-Key', randomUUID()).send(bodies()[id]);
   }
-  if (id === 'confirmReservation') {
-    return request.send({
-      name: 'Someone Else',
-      email: 'else@example.com',
-      phone: '+36 30 000 0000',
-    });
+  if (id === 'confirmReservation' || id === 'payDeposit') {
+    return request.send(someone);
   }
   return request;
 }
@@ -190,6 +233,23 @@ beforeAll(async () => {
     })
     .returning();
   reservationId = reservation!.id;
+  const [entry] = await database.db
+    .insert(waitlistEntries)
+    .values({
+      restaurantId,
+      userId: guestId,
+      date: date.toString(),
+      startsFrom: new Date(at('18:00')),
+      startsUntil: new Date(at('19:00')),
+      partySize: 2,
+      locale: 'en',
+      guestName: 'Kovács Anna',
+      guestEmail: 'anna@example.com',
+      guestPhone: '+36 30 123 4567',
+      note: 'Window seat',
+    })
+    .returning();
+  entryId = entry!.id;
 
   menuItemId = (await addMenu(database, restaurantId)).stew;
   const kiosk = await signInDevice(app, database, restaurantId);
@@ -242,12 +302,29 @@ describe('without a session', () => {
 it("hides one guest's reservation from other guests and from staff", async () => {
   const before = await readReservation();
   for (const client of [otherGuest, staff, owner, otherOwner]) {
-    for (const operation of inGroup('ownReservation')) {
+    for (const operation of inGroup('own')) {
       const { status } = await call(client, operation);
       expect.soft(status, operation.id).toBe(404);
     }
     const { body } = await client.get('/api/v1/me/reservations');
     expect(body.items).toEqual([]);
+    expect((await client.get('/api/v1/me/waitlist')).body.items).toEqual([]);
+  }
+  expect(await readReservation()).toEqual(before);
+});
+
+it('opens a linked reservation only with its signed token', async () => {
+  const before = await readReservation();
+  for (const client of [createClient(app), guest, owner]) {
+    for (const operation of inGroup('link')) {
+      for (const token of ['', reservationId, `${reservationId}.made-up`]) {
+        const { status } = await call(client, operation).set(
+          'X-Reservation-Token',
+          token,
+        );
+        expect.soft(status, operation.id).toBe(401);
+      }
+    }
   }
   expect(await readReservation()).toEqual(before);
 });

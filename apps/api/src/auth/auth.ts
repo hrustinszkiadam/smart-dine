@@ -137,6 +137,10 @@ export function createAuth(
             .update(schema.reservations)
             .set({ userId: newUser.user.id })
             .where(eq(schema.reservations.userId, anonymousUser.user.id));
+          await db
+            .update(schema.waitlistEntries)
+            .set({ userId: newUser.user.id })
+            .where(eq(schema.waitlistEntries.userId, anonymousUser.user.id));
         },
       }),
     ],

@@ -8,12 +8,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { tableTokenHeader } from '@smartdine/contracts';
+import { reservationTokenHeader, tableTokenHeader } from '@smartdine/contracts';
 import { type Database, schema, withTenant } from '@smartdine/db';
 import { getIP } from 'better-auth/api';
 import { parseCookies } from 'better-auth/cookies';
 import { fromNodeHeaders } from 'better-auth/node';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { CodedException } from '../common/coded.exception.js';
@@ -31,6 +31,7 @@ import {
 import { AUTH } from './auth.token.js';
 import type { Auth } from './auth.js';
 import { roleAt } from './membership.js';
+import { readReservationToken } from './reservation-token.js';
 import { tableTenant, tabOf } from './table-token.js';
 
 const { employees } = schema;
@@ -69,6 +70,10 @@ export class AccessGuard implements CanActivate {
     if (level === 'public') return true;
     if (level === 'table') {
       await this.sitAtTable(request);
+      return true;
+    }
+    if (level === 'reservation') {
+      await this.openReservation(request);
       return true;
     }
 
@@ -110,6 +115,25 @@ export class AccessGuard implements CanActivate {
       throw new CodedException(401, 'TABLE_CLOSED');
     }
     request.tenant = tableTenant(token);
+  }
+
+  /** Acts as the guest, but only the routes for this reservation take the token. */
+  private async openReservation(request: AppRequest) {
+    const token = request.get(reservationTokenHeader) ?? '';
+    const id = readReservationToken(this.env.BETTER_AUTH_SECRET, token);
+    if (!id) throw new UnauthorizedException();
+    const { rows } = await withTenant(
+      this.db,
+      { userId: null, restaurantId: null },
+      (tx) =>
+        tx.execute<{ guest: string | null }>(
+          sql`SELECT reservation_guest(${id}) AS guest`,
+        ),
+    );
+    const userId = rows[0]?.guest;
+    if (!userId) throw new UnauthorizedException();
+    request.tenant = { userId, restaurantId: null };
+    request.reservationId = id;
   }
 
   /** The cookie goes along with requests from other sites, so a change must come from ours. */

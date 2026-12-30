@@ -122,7 +122,13 @@ beforeAll(async () => {
   }
   await database.close();
 
-  app = await createApp(testEnv({ DATABASE_URL: database.url }));
+  app = await createApp(
+    testEnv({
+      DATABASE_URL: database.url,
+      STRIPE_SECRET_KEY: 'sk_test_only_for_tests',
+      STRIPE_WEBHOOK_SECRET: 'whsec_only_for_tests',
+    }),
+  );
   await app.init();
 });
 afterAll(() => app.close());

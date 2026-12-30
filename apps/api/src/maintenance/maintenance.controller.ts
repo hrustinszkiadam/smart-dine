@@ -1,4 +1,3 @@
-import { timingSafeEqual } from 'node:crypto';
 import {
   Controller,
   Headers,
@@ -9,8 +8,11 @@ import {
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { Access } from '../auth/access.js';
+import { isSame } from '../common/signature.js';
 import { ENV, type Env } from '../config/env.js';
 import { OutboxService } from '../outbox/outbox.service.js';
+import { SettlementService } from '../payments/settlement.service.js';
+import { WaitlistService } from '../waitlist/waitlist.service.js';
 import { CleanupService } from './cleanup.service.js';
 
 @Access('public')
@@ -20,6 +22,8 @@ export class MaintenanceController {
   constructor(
     private readonly cleanup: CleanupService,
     private readonly outbox: OutboxService,
+    private readonly settlement: SettlementService,
+    private readonly waitlist: WaitlistService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -28,15 +32,12 @@ export class MaintenanceController {
   @HttpCode(204)
   async runCleanup(@Headers('authorization') authorization = '') {
     const secret = this.env.CRON_SECRET;
-    if (!secret || !isEqual(authorization, `Bearer ${secret}`)) {
+    if (!secret || !isSame(authorization, `Bearer ${secret}`)) {
       throw new UnauthorizedException();
     }
-    await this.outbox.process();
+    await this.settlement.catchUp();
     await this.cleanup.run();
+    await this.waitlist.checkAll();
+    await this.outbox.process();
   }
-}
-
-function isEqual(given: string, expected: string) {
-  const [a, b] = [Buffer.from(given), Buffer.from(expected)];
-  return a.length === b.length && timingSafeEqual(a, b);
 }

@@ -20,7 +20,7 @@ import { violates } from '../common/database-errors.js';
 import { DATABASE } from '../common/database.module.js';
 import { lockTable } from '../common/table-lock.js';
 import { record } from '../kiosk/audit.js';
-import { billOf, readBillItems } from '../orders/bill.js';
+import { readBills } from '../orders/bill.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 
 const { reservations, restaurants, tables, tabs } = schema;
@@ -67,9 +67,9 @@ export class FloorService {
           and(eq(tabs.restaurantId, restaurantId), ne(tabs.status, 'closed')),
         )
         .orderBy(asc(tabs.openedAt));
-      const items = await readBillItems(
+      const bills = await readBills(
         tx,
-        visits.map(({ tab }) => tab.id),
+        visits.map(({ tab }) => tab),
       );
       const arrivals = await tx
         .select({
@@ -98,7 +98,7 @@ export class FloorService {
           tableId: tab.tableId,
           guests,
           guestName,
-          tab: billOf(tab, items.get(tab.id) ?? []),
+          tab: bills.get(tab.id)!,
         })),
         arrivals: arrivals.map((arrival) => ({
           ...arrival,

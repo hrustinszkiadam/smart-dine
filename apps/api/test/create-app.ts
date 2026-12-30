@@ -7,6 +7,7 @@ import { configureApp } from '../src/configure-app.js';
 export async function createApp(env: Env): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule.forRoot(env), {
     abortOnError: false,
+    rawBody: true,
   });
   configureApp(app, env);
   return app;

@@ -1,16 +1,18 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type Availability,
+  type Checkout,
   type DayReservations,
   type GuestDetails,
   holdMinutes,
+  isDepositReturned,
+  type Locale,
   type NewReservation,
   type Reservation,
   type ReservationList,
   type ReservationQuery,
   reservationTransitions,
   statusesBefore,
-  stayMinutes,
 } from '@smartdine/contracts';
 import {
   type Database,
@@ -40,10 +42,16 @@ import { violates } from '../common/database-errors.js';
 import { DATABASE } from '../common/database.module.js';
 import { once } from '../common/once.js';
 import { lock, lockTable } from '../common/table-lock.js';
+import { createReservationToken } from '../auth/reservation-token.js';
+import { ENV, type Env, pageUrl } from '../config/env.js';
 import { OutboxService } from '../outbox/outbox.service.js';
-import { readHours } from '../restaurants/hours.js';
+import { CheckoutService, openPayment } from '../payments/checkout.service.js';
+import { StripeService } from '../payments/stripe.service.js';
+import { readSchedule } from '../restaurants/schedule.js';
+import { readFreeTables, stay } from './free-tables.js';
+import { answerOffer, tellConfirmed } from './confirmed.js';
 import {
-  findReservation,
+  readReservations,
   selectReservations,
   withIsoMoments,
 } from './reservation-rows.js';
@@ -51,17 +59,21 @@ import { bookableSlots, isBookable } from './slots.js';
 
 const { reservations, restaurants, tables } = schema;
 
-const stay = sql`make_interval(mins => ${stayMinutes})`;
 const hasNotStarted = gt(reservations.startsAt, sql`now()`);
 
 @Injectable()
 export class BookingsService {
   constructor(
     @Inject(DATABASE) private readonly db: Database,
+    @Inject(ENV) private readonly env: Env,
     private readonly outbox: OutboxService,
+    private readonly stripe: StripeService,
+    private readonly payments: CheckoutService,
   ) {}
 
   availability(tenant: Tenant, restaurantId: string, date: string) {
+    // An offer that nobody accepted passes on to the next guest on the waitlist
+    this.outbox.processSoon();
     return withTenant(this.db, tenant, async (tx): Promise<Availability> => {
       const schedule = await readSchedule(tx, restaurantId);
       const slots = bookableSlots(
@@ -70,18 +82,13 @@ export class BookingsService {
         Temporal.Now.instant(),
       );
       const starts = slots.map((slot) => slot.toInstant().toString());
-      const { rows } = await tx.execute<{ table_ids: string[] }>(
-        sql`SELECT free.table_ids
-          FROM unnest(${sql.param(starts)}::timestamptz[]) WITH ORDINALITY AS wanted (starts_at, position)
-          JOIN free_tables(${restaurantId}, ${sql.param(starts)}::timestamptz[], ${stay}) AS free USING (starts_at)
-          ORDER BY wanted.position`,
-      );
+      const freeTables = await readFreeTables(tx, restaurantId, starts);
       return {
         date,
         slots: slots.map((slot, index) => ({
           startsAt: starts[index]!,
           time: slot.toPlainTime().toString({ smallestUnit: 'minute' }),
-          freeTableIds: rows[index]!.table_ids,
+          freeTableIds: freeTables[index]!,
         })),
       };
     });
@@ -100,7 +107,7 @@ export class BookingsService {
         await lock(tx, `user:${userId}`);
         const request = { restaurantId, ...wanted };
         return once(tx, { userId, key, request }, () =>
-          insertHold(tx, userId, restaurantId, wanted),
+          this.insertHold(tx, userId, restaurantId, wanted),
         );
       });
     } catch (error) {
@@ -110,23 +117,18 @@ export class BookingsService {
     }
   }
 
-  /** May be repeated, for example with corrected details after a lost answer. */
-  async confirm(tenant: UserTenant, id: string, details: GuestDetails) {
-    try {
-      return await this.confirmOwn(tenant, id, details);
-    } catch (error) {
-      if (violates(error, 'reservations_no_overlap'))
-        throw new CodedException(409, 'HOLD_EXPIRED');
-      throw error;
-    }
-  }
-
-  private confirmOwn(tenant: UserTenant, id: string, details: GuestDetails) {
-    return this.outbox.change(
-      tenant,
-      async (tx, tell): Promise<Reservation> => {
-        const current = await ownReservation(tx, tenant.userId, id);
-
+  /**
+   * May be repeated, for example with corrected details after a lost answer. An offer from the
+   * waitlist already has the guest's details.
+   */
+  confirm(tenant: UserTenant, id: string, details?: GuestDetails) {
+    return onLostTable(() =>
+      this.outbox.change(tenant, async (tx, tell): Promise<Reservation> => {
+        const current = await this.ownReservation(tx, tenant.userId, id);
+        const isRepeated = current.status === 'confirmed';
+        if (!isRepeated && current.deposit?.status === 'due') {
+          throw new CodedException(409, 'DEPOSIT_REQUIRED');
+        }
         // A hold that ran out is still good as long as nobody else took the table
         await lockTable(tx, current.table.id);
         const [updated] = await tx
@@ -135,32 +137,96 @@ export class BookingsService {
             status: 'confirmed',
             holdExpiresAt: null,
             confirmedAt: sql`coalesce(${reservations.confirmedAt}, now())`,
-            guestName: details.name,
-            guestEmail: details.email,
-            guestPhone: details.phone,
-            note: details.note,
+            ...columnsOf(details),
           })
           .where(
             and(
-              eq(reservations.id, id),
+              isOpenTo(id, details),
               inArray(reservations.status, [
                 ...statusesBefore(reservationTransitions, 'confirmed'),
                 'confirmed',
               ]),
-              hasNotStarted,
+            ),
+          )
+          .returning();
+        if (!updated) {
+          const now = await this.ownReservation(tx, tenant.userId, id);
+          if (now.status === 'confirmed') return now;
+          throw lostHold(now);
+        }
+        if (isRepeated) await tell(updated.restaurantId, 'tables.changed');
+        else await tellConfirmed(tx, tell, updated);
+        return this.ownReservation(tx, tenant.userId, id);
+      }),
+    );
+  }
+
+  /** Saves the details and opens Stripe's page. Only the payment itself confirms the reservation. */
+  async payDeposit(
+    tenant: UserTenant,
+    id: string,
+    details?: GuestDetails,
+  ): Promise<Checkout> {
+    const { restaurant, locale, status } = await withTenant(
+      this.db,
+      tenant,
+      async (tx) => {
+        const reservation = await this.ownReservation(tx, tenant.userId, id);
+        const [row] = await tx
+          .select({ locale: reservations.locale })
+          .from(reservations)
+          .where(eq(reservations.id, id));
+        return { ...reservation, locale: row!.locale };
+      },
+    );
+    const token = createReservationToken(this.env.BETTER_AUTH_SECRET, id);
+    const page = pageUrl(this.env, locale, `/reservation/${token}`);
+    if (status === 'confirmed') return { url: page };
+    return this.payments.open(
+      tenant,
+      () => this.startDeposit(tenant, id, details),
+      {
+        title: depositTitles[locale](restaurant.name),
+        locale,
+        successUrl: `${page}?paid`,
+        cancelUrl: page,
+      },
+    );
+  }
+
+  private startDeposit(tenant: UserTenant, id: string, details?: GuestDetails) {
+    return onLostTable(() =>
+      this.outbox.change(tenant, async (tx) => {
+        const current = await this.ownReservation(tx, tenant.userId, id);
+        if (current.deposit?.status !== 'due') {
+          throw new CodedException(409, 'NOT_PAYABLE');
+        }
+        await lockTable(tx, current.table.id);
+        const [held] = await tx
+          .update(reservations)
+          .set({
+            status: 'held',
+            // Time to pay, but never less than an offer from the waitlist still has
+            holdExpiresAt: sql`greatest(${reservations.holdExpiresAt}, now() + make_interval(mins => ${holdMinutes}))`,
+            ...columnsOf(details),
+          })
+          .where(
+            and(
+              isOpenTo(id, details),
+              inArray(reservations.status, ['held', 'expired']),
             ),
           )
           .returning({ restaurantId: reservations.restaurantId });
-        if (updated) await tell(updated.restaurantId, 'tables.changed');
-        const now = await ownReservation(tx, tenant.userId, id);
-        if (updated || now.status === 'confirmed') return now;
-        throw new CodedException(
-          409,
-          now.status === 'held' || now.status === 'expired'
-            ? 'HOLD_EXPIRED'
-            : 'WRONG_STATUS',
-        );
-      },
+        if (!held) {
+          throw lostHold(await this.ownReservation(tx, tenant.userId, id));
+        }
+        return openPayment(tx, {
+          restaurantId: held.restaurantId,
+          purpose: 'deposit',
+          reservationId: id,
+          ...current.deposit.amount,
+        });
+      }),
     );
   }
 
@@ -168,7 +234,7 @@ export class BookingsService {
     return this.outbox.change(
       tenant,
       async (tx, tell): Promise<Reservation> => {
-        await ownReservation(tx, tenant.userId, id);
+        const before = await this.ownReservation(tx, tenant.userId, id);
         const [updated] = await tx
           .update(reservations)
           .set({ status: 'cancelled', holdExpiresAt: null })
@@ -182,14 +248,35 @@ export class BookingsService {
               hasNotStarted,
             ),
           )
-          .returning({ restaurantId: reservations.restaurantId });
-        if (updated) await tell(updated.restaurantId, 'tables.changed');
-        const now = await ownReservation(tx, tenant.userId, id);
+          .returning();
+        if (updated) {
+          const { restaurantId, startsAt, confirmedAt } = updated;
+          if (before.deposit && isDepositReturned(startsAt, new Date())) {
+            await tx.execute(
+              sql`SELECT return_deposit(${id}, ${before.deposit.amount.amount})`,
+            );
+          }
+          await answerOffer(tx, id, 'declined');
+          await tell(restaurantId, 'tables.changed');
+          await tell(restaurantId, 'waitlist.check');
+          if (confirmedAt) {
+            await tell(restaurantId, 'reservation.cancelled', {
+              reservationId: id,
+            });
+          }
+        }
+        const now = await this.ownReservation(tx, tenant.userId, id);
         if (now.status !== 'cancelled') {
           throw new CodedException(409, 'WRONG_STATUS');
         }
         return now;
       },
+    );
+  }
+
+  readOwn(tenant: UserTenant, id: string) {
+    return withTenant(this.db, tenant, (tx) =>
+      this.ownReservation(tx, tenant.userId, id),
     );
   }
 
@@ -231,7 +318,7 @@ export class BookingsService {
         .limit(limit + 1);
       const page = rows.slice(0, limit);
       return {
-        items: page.map(withIsoMoments),
+        items: await readReservations(tx, page, this.stripe),
         nextCursor: rows.length > limit ? page.at(-1)!.id : null,
       };
     });
@@ -294,6 +381,78 @@ export class BookingsService {
       };
     });
   }
+
+  private async insertHold(
+    tx: Transaction,
+    userId: string,
+    restaurantId: string,
+    { tableId, startsAt, partySize, locale }: NewReservation,
+  ): Promise<Reservation> {
+    const schedule = await readSchedule(tx, restaurantId);
+    const [table] = await tx
+      .select({ seats: tables.seats })
+      .from(tables)
+      .where(
+        and(eq(tables.id, tableId), eq(tables.restaurantId, restaurantId)),
+      );
+    const start = Temporal.Instant.from(startsAt);
+    if (
+      !table ||
+      table.seats < partySize ||
+      !isBookable(schedule, start, Temporal.Now.instant())
+    ) {
+      throw new CodedException(409, 'NOT_BOOKABLE');
+    }
+
+    const isOwnHold = and(
+      eq(reservations.userId, userId),
+      eq(reservations.status, 'held'),
+    );
+    const previous = await tx
+      .select({ tableId: reservations.tableId })
+      .from(reservations)
+      .where(isOwnHold);
+    // Always in the same order, so that guests who swap tables can't wait for each other
+    const involved = new Set([
+      tableId,
+      ...previous.map((hold) => hold.tableId),
+    ]);
+    for (const id of [...involved].toSorted()) await lock(tx, `table:${id}`);
+
+    const givenUp = await tx
+      .update(reservations)
+      .set({ status: 'cancelled', holdExpiresAt: null })
+      .where(isOwnHold)
+      .returning({ id: reservations.id });
+    for (const { id } of givenUp) await answerOffer(tx, id, 'declined');
+    await tx.execute(sql`SELECT expire_holds(${tableId})`);
+
+    const [held] = await tx
+      .insert(reservations)
+      .values({
+        restaurantId,
+        tableId,
+        userId,
+        status: 'held',
+        startsAt: new Date(start.epochMilliseconds),
+        endsAt: sql`${start.toString()}::timestamptz + ${stay}`,
+        partySize,
+        holdExpiresAt: sql`now() + make_interval(mins => ${holdMinutes})`,
+        locale,
+      })
+      .returning({ id: reservations.id });
+    return this.ownReservation(tx, userId, held!.id);
+  }
+
+  /** A member of the restaurant may see the row too, but these routes are for the guest. */
+  private async ownReservation(tx: Transaction, userId: string, id: string) {
+    const rows = await selectReservations(tx).where(
+      and(eq(reservations.id, id), eq(reservations.userId, userId)),
+    );
+    const [reservation] = await readReservations(tx, rows, this.stripe);
+    if (!reservation) throw new NotFoundException();
+    return reservation;
+  }
 }
 
 const isAhead = () =>
@@ -302,78 +461,40 @@ const isAhead = () =>
     notInArray(reservations.status, ['completed', 'cancelled', 'no_show']),
   );
 
-async function readSchedule(tx: Transaction, restaurantId: string) {
-  const [restaurant] = await tx
-    .select({ id: restaurants.id, timeZone: restaurants.timeZone })
-    .from(restaurants)
-    .where(eq(restaurants.id, restaurantId));
-  if (!restaurant) throw new NotFoundException();
-  const hours = await readHours(tx, restaurant);
-  return { timeZone: restaurant.timeZone, ...hours };
-}
+const depositTitles: Record<Locale, (restaurant: string) => string> = {
+  en: (restaurant) => `${restaurant}, deposit for your reservation`,
+  hu: (restaurant) => `${restaurant}, előleg a foglalásodhoz`,
+};
 
-async function insertHold(
-  tx: Transaction,
-  userId: string,
-  restaurantId: string,
-  { tableId, startsAt, partySize, locale }: NewReservation,
-): Promise<Reservation> {
-  const schedule = await readSchedule(tx, restaurantId);
-  const [table] = await tx
-    .select({ seats: tables.seats })
-    .from(tables)
-    .where(and(eq(tables.id, tableId), eq(tables.restaurantId, restaurantId)));
-  const start = Temporal.Instant.from(startsAt);
-  if (
-    !table ||
-    table.seats < partySize ||
-    !isBookable(schedule, start, Temporal.Now.instant())
-  ) {
-    throw new CodedException(409, 'NOT_BOOKABLE');
-  }
+const columnsOf = (details: GuestDetails | undefined) =>
+  details && {
+    guestName: details.name,
+    guestEmail: details.email,
+    guestPhone: details.phone,
+    note: details.note,
+  };
 
-  const isOwnHold = and(
-    eq(reservations.userId, userId),
-    eq(reservations.status, 'held'),
+/** Before it starts, and once it is known who comes. */
+const isOpenTo = (id: string, details: GuestDetails | undefined) =>
+  and(
+    eq(reservations.id, id),
+    hasNotStarted,
+    details ? undefined : isNotNull(reservations.guestName),
   );
-  const previous = await tx
-    .select({ tableId: reservations.tableId })
-    .from(reservations)
-    .where(isOwnHold);
-  // Always in the same order, so that guests who swap tables can't wait for each other
-  const involved = new Set([tableId, ...previous.map((hold) => hold.tableId)]);
-  for (const id of [...involved].toSorted()) await lock(tx, `table:${id}`);
 
-  await tx
-    .update(reservations)
-    .set({ status: 'cancelled', holdExpiresAt: null })
-    .where(isOwnHold);
-  await tx.execute(sql`SELECT expire_holds(${tableId})`);
+const lostHold = ({ status }: Reservation) =>
+  new CodedException(
+    409,
+    status === 'held' || status === 'expired' ? 'HOLD_EXPIRED' : 'WRONG_STATUS',
+  );
 
-  const [held] = await tx
-    .insert(reservations)
-    .values({
-      restaurantId,
-      tableId,
-      userId,
-      status: 'held',
-      startsAt: new Date(start.epochMilliseconds),
-      endsAt: sql`${start.toString()}::timestamptz + ${stay}`,
-      partySize,
-      holdExpiresAt: sql`now() + make_interval(mins => ${holdMinutes})`,
-      locale,
-    })
-    .returning({ id: reservations.id });
-  return ownReservation(tx, userId, held!.id);
-}
-
-/** A member of the restaurant may see the row too, but these routes are for the guest. */
-async function ownReservation(tx: Transaction, userId: string, id: string) {
-  const [own] = await tx
-    .select({ id: reservations.id })
-    .from(reservations)
-    .where(and(eq(reservations.id, id), eq(reservations.userId, userId)));
-  const reservation = own && (await findReservation(tx, own.id));
-  if (!reservation) throw new NotFoundException();
-  return reservation;
+async function onLostTable<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    if (violates(error, 'reservations_no_overlap')) {
+      throw new CodedException(409, 'HOLD_EXPIRED');
+    }
+    throw error;
+  }
 }

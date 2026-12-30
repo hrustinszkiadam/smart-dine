@@ -8,6 +8,8 @@ async function bootstrap() {
   const env = parseEnv(process.env);
   const app = await NestFactory.create(AppModule.forRoot(env), {
     abortOnError: false,
+    // Stripe signs the exact bytes it sent
+    rawBody: true,
   });
   configureApp(app, env);
   await app.listen(env.PORT);

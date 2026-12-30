@@ -18,7 +18,14 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './auth.js';
-import { appRole, createdAt, id, moment, updatedAt } from './columns.js';
+import {
+  appRole,
+  createdAt,
+  id,
+  isBookable,
+  moment,
+  updatedAt,
+} from './columns.js';
 import { restaurantId, tables } from './restaurants.js';
 
 const isOwn = sql`user_id = (SELECT app_user_id())`;
@@ -99,7 +106,7 @@ export const reservations = pgTable(
     pgPolicy('reservations_guest_hold', {
       for: 'insert',
       to: appRole,
-      withCheck: sql`${isOwn} AND status = 'held' AND restaurant_id IN (SELECT id FROM restaurants)`,
+      withCheck: sql`${isOwn} AND status = 'held' AND ${isBookable}`,
     }),
     pgPolicy('reservations_guest_update', {
       for: 'update',

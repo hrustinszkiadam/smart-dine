@@ -14,7 +14,14 @@ import {
 } from 'drizzle-orm/pg-core';
 import { users } from './auth.js';
 import { reservations } from './bookings.js';
-import { appRole, createdAt, id, moment, updatedAt } from './columns.js';
+import {
+  appRole,
+  createdAt,
+  id,
+  isBookable,
+  moment,
+  updatedAt,
+} from './columns.js';
 import { restaurantId } from './restaurants.js';
 
 const isOwn = sql`user_id = (SELECT app_user_id())`;
@@ -79,7 +86,7 @@ export const waitlistEntries = pgTable(
     pgPolicy('waitlist_entries_join', {
       for: 'insert',
       to: appRole,
-      withCheck: sql`${isOwn} AND status = 'waiting' AND restaurant_id IN (SELECT id FROM restaurants)`,
+      withCheck: sql`${isOwn} AND status = 'waiting' AND ${isBookable}`,
     }),
     pgPolicy('waitlist_entries_answer', {
       for: 'update',

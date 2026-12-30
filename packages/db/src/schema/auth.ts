@@ -11,6 +11,8 @@ export const users = pgTable('users', {
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text(),
   isAnonymous: boolean('is_anonymous').notNull().default(false),
+  /** May publish and hide restaurants. Only set by hand in the database. */
+  isAdmin: boolean('is_admin').notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }).enableRLS();

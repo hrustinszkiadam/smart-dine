@@ -95,6 +95,11 @@ export const auditLog = pgTable(
       to: appRole,
       withCheck: isMember,
     }),
+    pgPolicy('audit_log_admin_add', {
+      for: 'insert',
+      to: appRole,
+      withCheck: sql`(SELECT app_is_admin()) AND action IN ('restaurant.published', 'restaurant.hidden')`,
+    }),
   ],
 );
 

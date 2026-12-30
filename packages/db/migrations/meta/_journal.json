@@ -71,6 +71,13 @@
       "when": 1798664938558,
       "tag": "0009_pay_at_cashier",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798667672512,
+      "tag": "0010_owner_tools",
+      "breakpoints": true
     }
   ]
 }

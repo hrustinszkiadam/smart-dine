@@ -6,7 +6,7 @@ export const errorCodes = [
   'UNAUTHENTICATED',
   'FORBIDDEN',
   'RATE_LIMITED',
-  /** Someone else booked this table for an overlapping time. */
+  /** The table is booked for an overlapping time, or people already sit at it. */
   'TABLE_TAKEN',
   /** The hold ran out, and the table went to someone else or the time has passed. */
   'HOLD_EXPIRED',
@@ -16,6 +16,15 @@ export const errorCodes = [
   'WRONG_STATUS',
   /** The same key was sent with another request. */
   'IDEMPOTENCY_KEY_REUSED',
+  /** The screen showed an older state than the one saved. */
+  'OUTDATED',
+  /** A dish is no longer on the menu or has run out. */
+  'ITEM_UNAVAILABLE',
+  /** An employee has to enter their PIN first. */
+  'KIOSK_LOCKED',
+  'WRONG_PIN',
+  /** Another active employee of the restaurant has this PIN. */
+  'PIN_TAKEN',
   'INTERNAL',
   'NOT_READY',
 ] as const;

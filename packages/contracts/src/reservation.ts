@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { floorTableSchema } from './floor.js';
 import { locales } from './locale.js';
 import { restaurantSchema } from './restaurant.js';
+import type { Transitions } from './transitions.js';
 
 /** How long a table stays reserved while the guest enters their details. */
 export const holdMinutes = 10;
@@ -22,10 +23,7 @@ export const reservationStatuses = [
 export const reservationStatusSchema = z.enum(reservationStatuses);
 export type ReservationStatus = z.infer<typeof reservationStatusSchema>;
 
-export const reservationTransitions: Record<
-  ReservationStatus,
-  readonly ReservationStatus[]
-> = {
+export const reservationTransitions: Transitions<ReservationStatus> = {
   held: ['confirmed', 'expired', 'cancelled'],
   confirmed: ['seated', 'cancelled', 'no_show'],
   seated: ['completed'],
@@ -35,13 +33,6 @@ export const reservationTransitions: Record<
   // Nobody else may have wanted the table
   expired: ['confirmed'],
 };
-
-/** The statuses that may change to this one. */
-export function statusesBefore(next: ReservationStatus): ReservationStatus[] {
-  return reservationStatuses.filter((status) =>
-    reservationTransitions[status].includes(next),
-  );
-}
 
 const moment = z.iso.datetime();
 

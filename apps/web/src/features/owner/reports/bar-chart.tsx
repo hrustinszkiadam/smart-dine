@@ -62,7 +62,7 @@ export function BarChart({ title, bars, format }: BarChartProps) {
         </div>
       </div>
       <details className="mt-3">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold underline-offset-4 hover:underline">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold underline underline-offset-4">
           {t('table', { title })}
         </summary>
         <table className="w-full tabular-nums">

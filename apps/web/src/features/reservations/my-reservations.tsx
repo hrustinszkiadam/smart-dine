@@ -68,7 +68,9 @@ export function MyReservations() {
                     key={restaurantId}
                     className="flex flex-wrap items-center gap-3 py-3"
                   >
-                    <span className="min-w-48 flex-1 type-title">{name}</span>
+                    <span className="flex-1 basis-full type-title sm:basis-0">
+                      {name}
+                    </span>
                     {role === 'owner' && (
                       <Button asChild variant="quiet">
                         <Link

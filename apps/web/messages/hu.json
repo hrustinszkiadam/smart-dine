@@ -641,7 +641,7 @@
     },
     "today": {
       "title": "Ami már működik",
-      "text": "A vendégek város és konyha szerint kereshetnek éttermet, elolvashatják az étlapot az árakkal és az allergénekkel, és fiók nélkül foglalhatnak asztalt. Van étterem, amelyik előleget kér, a betelt napokra pedig várólista van. Az étteremben a vendégek beolvasnak egy QR-kódot, és a telefonjukon rendelnek és fizetnek. A személyzet élőben látja a termet: leülteti a vendégeket, felveszi a rendeléseket és lezárja a számlákat, a konyhának pedig saját képernyője van. Mindez magyarul és angolul is működik. A fizetés a Stripe teszt módjában fut, így valódi pénz nem mozog."
+      "text": "A vendégek város és konyha szerint kereshetnek éttermet, elolvashatják az étlapot az árakkal és az allergénekkel, és fiók nélkül foglalhatnak asztalt. Van étterem, amelyik előleget kér, a betelt napokra pedig várólista van. Az étteremben a vendégek beolvasnak egy QR-kódot, és a telefonjukon rendelnek és fizetnek. A személyzet élőben látja a termet: leülteti a vendégeket, felveszi a rendeléseket és lezárja a számlákat, a konyhának pedig saját képernyője van. A tulajdonosok szerkesztik az étlapot, az asztalokat, a nyitvatartást és a személyzetet, és látják a kimutatásokat meg azt, ki mit módosított. Mindez magyarul és angolul is működik. A fizetés a Stripe teszt módjában fut, így valódi pénz nem mozog."
     },
     "built": {
       "title": "Hogyan épül fel",
@@ -719,7 +719,7 @@
     },
     "staff": {
       "title": "Az éttermek dolgozói",
-      "text": "Az éttermekben dolgozók nevét és 4 jegyű PIN-kódjának egy titkosított változatát tároljuk, amelyet a szerver titkos kulcsa nélkül nem lehet megfejteni. A személyzeti képernyőkön végzett minden módosításnál, például vendégek leültetésekor, rendelés küldésekor vagy számla lezárásakor feljegyezzük, hogy ki, melyik fiókból és mikor végezte. Azt is, ha valaki a PIN-kódjával megnyit egy képernyőt. Ezért a naplóért az étterem tulajdonosa felel, és addig marad meg, amíg az étterem a SmartDine-on van."
+      "text": "Az éttermekben dolgozók nevét és 4 jegyű PIN-kódjának egy titkosított változatát tároljuk, amelyet a szerver titkos kulcsa nélkül nem lehet megfejteni. A személyzeti képernyőkön végzett minden módosításnál, például vendégek leültetésekor, rendelés küldésekor vagy számla lezárásakor feljegyezzük, hogy ki, melyik fiókból és mikor végezte. Azt is, ha valaki a PIN-kódjával megnyit egy képernyőt. Ugyanígy rögzítjük, ha egy tulajdonos az étlapon, az asztalokon, a nyitvatartáson vagy a személyzeten változtat. A tulajdonosok ezt a naplót elolvashatják, és látják minden olyan fiók nevét és e-mail-címét, amellyel az étterem megnyitható. Ezért a naplóért az étterem tulajdonosa felel, és addig marad meg, amíg az étterem a SmartDine-on van."
     },
     "phone": {
       "title": "Rendelés QR-kóddal",
@@ -1194,7 +1194,7 @@
       "weekday": "Nap",
       "busyHours": "Legforgalmasabb órák",
       "busyHoursText": "A vendégek száma az érkezésük órája szerint.",
-      "note": "A bevétel a lezárt számlák összege azon a napon, amikor a vendégek leültek. A meg nem jelent vendégek foglalója nincs benne."
+      "note": "A bevétel a lezárt számlák összege azon a napon, amikor a vendégek leültek. A meg nem jelent vendégek előlege nincs benne."
     },
     "history": {
       "title": "Előzmények",
@@ -1207,6 +1207,7 @@
       },
       "empty": "Még nem történt semmi.",
       "more": "Régebbiek",
+      "someone": "egy dolgozó",
       "formerAccount": "Olyan fiók, amely már nem tartozik az étteremhez",
       "price": "{before} → {after}",
       "formerName": "Korábbi név: „{name}”",

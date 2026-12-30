@@ -19,6 +19,7 @@ const {
   idempotencyKeys,
   outbox,
   reservations,
+  restaurants,
   sessions,
   tabs,
   ticketItems,
@@ -86,6 +87,9 @@ export class CleanupService {
           ),
         ),
       );
+    await this.db
+      .delete(restaurants)
+      .where(lt(restaurants.demoExpiresAt, sql`now()`));
     await this.db
       .delete(idempotencyKeys)
       .where(lt(idempotencyKeys.createdAt, daysAgo(1)));

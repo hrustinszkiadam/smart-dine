@@ -13,9 +13,10 @@ import type { RateLimit } from '../common/rate-limiter.js';
  * `public` never looks at the session. `visitor` uses it when there is one.
  * `staff` and `owner` need that role at the restaurant in the route's `:restaurantId`.
  * `kiosk` is `staff` with an employee who has entered their PIN.
+ * `table` needs no session but the token of a table's QR code.
  */
 export type AccessLevel =
-  'public' | 'visitor' | 'user' | 'staff' | 'kiosk' | 'owner';
+  'public' | 'visitor' | 'user' | 'staff' | 'kiosk' | 'owner' | 'table';
 export const ACCESS = 'access';
 export const Access = (level: AccessLevel) => SetMetadata(ACCESS, level);
 
@@ -43,6 +44,7 @@ export interface Actor {
 
 export interface AppRequest extends Request {
   sessionUser: SessionUser | null;
+  sessionId: string | null;
   tenant: Tenant;
   /** Only on routes for members of a restaurant. */
   actor?: Actor;
@@ -59,6 +61,10 @@ export const CurrentUser = createParamDecorator(
 /** Who the database should treat the request as. */
 export const CurrentTenant = createParamDecorator(
   (_data: unknown, context: ExecutionContext) => requestOf(context).tenant,
+);
+
+export const CurrentSessionId = createParamDecorator(
+  (_data: unknown, context: ExecutionContext) => requestOf(context).sessionId,
 );
 
 export const CurrentActor = createParamDecorator(

@@ -59,14 +59,20 @@ function connect(
     origin = appOrigin,
     restaurantId = restaurant.id,
     session = cookie,
-  }: { origin?: string; restaurantId?: string; session?: string } = {},
+    auth = { restaurantId },
+  }: {
+    origin?: string;
+    restaurantId?: string;
+    session?: string;
+    auth?: object;
+  } = {},
 ): Promise<Screen> {
   const socket = io(`${url}/live`, {
     path: '/api/socket.io',
     addTrailingSlash: false,
     transports: ['websocket'],
     extraHeaders: { origin, cookie: session },
-    auth: { restaurantId },
+    auth,
     reconnection: false,
     forceNew: true,
   });
@@ -216,6 +222,19 @@ describe('live screens', () => {
     } finally {
       await preview.app.close();
     }
+  });
+
+  it('open for a phone at a table until its bill is closed', async () => {
+    await device.seatWalkIn(restaurant.forTwo).expect(204);
+    const tabId = (await device.floor()).visits[0].tab.id;
+    const { body } = await device.post(`${device.base}/table-sessions`, {
+      tabId,
+    });
+    const phone = { session: '', auth: { tableToken: body.token } };
+    const { events } = await connect(second, phone);
+    await device.post(`${device.base}/tabs/${tabId}/close`, { total: 0 });
+    await expect.poll(() => events).toContain('tables.changed');
+    await expect(connect(second, phone)).rejects.toThrow('FORBIDDEN');
   });
 
   it('open only for members, from our own site', async () => {

@@ -18,8 +18,9 @@ import {
   type RestaurantList,
   type RestaurantQuery,
 } from '@smartdine/contracts';
+import type { Tenant } from '@smartdine/db';
 import { z } from 'zod';
-import { Access } from '../auth/access.js';
+import { Access, CurrentTenant } from '../auth/access.js';
 import { RestaurantsService } from './restaurants.service.js';
 
 @Access('public')
@@ -47,18 +48,26 @@ export class RestaurantsController {
   }
 
   @Get(':slug')
+  @Access('visitor')
   @ApiOperation({ summary: 'A restaurant with its hours and floor plan' })
   @ApiOkResponse({ standardSchema: restaurantSchema })
   @SerializeOptions({ schema: restaurantSchema })
-  getRestaurant(@Param('slug') slug: string): Promise<Restaurant> {
-    return this.restaurants.findBySlug(slug);
+  getRestaurant(
+    @CurrentTenant() tenant: Tenant,
+    @Param('slug') slug: string,
+  ): Promise<Restaurant> {
+    return this.restaurants.findBySlug(tenant, slug);
   }
 
   @Get(':id/menu')
+  @Access('visitor')
   @ApiOperation({ summary: 'The menu of a restaurant' })
   @ApiOkResponse({ standardSchema: menuSchema })
   @SerializeOptions({ schema: menuSchema })
-  getMenu(@Param('id', { schema: z.uuid() }) id: string): Promise<Menu> {
-    return this.restaurants.menu(id);
+  getMenu(
+    @CurrentTenant() tenant: Tenant,
+    @Param('id', { schema: z.uuid() }) id: string,
+  ): Promise<Menu> {
+    return this.restaurants.menu(tenant, id);
   }
 }

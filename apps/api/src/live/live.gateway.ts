@@ -9,10 +9,12 @@ import { z } from 'zod';
 import { AUTH } from '../auth/auth.token.js';
 import type { Auth } from '../auth/auth.js';
 import { roleAt } from '../auth/membership.js';
+import { tabOf } from '../auth/table-token.js';
 import { DATABASE } from '../common/database.module.js';
 
 const redisTimeoutMs = 5000;
-const handshakeSchema = z.object({ restaurantId: z.uuid() });
+const screenSchema = z.object({ restaurantId: z.uuid() });
+const phoneSchema = z.object({ tableToken: z.string() });
 
 /** One room for each restaurant. A connection counts as open only once it is in its room. */
 @WebSocketGateway({ namespace: '/live' })
@@ -47,7 +49,14 @@ export class LiveGateway implements OnGatewayInit<Namespace> {
   }
 
   private async join(socket: Socket) {
-    const { data } = handshakeSchema.safeParse(socket.handshake.auth);
+    const { data: phone } = phoneSchema.safeParse(socket.handshake.auth);
+    if (phone) {
+      const tab = await tabOf(this.db, phone.tableToken);
+      if (!tab) return 'FORBIDDEN';
+      await socket.join(tab.restaurantId);
+      return null;
+    }
+    const { data } = screenSchema.safeParse(socket.handshake.auth);
     const session = await this.auth.api.getSession({
       headers: fromNodeHeaders(socket.handshake.headers),
     });

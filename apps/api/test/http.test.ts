@@ -75,6 +75,13 @@ describe('with the database and Redis up', () => {
       'voidItem',
       'changeTab',
       'closeTab',
+      'createTableSession',
+      'getTableSession',
+      'getTableMenu',
+      'orderFromTable',
+      'getDemo',
+      'createDemo',
+      'resetDemo',
     ]);
   });
 

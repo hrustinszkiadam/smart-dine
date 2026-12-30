@@ -8,6 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { tableTokenHeader } from '@smartdine/contracts';
 import { type Database, schema, withTenant } from '@smartdine/db';
 import { getIP } from 'better-auth/api';
 import { parseCookies } from 'better-auth/cookies';
@@ -30,6 +31,7 @@ import {
 import { AUTH } from './auth.token.js';
 import type { Auth } from './auth.js';
 import { roleAt } from './membership.js';
+import { tableTenant, tabOf } from './table-token.js';
 
 const { employees } = schema;
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -60,11 +62,16 @@ export class AccessGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AppRequest>();
     request.sessionUser = null;
+    request.sessionId = null;
     request.tenant = { userId: null, restaurantId: null };
 
     this.checkOrigin(request);
     await this.checkRateLimit(context, request);
     if (level === 'public') return true;
+    if (level === 'table') {
+      await this.sitAtTable(request);
+      return true;
+    }
 
     const { headers, response: session } = await this.auth.api.getSession({
       headers: fromNodeHeaders(request.headers),
@@ -86,6 +93,7 @@ export class AccessGuard implements CanActivate {
       email,
       isAnonymous: isAnonymous === true,
     };
+    request.sessionId = session.session.id;
     request.tenant = { userId: id, restaurantId: null };
 
     if (level === 'staff' || level === 'kiosk' || level === 'owner') {
@@ -96,6 +104,14 @@ export class AccessGuard implements CanActivate {
       );
     }
     return true;
+  }
+
+  private async sitAtTable(request: AppRequest) {
+    const token = request.get(tableTokenHeader);
+    if (!token || !(await tabOf(this.db, token))) {
+      throw new CodedException(401, 'TABLE_CLOSED');
+    }
+    request.tenant = tableTenant(token);
   }
 
   /** The cookie goes along with requests from other sites, so a change must come from ours. */

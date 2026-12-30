@@ -24,11 +24,9 @@ const groups = {
     'getReadiness',
     'listRestaurants',
     'getRestaurantFacets',
-    'getRestaurant',
-    'getMenu',
   ],
-  visitor: ['getMe', 'getAvailability'],
-  user: ['holdTable', 'listMyReservations'],
+  visitor: ['getRestaurant', 'getMenu', 'getMe', 'getAvailability', 'getDemo'],
+  user: ['holdTable', 'listMyReservations', 'createDemo', 'resetDemo'],
   ownReservation: ['confirmReservation', 'cancelReservation'],
   staff: ['getKiosk', 'unlockKiosk', 'lockKiosk'],
   kiosk: [
@@ -43,8 +41,10 @@ const groups = {
     'voidItem',
     'changeTab',
     'closeTab',
+    'createTableSession',
   ],
   owner: ['addEmployee'],
+  table: ['getTableSession', 'getTableMenu', 'orderFromTable'],
 };
 
 interface Operation {
@@ -86,6 +86,10 @@ const bodies = (): Record<string, object> => ({
   voidItem: { status: 'voided' },
   changeTab: { status: 'paying' },
   closeTab: { paidWith: 'cash', total: 3000 },
+  createTableSession: { tabId },
+  orderFromTable: { items: [{ menuItemId, quantity: 1 }] },
+  createDemo: { locale: 'en' },
+  resetDemo: { locale: 'en' },
 });
 
 function call(client: Client, { id, method, path }: Operation) {
@@ -346,4 +350,22 @@ it('refuses every change that another site sends', async () => {
     expect.soft(response.status, operation.id).toBe(403);
   }
   expect(await readReservation()).toEqual(before);
+});
+
+it('opens a table only with the token of its QR code', async () => {
+  const before = await readService();
+  for (const client of [createClient(app), guest, staff, owner, otherOwner]) {
+    for (const operation of inGroup('table')) {
+      for (const token of ['', 'made-up', tabId]) {
+        const { status, body } = await call(client, operation).set(
+          'X-Table-Token',
+          token,
+        );
+        expect
+          .soft([status, body.code], operation.id)
+          .toEqual([401, 'TABLE_CLOSED']);
+      }
+    }
+  }
+  expect(await readService()).toEqual(before);
 });

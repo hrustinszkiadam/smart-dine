@@ -3,15 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import type { ReactNode } from 'react';
-import { PreferencesMenu } from '@/components/site/preferences-menu';
 import { Button } from '@/components/ui/button';
-import { Logo } from '@/components/ui/logo';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Link } from '@/i18n/navigation';
 import { answerOf, api, ApiError, ensureUser } from '@/lib/api/browser';
 import { createDemo, getDemo } from '@/lib/api/generated';
+import { DemoHeader } from './demo-header';
 import { demoKey, panels } from './panels';
 
 // Most visitors only read the first screen, so the rest loads with the restaurant
@@ -148,26 +145,5 @@ function Busy({
         className="aspect-16/10 w-full rounded-lg border border-line"
       />
     </>
-  );
-}
-
-export function DemoHeader({
-  title,
-  children,
-}: {
-  title: ReactNode;
-  children?: ReactNode;
-}) {
-  const t = useTranslations('Demo');
-
-  return (
-    <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-line px-4">
-      <Link href="/" aria-label={t('home')} className="rounded-md p-1">
-        <Logo />
-      </Link>
-      <div className="min-w-0 flex-1 truncate">{title}</div>
-      {children}
-      <PreferencesMenu className="mr-0" />
-    </header>
   );
 }

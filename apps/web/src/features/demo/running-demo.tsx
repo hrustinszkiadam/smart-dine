@@ -15,7 +15,7 @@ import { answerOf, api, ApiError } from '@/lib/api/browser';
 import { resetDemo } from '@/lib/api/generated';
 import { cn } from '@/lib/cn';
 import { useSavedState } from '@/lib/use-saved-state';
-import { DemoHeader } from './demo-page';
+import { DemoHeader } from './demo-header';
 import { Guide } from './guide';
 import {
   demoKey,

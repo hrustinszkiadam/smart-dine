@@ -47,7 +47,7 @@ export class DemoController {
 
   @Post()
   @HttpCode(200)
-  @Limit({ max: 5, seconds: 60 * 60 })
+  @Limit({ max: 20, seconds: 60 * 60 })
   @ApiOperation({ summary: 'Open a private demo restaurant with its kiosks' })
   @ApiOkResponse({ standardSchema: currentDemoSchema })
   @SerializeOptions({ schema: currentDemoSchema })

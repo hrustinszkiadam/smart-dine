@@ -2,9 +2,7 @@
 
 A restaurant platform. Guests find a restaurant, reserve a table and order from their phones, and the restaurant runs reservations, orders and bills in one place. It works in English and Hungarian.
 
-**[Try the demo](https://smartdine.hrustinszki.com/demo)**. You get a private restaurant for 24 hours, without signing up.
-
-![The demo: a guest's phone, the floor plan and the kitchen next to each other, with one order on all three](docs/demo.png)
+**[Open SmartDine](https://smartdine.hrustinszki.com)** and reserve a table, without signing up.
 
 It is a portfolio project, and every restaurant in it is made up. Paying online and the owner's tools are still to come.
 

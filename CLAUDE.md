@@ -30,7 +30,7 @@ Differences from the original plan are recorded in `docs/decisions.md`. Read it 
 - Relative imports end in `.js` everywhere except `apps/web`.
 - In NestJS, import injected classes as values. `import type` breaks injection.
 - Every table with a `restaurant_id` needs a row-level security policy.
-- Requests use the restricted `smartdine_app` role. Only migrations, the outbox, the cleanup and creating demos use the owner role.
+- Requests use the restricted `smartdine_app` role. Only migrations, the outbox and the cleanup use the owner role.
 - Never use `drizzle-kit push`. Migrations must work with the previous deployed version.
 - Money is an integer in the smallest unit plus a currency. Totals are calculated, never stored.
 - The API returns error codes, never sentences for users.

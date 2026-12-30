@@ -43,6 +43,15 @@ describe('parseEnv', () => {
     expect(message).not.toMatch(/hunter2|secret-/);
   });
 
+  it('needs the cleanup secret in production only', () => {
+    expect(messageFor({ ...valid, VERCEL_ENV: 'production' })).toContain(
+      'CRON_SECRET is missing',
+    );
+    expect(parseEnv({ ...valid, VERCEL_ENV: 'preview' }).VERCEL_ENV).toBe(
+      'preview',
+    );
+  });
+
   it('refuses a live Stripe key', () => {
     const message = messageFor({
       ...valid,

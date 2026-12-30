@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { expect, test as base } from './booking.js';
 
 const databaseUrl = process.env.DATABASE_URL;
-const { employees, memberships, restaurants } = schema;
+const { employees, memberships, restaurants, users } = schema;
 
 export const staffPage = (view: 'floor' | 'cashier' | 'kitchen') =>
   `/manage/fustos-kanal/${view}`;
@@ -17,27 +17,53 @@ interface Kiosk {
   openDevice: () => Promise<Page>;
 }
 
-/** The page belongs to an account that works at the restaurant. Nothing in the site can give it that yet. */
-export const test = base.extend<{ kiosk: Kiosk }>({
-  kiosk: async ({ page, browser, baseURL, extraHTTPHeaders }, use) => {
-    test.skip(!databaseUrl, 'needs the database behind the site');
-    const database = createDatabase(databaseUrl!);
-    const { db } = database;
-    const headers = { origin: baseURL! };
+/** Signs the page in to an account that owns the restaurant. Only another owner could give it that. */
+async function addOwner(page: Page, headers: { origin: string }, slug: string) {
+  test.skip(!databaseUrl, 'needs the database behind the site');
+  const database = createDatabase(databaseUrl!);
+  const { db } = database;
+  await page.request.post('/api/auth/sign-in/anonymous', { headers, data: {} });
+  const { user } = await (await page.request.get('/api/v1/me')).json();
+  const [restaurant] = await db
+    .select({ id: restaurants.id })
+    .from(restaurants)
+    .where(eq(restaurants.slug, slug));
+  const restaurantId = restaurant!.id;
+  await db
+    .insert(memberships)
+    .values({ userId: user.id, restaurantId, role: 'owner' });
+  return { database, restaurantId, userId: user.id as string };
+}
 
-    await page.request.post('/api/auth/sign-in/anonymous', {
-      headers,
-      data: {},
+interface Owner {
+  slug: string;
+  makeAdmin: () => Promise<unknown>;
+}
+
+/** With `kiosk` or `owner`, the page belongs to an account that runs the restaurant. */
+export const test = base.extend<{ kiosk: Kiosk; owner: Owner }>({
+  owner: async ({ page, baseURL }, use) => {
+    const slug = 'teglagyar';
+    const headers = { origin: baseURL! };
+    const { database, userId } = await addOwner(page, headers, slug);
+    await use({
+      slug,
+      makeAdmin: () =>
+        database.db
+          .update(users)
+          .set({ isAdmin: true })
+          .where(eq(users.id, userId)),
     });
-    const { user } = await (await page.request.get('/api/v1/me')).json();
-    const [restaurant] = await db
-      .select({ id: restaurants.id })
-      .from(restaurants)
-      .where(eq(restaurants.slug, 'fustos-kanal'));
-    const restaurantId = restaurant!.id;
-    await db
-      .insert(memberships)
-      .values({ userId: user.id, restaurantId, role: 'owner' });
+    await database.close();
+  },
+  kiosk: async ({ page, browser, baseURL, extraHTTPHeaders }, use) => {
+    const headers = { origin: baseURL! };
+    const { database, restaurantId } = await addOwner(
+      page,
+      headers,
+      'fustos-kanal',
+    );
+    const { db } = database;
     const pin = String(randomInt(10_000)).padStart(4, '0');
     const employee = `Teszt Elek ${pin}`;
     const added = await page.request.post(

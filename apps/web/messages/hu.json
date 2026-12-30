@@ -252,7 +252,6 @@
       "ready": "<b>{count, number}</b> kész"
     },
     "more": "Még {count, number} rendelés",
-    "online": "Van kapcsolat",
     "offline": "Nincs kapcsolat",
     "outOfDate": "Megszakadt a kapcsolat. Lehet, hogy nem a legfrissebb rendeléseket látod. Utolsó frissítés: {time}.",
     "empty": "Nincs várakozó rendelés",
@@ -263,7 +262,9 @@
     "voided": "Törölve",
     "lock": "Zárolás, most {name} dolgozik",
     "paused": "Szünetel. Az új rendelések nem jelennek meg. Utolsó frissítés: {time}.",
-    "resume": "Folytatás"
+    "resume": "Folytatás",
+    "connecting": "Csatlakozás…",
+    "connected": "Van kapcsolat"
   },
   "Manage": {
     "views": "Nézetek",
@@ -298,7 +299,8 @@
       "itemUnavailable": "A rendelésből valami épp elfogyott. Vedd ki, és küldd el a többit.",
       "rateLimited": "Túl sok kérés érkezett. Próbáld újra egy perc múlva.",
       "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra."
-    }
+    },
+    "connecting": "Csatlakozás…"
   },
   "Floor": {
     "title": "Terem",
@@ -617,7 +619,7 @@
     },
     "today": {
       "title": "Ami már működik",
-      "text": "Böngészhetsz az éttermek között város és konyha szerint, elolvashatod az étlapokat, megnézheted az alaprajzokat, és asztalt is foglalhatsz rajtuk, magyarul és angolul. A telefonos rendelés és a személyzet képernyői ezután jönnek."
+      "text": "Böngészhetsz az éttermek között város és konyha szerint, elolvashatod az étlapokat, megnézheted az alaprajzokat, és asztalt is foglalhatsz rajtuk, magyarul és angolul. A személyzet élő alaprajzon ülteti le a vendégeket, veszi fel a rendeléseket és zárja le a számlákat, a konyha pedig a saját képernyőjén követi mindezt. A telefonos rendelés ezután jön."
     },
     "built": {
       "title": "Hogyan épül",
@@ -633,11 +635,12 @@
     "description": "Mit tárol a SmartDine, amikor asztalt foglalsz, meddig, és milyen szolgáltatókra épül. Nincs látogatottságmérés és nincs hirdetés.",
     "lead": "Röviden: azt tároljuk, ami a foglaláshoz kell, utána hamar töröljük. Nincs látogatottságmérés és nincs hirdetés.",
     "cookies": {
-      "title": "Három süti",
-      "text": "Az első kettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A harmadik akkor, amikor foglalsz vagy belépsz, és 30 napig él. Mindegyik ahhoz kell, amit az oldaltól kértél, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
+      "title": "Négy süti",
+      "text": "Az első kettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A harmadik akkor, amikor foglalsz vagy belépsz, és 30 napig él. A negyedik csak az éttermek dolgozóinak kell, és 12 óráig él. Mindegyik ahhoz kell, amit az oldaltól kértél, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
       "locale": "A választott nyelv: angol vagy magyar.",
       "theme": "A választott téma: világos, sötét vagy az eszközöddel egyező.",
-      "session": "Ebből tudjuk, hogy a foglalások a tieid. A teljes neve így kezdődik: „smartdine” vagy „__Secure-smartdine”. Amíg a Google-lel belépsz, néhány percre egy másik, ugyanígy kezdődő süti is létrejön."
+      "session": "Ebből tudjuk, hogy a foglalások a tieid. A teljes neve így kezdődik: „smartdine” vagy „__Secure-smartdine”. Amíg a Google-lel belépsz, néhány percre egy másik, ugyanígy kezdődő süti is létrejön.",
+      "kiosk": "Ebből tudjuk, melyik dolgozó nyitotta meg a PIN-kódjával a személyzeti képernyőket."
     },
     "search": {
       "title": "Keresések",
@@ -668,6 +671,10 @@
       "title": "Fiókok",
       "text": "Belépés nélkül is foglalhatsz. Ilyenkor név és cím nélküli fiókot hozunk létre, amelyet csak a te böngésződ tud megnyitni. Ha a Google-lel lépsz be, megkapjuk tőle a nevedet, az e-mail-címedet és a profilképedet, de semmi olyat, amivel a Google-fiókodhoz hozzáférnénk.",
       "delete": "Mindkét fajtát törölheted a <link>Foglalásaim</link> oldalon. Ezzel lemondod a közelgő foglalásaidat, a korábbiakból pedig eltűnnek az adataid. A fiókot addig őrizzük, amíg nem törlöd. A belépés nélkülit töröljük, ha lejárt a sütije, és az utolsó foglalása is elmúlt."
+    },
+    "staff": {
+      "title": "Az éttermek dolgozói",
+      "text": "Az éttermekben dolgozók nevét és 4 jegyű PIN-kódjának egy olyan titkosított változatát tároljuk, amelyből a PIN-kód nem fejthető vissza. A személyzeti képernyőkön végzett minden módosításnál, például vendégek leültetésekor, rendelés küldésekor vagy számla lezárásakor feljegyezzük, hogy ki, melyik fiókból és mikor végezte. Ezért a naplóért az étterem tulajdonosa felel, és addig marad meg, amíg az étterem a SmartDine-on van."
     }
   },
   "MyReservations": {
@@ -719,6 +726,10 @@
         "delete": "Törlöm a fiókomat",
         "deleteTitle": "Törlöd a fiókodat?"
       }
+    },
+    "work": {
+      "title": "Az éttermeid",
+      "open": "{name} megnyitása"
     }
   },
   "Cashier": {

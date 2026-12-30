@@ -35,6 +35,9 @@ export default function PrivacyPage() {
           })}
         </p>
       </TextSection>
+      <TextSection title={t('staff.title')}>
+        <p>{t('staff.text')}</p>
+      </TextSection>
       <TextSection title={t('cookies.title')}>
         <p>{t('cookies.text')}</p>
         <Terms
@@ -42,6 +45,7 @@ export default function PrivacyPage() {
             { name: 'locale', text: t('cookies.locale') },
             { name: 'theme', text: t('cookies.theme') },
             { name: 'smartdine.session_token', text: t('cookies.session') },
+            { name: 'smartdine.kiosk', text: t('cookies.kiosk') },
           ]}
         />
       </TextSection>

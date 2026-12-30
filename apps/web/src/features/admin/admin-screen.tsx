@@ -82,11 +82,11 @@ function Row({
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
   return (
-    <li className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
-      <div className="min-w-48 flex-1">
+    <li className="flex items-center gap-4 py-3">
+      <div className="min-w-0 flex-1 wrap-anywhere">
         <h2 className="font-semibold">{name}</h2>
         <p className="type-small text-on-bg-muted">
-          {t(isPublished ? 'published' : 'hidden')}
+          {t(isPublished ? 'published' : 'hidden')} · {slug}
         </p>
       </div>
       {publishing.isError && (

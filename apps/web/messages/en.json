@@ -641,7 +641,7 @@
     },
     "today": {
       "title": "What works today",
-      "text": "Guests can find restaurants by city and cuisine, read menus with prices and allergens, and reserve a table without an account. Some restaurants ask for a deposit, and full days have a waitlist. At the restaurant guests scan a QR code, order and pay on their phones. The staff seat guests, take orders and close bills on a live view of the room, and the kitchen has its own screen. All of it works in English and Hungarian. Payments run in Stripe’s test mode, so no real money moves."
+      "text": "Guests can find restaurants by city and cuisine, read menus with prices and allergens, and reserve a table without an account. Some restaurants ask for a deposit, and full days have a waitlist. At the restaurant guests scan a QR code, order and pay on their phones. The staff seat guests, take orders and close bills on a live view of the room, and the kitchen has its own screen. Owners edit the menu, the tables, the hours and the staff, and see reports and who changed what. All of it works in English and Hungarian. Payments run in Stripe’s test mode, so no real money moves."
     },
     "built": {
       "title": "How it is built",
@@ -719,7 +719,7 @@
     },
     "staff": {
       "title": "Restaurant staff",
-      "text": "For the people who work at a restaurant, we store their name and a scrambled form of their 4-digit PIN, which can’t be read without the server’s secret key. Next to every change on the staff screens, such as seating guests, sending an order or closing a bill, we record who made it, from which account, and when. We also record when someone opens a screen with their PIN. The restaurant’s owner is responsible for this record, and it stays as long as the restaurant is on SmartDine."
+      "text": "For the people who work at a restaurant, we store their name and a scrambled form of their 4-digit PIN, which can’t be read without the server’s secret key. Next to every change on the staff screens, such as seating guests, sending an order or closing a bill, we record who made it, from which account, and when. We also record when someone opens a screen with their PIN. Changes an owner makes to the menu, the tables, the hours or the staff are recorded the same way. Owners can read this record, and they see the name and email address of every account that can open the restaurant. The restaurant’s owner is responsible for the record, and it stays as long as the restaurant is on SmartDine."
     },
     "phone": {
       "title": "Ordering by phone",
@@ -1201,12 +1201,13 @@
       "text": "Who changed what, the latest first.",
       "about": "Show",
       "filters": {
-        "all": "Everything",
+        "all": "All",
         "settings": "Settings",
         "service": "Service"
       },
       "empty": "Nothing has happened yet.",
       "more": "Show older",
+      "someone": "a staff member",
       "formerAccount": "An account that no longer belongs to the restaurant",
       "price": "{before} → {after}",
       "formerName": "Used to be “{name}”",

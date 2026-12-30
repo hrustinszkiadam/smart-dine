@@ -26,6 +26,10 @@ const pages = [
   'history',
 ] as const;
 
+/** On a phone, the row of tabs is wider than the screen. */
+const showTab = (tab: HTMLElement | null) =>
+  tab?.scrollIntoView({ block: 'nearest', inline: 'center' });
+
 /** Owners need no PIN, because their account already says who they are. */
 export function OwnerGate({ children }: { children: ReactNode }) {
   const t = useTranslations('Owner.gate');
@@ -123,6 +127,7 @@ function OwnerFrame({
             <Link
               key={page}
               href={`/manage/${slug}/${page}`}
+              ref={pathname.endsWith(`/${page}`) ? showTab : undefined}
               aria-current={pathname.endsWith(`/${page}`) ? 'page' : undefined}
               className="flex min-h-12 shrink-0 items-center border-b-3 border-transparent px-4 font-semibold text-on-bg-muted transition-colors duration-200 first:-ml-4 hover:text-on-bg focus-visible:-outline-offset-3 aria-[current=page]:border-current aria-[current=page]:text-on-bg"
             >

@@ -130,7 +130,7 @@ export function PlanEditor({
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="mt-8 flex flex-col gap-4" onKeyDown={onShortcut}>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="secondary" onClick={add} className="px-5">
+        <Button variant="secondary" onClick={add} className="px-4">
           <Plus aria-hidden size={20} strokeWidth={1.75} />
           {t('add')}
         </Button>
@@ -148,10 +148,11 @@ export function PlanEditor({
         >
           <Redo2 aria-hidden size={20} strokeWidth={1.75} />
         </IconButton>
-        <output className="ml-auto text-on-bg-muted">
+        <output className="text-on-bg-muted max-sm:order-last max-sm:basis-full sm:ml-auto">
           {hasChanges ? common('unsaved') : wasSaved && common('saved')}
         </output>
         <Button
+          className="max-sm:ml-auto max-sm:px-5"
           disabled={!hasChanges || wrong.size > 0}
           isLoading={saving.isPending}
           onClick={() =>
@@ -183,7 +184,7 @@ export function PlanEditor({
             : t('labelTwice', { labels: [...wrong].join(', ') })}
         </Notice>
       )}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <EditablePlan
           room={room}
           tables={shown}

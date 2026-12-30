@@ -158,7 +158,8 @@ function Entry({
       <div className="wrap-anywhere">
         <p>
           {t(`actions.${action}`, {
-            name: nameIn(details.name, locale),
+            // The first entries were recorded without a name
+            name: nameIn(details.name, locale) || t('someone'),
             previousName: nameIn(details.previousName, locale),
             table: table ?? '–',
             count: details.partySize ?? 0,

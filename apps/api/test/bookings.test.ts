@@ -440,6 +440,13 @@ describe('the hourly cleanup', () => {
     expect((await cleanUp('cron-secret')).status).toBe(204);
   });
 
+  it('runs for a caller that sends a cookie but no origin, like Vercel', async () => {
+    const response = await cleanUp('cron-secret')
+      .unset('Origin')
+      .set('Cookie', 'theirs=1');
+    expect(response.status).toBe(204);
+  });
+
   it('expires holds and forgets old details, keys and abandoned holds', async () => {
     const visit = await book(anna);
     await hold(anna);

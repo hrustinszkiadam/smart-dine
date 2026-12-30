@@ -65,7 +65,8 @@ export class AccessGuard implements CanActivate {
     request.sessionUser = null;
     request.tenant = { userId: null, restaurantId: null };
 
-    this.checkOrigin(request);
+    // Vercel's scheduler sends a cookie but no origin, and public routes ignore cookies
+    if (level !== 'public') this.checkOrigin(request);
     await this.checkRateLimit(context, request);
     if (level === 'public') return true;
     if (level === 'table') {

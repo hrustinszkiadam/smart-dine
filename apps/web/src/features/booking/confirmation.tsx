@@ -79,12 +79,14 @@ export function Confirmation({
           <Button asChild variant="secondary" className="max-md:hidden">
             <CalendarLink {...{ venue, date, time, table }} />
           </Button>
-          <Link
-            href="/me/reservations"
-            className={cn(textLink, 'max-md:hidden')}
-          >
-            {t('confirmation.mine')}
-          </Link>
+          {!venue.isDemo && (
+            <Link
+              href="/me/reservations"
+              className={cn(textLink, 'max-md:hidden')}
+            >
+              {t('confirmation.mine')}
+            </Link>
+          )}
         </div>
 
         <div className="flex flex-col gap-3">
@@ -112,9 +114,11 @@ export function Confirmation({
           <Button asChild variant="secondary" className="md:hidden">
             <CalendarLink {...{ venue, date, time, table }} />
           </Button>
-          <Link href="/me/reservations" className={cn(textLink, 'md:hidden')}>
-            {t('confirmation.mine')}
-          </Link>
+          {!venue.isDemo && (
+            <Link href="/me/reservations" className={cn(textLink, 'md:hidden')}>
+              {t('confirmation.mine')}
+            </Link>
+          )}
         </div>
       </div>
     </main>

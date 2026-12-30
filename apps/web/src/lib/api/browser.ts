@@ -17,11 +17,12 @@ export async function answerOf<Data>(
 ): Promise<Data> {
   const { data, error, response } = await request;
   if (data !== undefined) return data;
-  const isProblem =
-    response && response.status < 500 && error && typeof error === 'object';
-  throw new ApiError(
-    isProblem && 'code' in error ? (error.code as ErrorCode) : undefined,
-  );
+  const code =
+    error && typeof error === 'object' && 'code' in error
+      ? (error.code as ErrorCode)
+      : undefined;
+  const isAnswer = response && (response.status < 500 || code === 'DEMO_BUSY');
+  throw new ApiError(isAnswer ? code : undefined);
 }
 
 async function postToAuth(path: string, body: object = {}): Promise<unknown> {

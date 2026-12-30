@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { codeUrl } from '@/components/site/site-links';
+import { codeUrl, siteLinks } from '@/components/site/site-links';
 import { Hero } from '@/features/home/hero';
 import { HomePlan, HomePlanSkeleton } from '@/features/home/home-plan';
 import {
@@ -43,8 +43,9 @@ export default function HomePage() {
         <HomeRestaurants />
       </Suspense>
       <SampleDemo
-        title={t('demo.illustrationTitle')}
-        lead={t('demo.illustrationLead')}
+        title={t('demo.title')}
+        lead={t('demo.lead', { name: 'Füstös Kanál' })}
+        demoHref={siteLinks.demo}
       />
     </main>
   );

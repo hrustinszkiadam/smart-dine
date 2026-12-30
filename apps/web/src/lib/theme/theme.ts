@@ -4,6 +4,7 @@ export const themes = ['light', 'dark', 'system'] as const;
 export type Theme = (typeof themes)[number];
 
 const changeEvent = 'themechange';
+const channel = 'theme';
 export const darkDevice = '(prefers-color-scheme: dark)';
 
 export function readTheme(cookies: string): Theme {
@@ -22,6 +23,17 @@ export function applyTheme() {
 export function chooseTheme(theme: Theme) {
   setPreferenceCookie('theme', theme);
   applyTheme();
+  const others = new BroadcastChannel(channel);
+  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- only windows have one
+  others.postMessage(theme);
+  others.close();
+}
+
+/** Other tabs, and the screens inside the demo page. */
+export function followOtherPages() {
+  const others = new BroadcastChannel(channel);
+  others.addEventListener('message', applyTheme);
+  return () => others.close();
 }
 
 export function subscribeToTheme(onChange: () => void) {

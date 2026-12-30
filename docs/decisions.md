@@ -104,3 +104,23 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 ## Hourly cleanup
 
 `vercel.json` calls `POST /api/v1/maintenance/cleanup` every hour. It expires old holds, removes guests' details 30 days after their visit, and deletes ended sessions and the anonymous accounts that nobody can open any more.
+
+## Tables, orders and bills
+
+- Whoever sits at a table has a reservation. Walk-ins get one without a guest account that starts now and ends before the next one, so the exclusion constraint also protects them. Seating opens the bill in the same transaction.
+- A bill is `paying` once the guests ask for it, not only during an online payment. Nothing can be ordered or cancelled meanwhile, and staff can reopen it.
+- Closing a bill sends the total that the cashier saw. If it has changed, the API answers `OUTDATED`.
+- The kitchen moves whole tickets, and one step back is allowed, which is how its undo works. Each move sends the ticket's `version`, so a press on an outdated ticket changes nothing.
+- The floor view has no undo. Actions that can't be taken back ask first.
+
+## Live updates
+
+- Events say only that tables or tickets changed. The screen then loads its state over REST, so a lost, repeated or late event does no harm.
+- A screen that nobody has touched for 10 minutes and that got no event disconnects, as the plan wants. In a quiet kitchen this hides new orders, so the screen says so across its full width.
+- `next start` redirects an address that ends in a slash, which breaks a websocket. Both sides therefore leave Socket.IO's trailing slash out.
+
+## Employees and PINs
+
+- A PIN is stored as an HMAC with a key derived from `BETTER_AUTH_SECRET`. Changing that secret makes every PIN invalid.
+- The kiosk's cookie belongs to one session and one restaurant and lasts 12 hours. Reading the floor and the kitchen also needs a PIN, because they show guests' names.
+- `audit_log` can only be added to and read. The database refuses changes from the API's role.

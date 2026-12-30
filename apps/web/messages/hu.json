@@ -617,7 +617,7 @@
     },
     "today": {
       "title": "Ami már működik",
-      "text": "Böngészhetsz az éttermek között város és konyha szerint, elolvashatod az étlapokat, megnézheted az alaprajzokat, és asztalt is foglalhatsz rajtuk, magyarul és angolul. A személyzet élő alaprajzon ülteti le a vendégeket, veszi fel a rendeléseket és zárja le a számlákat, a konyha pedig a saját képernyőjén követi mindezt. A telefonos rendelés ezután jön."
+      "text": "Böngészhetsz az éttermek között város és konyha szerint, elolvashatod az étlapokat, megnézheted az alaprajzokat, és asztalt is foglalhatsz rajtuk, magyarul és angolul. A vendégek QR-kóddal, a saját telefonjukról rendelnek. A személyzet élő alaprajzon ülteti le a vendégeket, veszi fel a rendeléseket és zárja le a számlákat, a konyha pedig a saját képernyőjén követi mindezt. Az online fizetés ezután jön."
     },
     "built": {
       "title": "Hogyan épül",
@@ -626,7 +626,28 @@
       "data": "<b>Az adatok</b> PostgreSQL-ben vannak. Az adatbázis soronkénti védelme gondoskodik róla, hogy az éttermek ne lássák egymás adatait.",
       "plan": "<b>Az alaprajzok</b> centiméterben megadott koordinátákból, SVG-ként készülnek, ezért az asztalok méretarányosak."
     },
-    "code": "A kód a GitHubon"
+    "code": "A kód a GitHubon",
+    "demo": "Próbáld ki a demóban",
+    "hard": {
+      "title": "A legnehezebb részek",
+      "tables": "<b>Két vendég sosem kapja meg ugyanazt az asztalt.</b> Az egy asztalra érkező kérések megvárják egymást, az átfedő foglalásokat pedig az adatbázis akkor is visszautasítja, ha a kód hibás.",
+      "orders": "<b>A konyha egyetlen rendelésről sem marad le.</b> A rendelés híre magával a rendeléssel együtt mentődik el, és addig küldjük, amíg meg nem érkezik. Ha megszakad a kapcsolat, utána minden képernyő újra betölti az aktuális állapotot.",
+      "privacy": "<b>Az éttermek nem látják egymás adatait.</b> Ezt soronként maga az adatbázis ellenőrzi. A QR-kóddal megnyitott telefon csak a saját asztala számlájához fér hozzá, és csak a számla lezárásáig.",
+      "code": {
+        "tables": "A foglalás kódja",
+        "orders": "A rendelések továbbításának kódja",
+        "privacy": "Az adatok elkülönítésének kódja"
+      },
+      "test": {
+        "tables": "A foglalás tesztjei",
+        "orders": "A rendelések továbbításának tesztjei",
+        "privacy": "Az adatok elkülönítésének tesztjei"
+      }
+    },
+    "history": {
+      "title": "Honnan indult",
+      "text": "A SmartDine iskolai csapatmunkaként indult. Ezt a változatot Hrustinszki Ádám építette újra az alapoktól."
+    }
   },
   "Privacy": {
     "title": "Adatvédelem",
@@ -634,7 +655,7 @@
     "lead": "Röviden: azt tároljuk, ami a foglaláshoz kell, utána hamar töröljük. Nincs látogatottságmérés és nincs hirdetés.",
     "cookies": {
       "title": "Négy süti",
-      "text": "Az első kettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A harmadik akkor, amikor foglalsz vagy belépsz, és 30 napig él. A negyedik csak az éttermek dolgozóinak kell, és 12 óráig él. Mindegyik ahhoz kell, amit az oldaltól kértél, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
+      "text": "Az első kettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A harmadik akkor, amikor foglalsz, belépsz vagy megnyitod a demót, és 30 napig él. A negyedik a személyzeti képernyőkhöz kell, a demóban is, és 12 óráig él. Mindegyik ahhoz kell, amit az oldaltól kértél, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
       "locale": "A választott nyelv: angol vagy magyar.",
       "theme": "A választott téma: világos, sötét vagy az eszközöddel egyező.",
       "session": "Ebből tudjuk, hogy a foglalások a tieid. A teljes neve így kezdődik: „smartdine” vagy „__Secure-smartdine”. Amíg a Google-lel belépsz, néhány percre egy másik, ugyanígy kezdődő süti is létrejön.",
@@ -673,6 +694,11 @@
     "staff": {
       "title": "Az éttermek dolgozói",
       "text": "Az éttermekben dolgozók nevét és 4 jegyű PIN-kódjának egy titkosított változatát tároljuk, amelyet a szerver titkos kulcsa nélkül nem lehet megfejteni. A személyzeti képernyőkön végzett minden módosításnál, például vendégek leültetésekor, rendelés küldésekor vagy számla lezárásakor feljegyezzük, hogy ki, melyik fiókból és mikor végezte. Azt is, ha valaki a PIN-kódjával megnyit egy képernyőt. Ezért a naplóért az étterem tulajdonosa felel, és addig marad meg, amíg az étterem a SmartDine-on van."
+    },
+    "demo": {
+      "title": "A demó és a telefonos rendelés",
+      "text": "A demó saját éttermet hoz létre egy olyan fiókhoz, amelyet csak a te böngésződ tud megnyitni. A vendég adatai benne kitaláltak, a sajátjaidat nem kell megadnod. 24 óra múlva mindennel együtt töröljük.",
+      "phone": "Ha QR-kóddal rendelsz, nem kell fiók, és sütit sem használunk hozzá. Az oldal címe egyben kulcs az asztalod számlájához, ezért akinek elküldöd, az is rendelhet. A számla lezárása után nem működik tovább. A rendelésed az elküldésig csak a böngésződ lapján van meg."
     }
   },
   "MyReservations": {
@@ -846,7 +872,7 @@
       "private": "Regisztráció nem kell. Az éttermedet csak te látod, és 24 óra múlva töröljük."
     },
     "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra.",
-    "tooMany": "Rövid idő alatt több demót is nyitottál. Próbáld újra egy óra múlva.",
+    "tooMany": "Az elmúlt órában sok demót nyitottak meg a hálózatodról. Próbáld újra később.",
     "busy": {
       "text": "Most minden demóétterem foglalt. Próbáld újra néhány perc múlva, vagy nézd meg felvételről, hogyan működik.",
       "retry": "Újra",

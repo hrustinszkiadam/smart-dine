@@ -163,7 +163,11 @@ async function readProgress(
     .from(ticketItems)
     .innerJoin(tickets, eq(tickets.id, ticketItems.ticketId))
     .where(
-      and(eq(tickets.restaurantId, restaurantId), eq(tickets.source, 'guest')),
+      and(
+        eq(tickets.restaurantId, restaurantId),
+        eq(tickets.source, 'guest'),
+        ne(ticketItems.status, 'voided'),
+      ),
     );
   const isCooked = ordered.some(({ status }) =>
     ['ready', 'served'].includes(status),

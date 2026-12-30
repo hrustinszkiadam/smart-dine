@@ -174,6 +174,10 @@ The plan has a `/demo` page that gives every visitor a private restaurant for a 
 - Saving the floor plan sends only what has changed. If a table was removed meanwhile, the API answers `OUTDATED`.
 - There are no uploads. Dishes use the included photos, because storing files needs another service.
 - A new member has to have signed in once. Inviting an unknown address would need another email and a pending state.
+- Adding an account shows the owner the name behind an email address, at most 20 times an hour. The person isn't asked first.
+- An owner can always delete their account, because the privacy page promises it. If it was the last owner, someone has to add a new one to `memberships` in the database.
+- A removed account keeps its open live connection until it disconnects. It only learns that something changed; reading what changed is refused.
+- An owner may lower a table's seats below a party that has already reserved it.
 - After a change, a server action asks the API whether the visitor owns the restaurant and then expires the cached public pages.
 - Admins are set in the database: `UPDATE users SET is_admin = true WHERE email = '…'`. No page can make one.
 

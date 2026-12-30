@@ -1037,7 +1037,7 @@ export type ChangeTabResponse = ChangeTabResponses[keyof ChangeTabResponses];
 
 export type CloseTabData = {
     body: {
-        paidWith: 'cash' | 'card';
+        paidWith?: 'cash' | 'card';
         total: number;
     };
     path: {

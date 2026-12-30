@@ -3820,7 +3820,6 @@
                 "type": "object",
                 "properties": {
                   "paidWith": {
-                    "nullable": true,
                     "type": "string",
                     "enum": [
                       "cash",
@@ -3834,7 +3833,6 @@
                   }
                 },
                 "required": [
-                  "paidWith",
                   "total"
                 ]
               }

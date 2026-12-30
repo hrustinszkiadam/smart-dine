@@ -76,7 +76,7 @@ const voidItem = (id: string) =>
   device.patch(`${device.base}/ticket-items/${id}`, { status: 'voided' });
 const changeTab = (id: string, status: string) =>
   device.patch(`${device.base}/tabs/${id}`, { status });
-const close = (id: string, paidWith: string | null, total: number) =>
+const close = (id: string, paidWith: string | undefined, total: number) =>
   device.post(`${device.base}/tabs/${id}/close`, { paidWith, total });
 const refusal = (response: { status: number; body: { code: string } }) => [
   response.status,
@@ -108,7 +108,7 @@ describe('seating', () => {
     ]);
     expect(refusal(await seat(id))).toEqual([409, 'WRONG_STATUS']);
 
-    await close(floor.visits[0]!.tab.id, null, 0).expect(204);
+    await close(floor.visits[0]!.tab.id, undefined, 0).expect(204);
     expect(await statusOf(id)).toBe('completed');
     expect((await device.floor()).visits).toEqual([]);
   });
@@ -342,7 +342,10 @@ describe('the bill', () => {
 
   it('is closed only with the total that the cashier saw', async () => {
     expect(refusal(await close(tab, 'cash', 6000))).toEqual([409, 'OUTDATED']);
-    expect(refusal(await close(tab, null, 7500))).toEqual([409, 'OUTDATED']);
+    expect(refusal(await close(tab, undefined, 7500))).toEqual([
+      409,
+      'OUTDATED',
+    ]);
     const answers = await Promise.all(
       ['cash', 'card', 'cash'].map((method) => close(tab, method, 7500)),
     );

@@ -265,7 +265,7 @@ export class OrdersService {
       }
       const items = (await readBillItems(tx, [tabId])).get(tabId) ?? [];
       const needsPayment = items.some(isBilled);
-      if (totalOf(items) !== total || needsPayment !== (paidWith !== null)) {
+      if (totalOf(items) !== total || needsPayment !== Boolean(paidWith)) {
         throw new CodedException(409, 'OUTDATED');
       }
       await tx

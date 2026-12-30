@@ -32,7 +32,7 @@ export function MenuScreen() {
           <CategoryDialog
             restaurant={restaurant.data}
             trigger={
-              <Button variant="secondary">
+              <Button id="add-category" variant="secondary">
                 <Plus aria-hidden size={20} strokeWidth={1.75} />
                 {t('addCategory')}
               </Button>
@@ -103,14 +103,24 @@ function MenuEditor({
 
   return (
     <div className="mt-8 flex flex-col gap-10">
-      <Problem error={reordering.error} />
+      {reordering.error && (
+        // The dish that didn't move can be far down the page
+        <div className="sticky top-4 z-10 bg-bg">
+          <Problem error={reordering.error} />
+        </div>
+      )}
       {menu.categories.length === 0 && <p>{t('empty')}</p>}
       {menu.categories.map((category) => {
         const { text, locale: lang } = translate(category.name, locale);
         return (
           <section key={category.id} aria-labelledby={category.id}>
             <div className="flex flex-wrap items-center gap-x-2 border-b border-line pb-2">
-              <h2 id={category.id} lang={lang} className="mr-auto type-title">
+              <h2
+                id={category.id}
+                tabIndex={-1}
+                lang={lang}
+                className="mr-auto type-title"
+              >
                 {text}
               </h2>
               <div className="flex">
@@ -131,6 +141,7 @@ function MenuEditor({
                 <ItemRow
                   key={item.id}
                   item={item}
+                  categoryId={category.id}
                   restaurant={restaurant}
                   moveButtons={moveButtons}
                 />
@@ -159,10 +170,12 @@ function MenuEditor({
 
 function ItemRow({
   item,
+  categoryId,
   restaurant,
   moveButtons,
 }: {
   item: MenuItem;
+  categoryId: string;
   restaurant: Restaurant;
   moveButtons: (
     id: string,
@@ -197,6 +210,7 @@ function ItemRow({
         {moveButtons(item.id, text, moveItem)}
         <ItemDialog
           restaurant={restaurant}
+          categoryId={categoryId}
           item={item}
           trigger={
             <IconButton label={t('editItem', { name: text })}>

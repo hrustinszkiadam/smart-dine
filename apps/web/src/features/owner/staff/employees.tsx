@@ -8,7 +8,6 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, type SubmitEvent, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Dialog } from '@/components/ui/dialog';
 import { Field, Input } from '@/components/ui/field';
 import { api } from '@/lib/api/browser';
 import {
@@ -19,7 +18,13 @@ import {
 } from '@/lib/api/generated';
 import { useOwner } from '../owner-context';
 import { ownerProblem, useOwnerChange, useOwnerQuery } from '../owner-data';
-import { Loaded, Problem } from '../parts';
+import {
+  focusFirstError,
+  focusSoon,
+  FormDialog,
+  Loaded,
+  Problem,
+} from '../parts';
 
 export function Employees() {
   const t = useTranslations('Owner.staff');
@@ -32,7 +37,7 @@ export function Employees() {
       aria-labelledby="employees"
       className="flex flex-col items-start gap-4"
     >
-      <h2 id="employees" className="type-title">
+      <h2 id="employees" tabIndex={-1} className="type-title">
         {t('employees')}
       </h2>
       <p className="max-w-[55ch] text-on-bg-muted">{t('employeesText')}</p>
@@ -81,18 +86,14 @@ function EmployeeDialog({
   trigger: ReactNode;
   employee?: Employee;
 }) {
-  const t = useTranslations('Owner');
-  const [isOpen, setIsOpen] = useState(false);
+  const t = useTranslations('Owner.staff');
   return (
-    <Dialog
+    <FormDialog
       trigger={trigger}
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      title={employee ? employee.name : t('staff.addEmployee')}
-      closeLabel={t('close')}
+      title={employee ? employee.name : t('addEmployee')}
     >
-      <EmployeeForm employee={employee} onDone={() => setIsOpen(false)} />
-    </Dialog>
+      {(close) => <EmployeeForm employee={employee} onDone={close} />}
+    </FormDialog>
   );
 }
 
@@ -130,10 +131,13 @@ function EmployeeForm({
     { isPublic: false },
   );
 
-  const submit = (event: SubmitEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (saving.isPending) return;
     setWasSent(true);
-    if (isNameWrong || isPinWrong || saving.isPending) return;
+    if (isNameWrong || isPinWrong) {
+      return focusFirstError(event.currentTarget);
+    }
     saving.mutate({ name: name.trim(), pin }, { onSuccess: onDone });
   };
 
@@ -183,7 +187,10 @@ function EmployeeForm({
             keepLabel={t('keep')}
             failedText={(error) => problems(ownerProblem(error))}
             onConfirm={() => leaving.mutateAsync(employee.id)}
-            onDone={onDone}
+            onDone={() => {
+              onDone();
+              focusSoon('employees');
+            }}
           />
         )}
         <Button type="submit" isLoading={saving.isPending} className="ml-auto">

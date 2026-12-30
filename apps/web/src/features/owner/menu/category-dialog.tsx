@@ -3,7 +3,6 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, type SubmitEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Dialog } from '@/components/ui/dialog';
 import { api } from '@/lib/api/browser';
 import {
   addCategory,
@@ -11,7 +10,15 @@ import {
   renameCategory,
 } from '@/lib/api/generated';
 import { ownerProblem, useOwnerChange } from '../owner-data';
-import { draftOf, Problem, textOf, TranslatedFields } from '../parts';
+import {
+  draftOf,
+  focusFirstError,
+  focusSoon,
+  FormDialog,
+  Problem,
+  textOf,
+  TranslatedFields,
+} from '../parts';
 
 type Category = Menu['categories'][number];
 
@@ -26,18 +33,14 @@ export function CategoryDialog({
   trigger,
   ...props
 }: Omit<CategoryFormProps, 'onDone'> & { trigger: ReactNode }) {
-  const t = useTranslations('Owner');
-  const [isOpen, setIsOpen] = useState(false);
+  const t = useTranslations('Owner.menu');
   return (
-    <Dialog
+    <FormDialog
       trigger={trigger}
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      title={t(props.category ? 'menu.categoryTitle' : 'menu.addCategory')}
-      closeLabel={t('close')}
+      title={t(props.category ? 'categoryTitle' : 'addCategory')}
     >
-      <CategoryForm {...props} onDone={() => setIsOpen(false)} />
-    </Dialog>
+      {(close) => <CategoryForm {...props} onDone={close} />}
+    </FormDialog>
   );
 }
 
@@ -62,10 +65,11 @@ function CategoryForm({ restaurant, category, onDone }: CategoryFormProps) {
     removeCategory({ client: api, path: { ...path, categoryId } }),
   );
 
-  const submit = (event: SubmitEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (saving.isPending) return;
     setWasSent(true);
-    if (isMissing || saving.isPending) return;
+    if (isMissing) return focusFirstError(event.currentTarget);
     saving.mutate({ name: textOf(name)! }, { onSuccess: onDone });
   };
 
@@ -101,7 +105,10 @@ function CategoryForm({ restaurant, category, onDone }: CategoryFormProps) {
             keepLabel={t('keep')}
             failedText={(error) => problems(ownerProblem(error))}
             onConfirm={() => removing.mutateAsync(category.id)}
-            onDone={onDone}
+            onDone={() => {
+              onDone();
+              focusSoon('add-category');
+            }}
           />
         )}
         <Button type="submit" isLoading={saving.isPending} className="ml-auto">

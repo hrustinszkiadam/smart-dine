@@ -42,6 +42,8 @@ export function ConfirmDialog({
       trigger={trigger}
       open={isOpen}
       onOpenChange={(open) => {
+        // Nobody would see that it failed
+        if (confirming.isPending) return;
         setIsOpen(open);
         confirming.reset();
       }}

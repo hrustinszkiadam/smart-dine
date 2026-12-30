@@ -12,7 +12,15 @@ import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api/browser';
 import { addClosure, removeClosure } from '@/lib/api/generated';
 import { useOwnerChange } from '../owner-data';
-import { draftOf, lacks, Problem, textOf, TranslatedFields } from '../parts';
+import {
+  draftOf,
+  focusFirstError,
+  focusSoon,
+  lacks,
+  Problem,
+  textOf,
+  TranslatedFields,
+} from '../parts';
 
 export function Closures({ restaurant }: { restaurant: Restaurant }) {
   const t = useTranslations('Owner.hours');
@@ -34,10 +42,13 @@ export function Closures({ restaurant }: { restaurant: Restaurant }) {
   const isDateWrong = !date || date < today;
   const isReasonWrong = lacks(reason, mainLocale);
 
-  const submit = (event: SubmitEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (adding.isPending) return;
     setWasSent(true);
-    if (isDateWrong || isReasonWrong || adding.isPending) return;
+    if (isDateWrong || isReasonWrong) {
+      return focusFirstError(event.currentTarget);
+    }
     adding.mutate(
       { date, reason: textOf(reason) },
       {
@@ -52,7 +63,7 @@ export function Closures({ restaurant }: { restaurant: Restaurant }) {
 
   return (
     <section aria-labelledby="closures" className="flex flex-col gap-4">
-      <h2 id="closures" className="type-title">
+      <h2 id="closures" tabIndex={-1} className="type-title">
         {t('closures')}
       </h2>
       {closures.length === 0 ? (
@@ -84,7 +95,10 @@ export function Closures({ restaurant }: { restaurant: Restaurant }) {
                 <IconButton
                   label={t('reopen', { day })}
                   onClick={() => {
-                    if (!removing.isPending) removing.mutate(closure.date);
+                    if (removing.isPending) return;
+                    removing.mutate(closure.date, {
+                      onSuccess: () => focusSoon('closures'),
+                    });
                   }}
                 >
                   <X aria-hidden size={20} strokeWidth={1.75} />

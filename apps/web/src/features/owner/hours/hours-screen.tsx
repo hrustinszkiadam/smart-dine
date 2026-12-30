@@ -16,7 +16,7 @@ import { replaceOpeningHours } from '@/lib/api/generated';
 import { cn } from '@/lib/cn';
 import { weekdayName } from '@/lib/weekday';
 import { useOwnerChange, useRestaurant } from '../owner-data';
-import { Loaded, PageTitle, Problem } from '../parts';
+import { focusSoon, Loaded, PageTitle, Problem } from '../parts';
 import { useLeaveWarning } from '../use-leave-warning';
 import { Closures } from './closures';
 
@@ -53,6 +53,8 @@ function WeekEditor({ restaurant }: { restaurant: Restaurant }) {
 
   const isIncomplete = periods.some(({ opens, closes }) => !opens || !closes);
   const hasOverlap = !isIncomplete && haveOverlap(periods);
+  // Not the disabled attribute, which would drop the keyboard focus after saving
+  const isLocked = !draft || hasOverlap || isIncomplete;
   const edit = (next: OpeningPeriod[]) => {
     saving.reset();
     setDraft(next);
@@ -105,9 +107,10 @@ function WeekEditor({ restaurant }: { restaurant: Restaurant }) {
                       {time('closes')}
                       <IconButton
                         label={t('remove', { day, number: index + 1 })}
-                        onClick={() =>
-                          edit(periods.filter((other) => other !== period))
-                        }
+                        onClick={() => {
+                          edit(periods.filter((other) => other !== period));
+                          focusSoon(`add-${weekday}`);
+                        }}
                       >
                         <X aria-hidden size={20} strokeWidth={1.75} />
                       </IconButton>
@@ -117,15 +120,14 @@ function WeekEditor({ restaurant }: { restaurant: Restaurant }) {
               </div>
               <div className="flex items-start">
                 <IconButton
+                  id={`add-${weekday}`}
                   label={t('add', { day })}
                   onClick={() =>
                     edit([
                       ...periods,
-                      {
-                        weekday,
-                        opens: own.at(-1)?.closes ?? '12:00',
-                        closes: '22:00',
-                      },
+                      own.length === 0
+                        ? { weekday, opens: '12:00', closes: '22:00' }
+                        : { weekday, opens: '', closes: '' },
                     ])
                   }
                 >
@@ -149,24 +151,29 @@ function WeekEditor({ restaurant }: { restaurant: Restaurant }) {
         })}
       </div>
       <p className="type-small text-on-bg-muted">{t('nightHint')}</p>
-      {(hasOverlap || isIncomplete) && (
+      {hasOverlap && (
         <Notice tone="danger" role="alert">
-          {t(hasOverlap ? 'overlap' : 'incomplete')}
+          {t('overlap')}
         </Notice>
       )}
       <Problem error={saving.error} />
       <div className="flex flex-wrap items-center gap-4">
         <Button
-          disabled={!draft || hasOverlap || isIncomplete}
+          aria-disabled={isLocked || undefined}
           isLoading={saving.isPending}
-          onClick={() =>
-            saving.mutate(periods, { onSuccess: () => setDraft(undefined) })
-          }
+          onClick={() => {
+            if (isLocked) return;
+            saving.mutate(periods, { onSuccess: () => setDraft(undefined) });
+          }}
         >
           {t('save')}
         </Button>
         <output className="text-on-bg-muted">
-          {draft ? common('unsaved') : saving.isSuccess && common('saved')}
+          {isIncomplete
+            ? t('incomplete')
+            : draft
+              ? common('unsaved')
+              : saving.isSuccess && common('saved')}
         </output>
       </div>
     </section>

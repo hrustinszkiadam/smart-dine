@@ -1,6 +1,6 @@
 'use client';
 
-import type { FloorTable, Room } from '@smartdine/contracts';
+import type { Room } from '@smartdine/contracts';
 import { Maximize, Minus, Plus, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useRef, useState } from 'react';
@@ -10,6 +10,7 @@ import {
   CHAIR_REACH,
   type Direction,
   nearestInDirection,
+  reachOf,
 } from './geometry';
 import { RoomDrawing } from './room-drawing';
 import { TableDrawing } from './table-drawing';
@@ -25,11 +26,6 @@ const directions: Record<string, Direction> = {
 };
 
 const ZOOM_STEP = 1.4;
-
-function reachOf({ x, y, width, height }: FloorTable) {
-  const reach = Math.max(width, height) / 2 + CHAIR_REACH + 20;
-  return { x: x - reach, y: y - reach, width: reach * 2, height: reach * 2 };
-}
 
 interface FloorPlanProps {
   room: Room;

@@ -170,31 +170,52 @@ export function changesOf(
 }
 
 export interface History {
+  /** What the server has. */
+  saved: FloorTable[];
   past: FloorTable[][];
   tables: FloorTable[];
   future: FloorTable[][];
 }
-export type HistoryAction = 'undo' | 'redo' | FloorTable[];
+export type HistoryAction =
+  'undo' | 'redo' | { tables: FloorTable[] } | { saved: FloorTable[] };
+
+export const startHistory = (saved: FloorTable[]): History => ({
+  saved,
+  past: [],
+  tables: saved,
+  future: [],
+});
 
 export function changeHistory(
-  { past, tables, future }: History,
+  history: History,
   action: HistoryAction,
 ): History {
+  const { past, tables, future } = history;
   if (action === 'undo') {
     const previous = past.at(-1);
-    return previous
-      ? {
-          past: past.slice(0, -1),
-          tables: previous,
-          future: [tables, ...future],
-        }
-      : { past, tables, future };
+    if (!previous) return history;
+    return {
+      ...history,
+      past: past.slice(0, -1),
+      tables: previous,
+      future: [tables, ...future],
+    };
   }
   if (action === 'redo') {
     const [next, ...later] = future;
-    return next
-      ? { past: [...past, tables], tables: next, future: later }
-      : { past, tables, future };
+    if (!next) return history;
+    return {
+      ...history,
+      past: [...past, tables],
+      tables: next,
+      future: later,
+    };
   }
-  return { past: [...past, tables], tables: action, future: [] };
+  if ('saved' in action) return startHistory(action.saved);
+  return {
+    ...history,
+    past: [...past, tables],
+    tables: action.tables,
+    future: [],
+  };
 }

@@ -50,14 +50,18 @@ export function useOwnerChange<Input, Data>(
   send: (input: Input, path: { restaurantId: string }) => Answer<Data>,
   { isPublic = true }: { isPublic?: boolean } = {},
 ) {
-  const { restaurantId, slug, ask, warnAboutOldPage } = useOwner();
+  const { restaurantId, slug, ask, setIsPageOld } = useOwner();
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: ownerKey(restaurantId),
     mutationFn: async (input: Input) => {
       const result = await ask(send(input, { restaurantId }));
       if (isPublic) {
         // The change itself is saved, so the form must not offer to send it again
-        await refreshRestaurant(slug).catch(warnAboutOldPage);
+        await refreshRestaurant(slug).then(
+          () => setIsPageOld(false),
+          () => setIsPageOld(true),
+        );
       }
       return result;
     },
@@ -65,6 +69,14 @@ export function useOwnerChange<Input, Data>(
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ownerKey(restaurantId) }),
   });
+}
+
+/** Tells at the moment of asking whether a change is on its way. */
+export function useIsSaving() {
+  const { restaurantId } = useOwner();
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.isMutating({ mutationKey: ownerKey(restaurantId) }) > 0;
 }
 
 /** The key of a text in `Owner.problems`. */

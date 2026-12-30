@@ -161,7 +161,8 @@ test('books with only the keyboard', async ({
 
   const pressRight = async (times: number) => {
     for (let time = 0; time < times; time += 1) {
-      await page.keyboard.press('ArrowRight');
+      // The focus follows a moment after the key, which no person can outrun
+      await page.keyboard.press('ArrowRight', { delay: 30 });
     }
   };
 
@@ -283,6 +284,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       .click();
     const cancel = page.getByRole('button', { name: /^Cancel: / });
     await expect(cancel).toBeVisible();
+    await expect(page).toHaveTitle(/My reservations/);
     await expectAccessible(page);
     await cancel.click();
     await expect(page.getByRole('dialog')).toBeVisible();

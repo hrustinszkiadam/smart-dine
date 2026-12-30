@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, Locator, Page } from '@playwright/test';
 import { createDatabase, schema } from '@smartdine/db';
 import { eq } from 'drizzle-orm';
 import { expect, test as base } from './booking.js';
@@ -78,4 +78,31 @@ export async function enterPin(page: Page, pin: string) {
   for (const digit of pin) {
     await page.getByRole('button', { name: digit, exact: true }).click();
   }
+}
+
+/** Both screens ignore a second press within 0.6 seconds, which only a test is quick enough for. */
+export async function press(button: Locator, result: Locator) {
+  await expect(async () => {
+    await button.click({ timeout: 1000 });
+    await expect(result).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 10_000 });
+}
+
+export function ticketButton(
+  kitchen: Page,
+  step: string,
+  label: string,
+  round: number,
+) {
+  return kitchen.getByRole('button', {
+    name: `${step}: table ${label}, round ${round}`,
+    exact: true,
+  });
+}
+
+export async function cook(kitchen: Page, label: string, round: number) {
+  const ticket = (step: string) => ticketButton(kitchen, step, label, round);
+  await press(ticket('Start preparing'), ticket('Mark ready'));
+  await press(ticket('Mark ready'), ticket('Mark served'));
+  await press(ticket('Mark served'), ticket('Served'));
 }

@@ -139,7 +139,11 @@ describe('availability', () => {
       const { body } = await anna.get(
         `/api/v1/restaurants/${restaurant.id}/availability?date=${day}`,
       );
-      expect(body).toEqual({ date: day.toString(), slots: [] });
+      expect(body).toEqual({
+        date: day.toString(),
+        hasWaitlist: false,
+        slots: [],
+      });
     }
   });
 

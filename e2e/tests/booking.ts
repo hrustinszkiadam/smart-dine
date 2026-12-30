@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { AxeBuilder } from '@axe-core/playwright';
 import { test as base, expect, type Page } from '@playwright/test';
 
 export const guest = {
@@ -94,6 +95,17 @@ export async function fillDetails(page: Page) {
   await page.getByRole('textbox', { name: 'Name' }).fill(guest.name);
   await page.getByRole('textbox', { name: 'Email' }).fill(guest.email);
   await page.getByRole('textbox', { name: 'Phone' }).fill(guest.phone);
+}
+
+export async function expectAccessible(page: Page) {
+  // A button that is still fading in has less contrast than it ends up with
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((animation) => !(animation instanceof CSSTransition)),
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
 }
 
 export { expect };

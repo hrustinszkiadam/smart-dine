@@ -4,6 +4,15 @@ const externalBaseUrl = process.env.E2E_BASE_URL;
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const isCi = Boolean(process.env.CI);
 
+const standIns = 'http://localhost:4010';
+const payments = {
+  STRIPE_SECRET_KEY: 'sk_test_stand_in',
+  STRIPE_WEBHOOK_SECRET: 'whsec_stand_in',
+  STRIPE_API_URL: standIns,
+  RESEND_API_KEY: 're_stand_in',
+  RESEND_API_URL: standIns,
+};
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -30,9 +39,16 @@ export default defineConfig({
   ...(!externalBaseUrl && {
     webServer: [
       {
+        command: 'pnpm --filter @smartdine/stand-ins start',
+        url: `${standIns}/emails`,
+        reuseExistingServer: !isCi,
+        env: payments,
+      },
+      {
         command: 'pnpm --filter @smartdine/api start',
         url: 'http://localhost:4000/api/health',
         reuseExistingServer: !isCi,
+        env: payments,
       },
       {
         command: 'pnpm --filter @smartdine/web start',

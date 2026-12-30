@@ -7,12 +7,12 @@ import {
   sampleTables,
   sampleTickets,
 } from '@/samples/samples';
-import { DemoInvitation, type DemoInvitationProps } from './demo-invitation';
+import { ServicePreview, type ServicePreviewProps } from './service-preview';
 
-export function SampleDemo(
-  props: Pick<DemoInvitationProps, 'title' | 'lead' | 'demoHref'>,
+export function SampleService(
+  props: Pick<ServicePreviewProps, 'title' | 'lead'>,
 ) {
-  const t = useTranslations('Home.demo');
+  const t = useTranslations('Home.service');
   const tables: PlanTable[] = sampleTables.map((table) => {
     const state = sampleFloor.find(({ label }) => label === table.label)!;
     return {
@@ -27,7 +27,7 @@ export function SampleDemo(
   const ticket = sampleTickets.find(({ id }) => id === 't2')!;
 
   return (
-    <DemoInvitation
+    <ServicePreview
       {...props}
       floor={{ room: sampleRoom, tables }}
       order={{ table: '12', lines: sampleOrder }}

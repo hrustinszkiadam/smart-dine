@@ -25,7 +25,6 @@ export function sitemapEntries(
       path: `/r/${slug}`,
       lastModified: updatedAt,
     })),
-    { path: '/demo' },
     { path: '/about' },
     { path: '/privacy', lastModified: privacyUpdatedAt },
   ];

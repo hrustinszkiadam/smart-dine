@@ -4,17 +4,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { FloorPreview } from '@/features/floor-plan/floor-preview';
 import { sitePage } from '@/components/site/styles';
-import { Button } from '@/components/ui/button';
 import type { PlanTable } from '@/features/floor-plan/types';
-import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/money';
 
-export interface DemoInvitationProps {
+export interface ServicePreviewProps {
   title: string;
   lead: string;
-  /** Without it, the section is only a picture of the screens. */
-  demoHref?: string;
   floor: { room: Room; tables: PlanTable[] };
   order: {
     table: string;
@@ -39,35 +35,27 @@ export interface DemoInvitationProps {
   };
 }
 
-export function DemoInvitation({
+export function ServicePreview({
   title,
   lead,
-  demoHref,
   floor,
   order,
   ticket,
-}: DemoInvitationProps) {
-  const t = useTranslations('Home.demo');
+}: ServicePreviewProps) {
+  const t = useTranslations('Home.service');
 
   return (
     <section
-      id="demo"
-      aria-labelledby="demo-title"
+      id="service"
+      aria-labelledby="service-title"
       className="scroll-mt-6 bg-sunken py-12 text-ink lg:py-18"
     >
       <div className={cn(sitePage, 'flex flex-col gap-8 lg:gap-12')}>
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-          <div className="flex flex-col gap-2">
-            <h2 id="demo-title" className="type-heading">
-              {title}
-            </h2>
-            <p className="max-w-[60ch]">{lead}</p>
-          </div>
-          {demoHref && (
-            <Button asChild variant="secondary" size="lg" className="shrink-0">
-              <Link href={demoHref}>{t('open')}</Link>
-            </Button>
-          )}
+        <div className="flex flex-col gap-2">
+          <h2 id="service-title" className="type-heading">
+            {title}
+          </h2>
+          <p className="max-w-[60ch]">{lead}</p>
         </div>
 
         <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,3.5fr)_minmax(0,3.5fr)]">
@@ -112,8 +100,8 @@ function View({
   );
 }
 
-function Order({ order }: { order: DemoInvitationProps['order'] }) {
-  const t = useTranslations('Home.demo');
+function Order({ order }: { order: ServicePreviewProps['order'] }) {
+  const t = useTranslations('Home.service');
   const locale = useLocale();
   const total = order.lines.reduce(
     (sum, { quantity, price }) => sum + quantity * price.amount,
@@ -151,8 +139,8 @@ function Order({ order }: { order: DemoInvitationProps['order'] }) {
   );
 }
 
-function Ticket({ ticket }: { ticket: DemoInvitationProps['ticket'] }) {
-  const t = useTranslations('Home.demo');
+function Ticket({ ticket }: { ticket: ServicePreviewProps['ticket'] }) {
+  const t = useTranslations('Home.service');
 
   return (
     <div data-theme="kitchen" className="rounded-lg bg-bg p-3">

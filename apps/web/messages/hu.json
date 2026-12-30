@@ -36,10 +36,9 @@
       "times": "Szabad időpontok: {name}",
       "book": "Foglalás: {name}, {time}"
     },
-    "demo": {
+    "service": {
       "title": "Éttermeknek: foglalás, rendelés és számla egy helyen",
-      "lead": "Amit a vendég a telefonján megrendel, az azonnal ott van a konyhában és a számlán. Próbáld ki a demóéttermünkben ({name}), regisztráció nélkül.",
-      "open": "Megnyitom a demót",
+      "lead": "Amit a vendég a telefonján megrendel, az azonnal ott van a konyhában és a számlán.",
       "cashier": "A személyzet",
       "cashierText": "Hol ülnek már, kit várnak, és ki fizetne",
       "floorLabel": "Alaprajz: melyik asztal szabad, melyik foglalt, hol ülnek már, és hol várnak fizetésre",
@@ -365,7 +364,6 @@
     "navigation": "Fő menü",
     "footerNavigation": "Lábléc",
     "restaurants": "Éttermek",
-    "demo": "Demó",
     "signIn": "Belépés",
     "preferences": "Beállítások",
     "privacy": "Adatvédelem",
@@ -627,7 +625,6 @@
       "plan": "<b>Az alaprajzok</b> centiméterben megadott koordinátákból, SVG-ként készülnek, ezért az asztalok méretarányosak."
     },
     "code": "A kód a GitHubon",
-    "demo": "Próbáld ki a demóban",
     "hard": {
       "title": "A legnehezebb részek",
       "tables": "<b>Két vendég sosem kapja meg ugyanazt az asztalt.</b> Az egy asztalra érkező kérések megvárják egymást, az átfedő foglalásokat pedig az adatbázis akkor is visszautasítja, ha a kód hibás.",
@@ -655,7 +652,7 @@
     "lead": "Röviden: azt tároljuk, ami a foglaláshoz kell, utána hamar töröljük. Nincs látogatottságmérés és nincs hirdetés.",
     "cookies": {
       "title": "Négy süti",
-      "text": "Az első kettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A harmadik akkor, amikor foglalsz, belépsz vagy megnyitod a demót, és 30 napig él. A negyedik a személyzeti képernyőkhöz kell, a demóban is, és 12 óráig él. Mindegyik ahhoz kell, amit az oldaltól kértél, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
+      "text": "Az első kettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A harmadik akkor, amikor foglalsz vagy belépsz, és 30 napig él. A negyedik a személyzeti képernyőkhöz kell, és 12 óráig él. Mindegyik ahhoz kell, amit az oldaltól kértél, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
       "locale": "A választott nyelv: angol vagy magyar.",
       "theme": "A választott téma: világos, sötét vagy az eszközöddel egyező.",
       "session": "Ebből tudjuk, hogy a foglalások a tieid. A teljes neve így kezdődik: „smartdine” vagy „__Secure-smartdine”. Amíg a Google-lel belépsz, néhány percre egy másik, ugyanígy kezdődő süti is létrejön.",
@@ -695,10 +692,9 @@
       "title": "Az éttermek dolgozói",
       "text": "Az éttermekben dolgozók nevét és 4 jegyű PIN-kódjának egy titkosított változatát tároljuk, amelyet a szerver titkos kulcsa nélkül nem lehet megfejteni. A személyzeti képernyőkön végzett minden módosításnál, például vendégek leültetésekor, rendelés küldésekor vagy számla lezárásakor feljegyezzük, hogy ki, melyik fiókból és mikor végezte. Azt is, ha valaki a PIN-kódjával megnyit egy képernyőt. Ezért a naplóért az étterem tulajdonosa felel, és addig marad meg, amíg az étterem a SmartDine-on van."
     },
-    "demo": {
-      "title": "A demó és a QR-kódos rendelés",
-      "text": "A demó saját éttermet hoz létre egy olyan fiókhoz, amelyet csak a te böngésződ tud megnyitni. A vendég adatai benne kitaláltak, a sajátjaidat nem kell megadnod. 24 óra múlva mindennel együtt töröljük.",
-      "phone": "Ha QR-kóddal rendelsz, nem kell fiók, és sütit sem használunk hozzá. Az oldal címe egyben kulcs az asztalod számlájához, ezért akinek elküldöd, az is rendelhet. A számla lezárása után nem működik tovább. A rendelésed az elküldésig csak a böngésződ lapján van meg."
+    "phone": {
+      "title": "Rendelés QR-kóddal",
+      "text": "Ha QR-kóddal rendelsz, nem kell fiók, és sütit sem használunk hozzá. Az oldal címe egyben kulcs az asztalod számlájához, ezért akinek elküldöd, az is rendelhet. A számla lezárása után nem működik tovább. A rendelésed az elküldésig csak a böngésződ lapján van meg."
     }
   },
   "MyReservations": {
@@ -857,81 +853,6 @@
       "itemUnavailable": "A rendelésedből valami épp elfogyott. Vedd ki, és küldd el a többit.",
       "rateLimited": "Túl sok kérés érkezett. Próbáld újra egy perc múlva.",
       "failed": "Lehet, hogy nem ment át a rendelésed. Nézd meg a kapcsolatot, és küldd el újra: nem készül el kétszer."
-    }
-  },
-  "Demo": {
-    "title": "Demó",
-    "description": "Próbáld ki a SmartDine-t egy saját demóétteremben: foglalj asztalt, rendelj telefonról, és készítsd el a rendelést a konyhában. Regisztráció nélkül.",
-    "home": "A SmartDine főoldala",
-    "close": "Bezárás",
-    "start": {
-      "title": "Nézd meg a SmartDine-t a vendég és az étterem szemével",
-      "lead": "Kapsz egy saját Füstös Kanál éttermet, ahol már javában tart az este. Foglalj asztalt és rendelj vendégként, aztán nézd meg, mit lát ebből a személyzet és a konyha.",
-      "open": "Megnyitom a demót",
-      "opening": "Terítjük az asztalokat…",
-      "private": "Regisztráció nem kell. Az éttermedet csak te látod, és 24 óra múlva töröljük."
-    },
-    "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra.",
-    "tooMany": "Az elmúlt órában sok demót nyitottak meg a hálózatodról. Próbáld újra később.",
-    "busy": {
-      "text": "Most minden demóéttermet használnak. Próbáld újra néhány perc múlva, vagy nézd meg felvételről, hogyan működik.",
-      "retry": "Újra",
-      "recording": "Felvétel a demóról, hang nélkül"
-    },
-    "panel": {
-      "guest": "Vendég",
-      "floor": "Személyzet",
-      "kitchen": "Konyha"
-    },
-    "about": {
-      "guest": "Asztalt foglal, aztán a telefonjáról rendel.",
-      "floor": "Látja az összes asztal állapotát, felveszi a rendeléseket és lezárja a számlákat.",
-      "kitchen": "Azonnal megkapja a rendelést, és jelzi a vendégnek, ha elkészült."
-    },
-    "guest": {
-      "label": "Mit csinál a vendég",
-      "book": "Foglalás",
-      "table": "{label}. asztal"
-    },
-    "pins": "PIN-kódok a váltáshoz: {list}",
-    "tableClosed": "A {label}. asztal számlája már le van zárva, így ott nem lehet többet rendelni. Az „Újrakezdés” gombbal új estét kezdhetsz.",
-    "kitchenHint": "A rendelések maguktól megjelennek",
-    "phone": {
-      "open": "Saját telefonnal",
-      "title": "Rendelj a saját telefonodról",
-      "text": "Olvasd be a kódot, és máris a {label}. asztalnál ülsz. Amit elküldesz, megjelenik ezeken a képernyőkön."
-    },
-    "reset": {
-      "open": "Újrakezdés",
-      "title": "Újrakezded az estét?",
-      "text": "Új éttermet kapsz, a mostani foglalásaidat és rendeléseidet pedig töröljük.",
-      "confirm": "Újrakezdem",
-      "keep": "Marad a mostani"
-    },
-    "guide": {
-      "label": "Útmutató",
-      "show": "Útmutató",
-      "hide": "Útmutató elrejtése",
-      "done": "Kész",
-      "about": "Hogyan épül fel",
-      "finished": "Ez volt egy rendelés útja az asztaltól a konyháig és vissza. Nézz körül: ültess le vendégeket, vegyél fel új rendelést, vagy zárj le egy számlát.",
-      "steps": {
-        "booked": {
-          "title": "Foglalj asztalt",
-          "text": "Vendégként foglalj asztalt mára, a legkorábbi időpontra. A személyzet képernyőjén azonnal megjelenik.",
-          "go": "A foglaláshoz"
-        },
-        "ordered": {
-          "title": "Küldj el egy rendelést",
-          "text": "Megérkeztél, a {table}. asztalnál ülsz. Válassz valamit az étlapról, és küldd el a konyhának.",
-          "go": "Az asztalhoz ({table}.)"
-        },
-        "cooked": {
-          "title": "Készítsd el",
-          "text": "A konyhában a lista végén van a {table}. asztal rendelése. Kezdd el, aztán jelöld késznek, és figyeld a vendég telefonját.",
-          "go": "A konyhába"
-        }
-      }
     }
   }
 }

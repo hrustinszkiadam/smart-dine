@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddEmployeeData, AddEmployeeErrors, AddEmployeeResponses, CancelReservationData, CancelReservationErrors, CancelReservationResponses, ChangeTabData, ChangeTabErrors, ChangeTabResponses, CloseTabData, CloseTabErrors, CloseTabResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, CreateDemoData, CreateDemoErrors, CreateDemoResponses, CreateTableSessionData, CreateTableSessionErrors, CreateTableSessionResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetDemoData, GetDemoErrors, GetDemoResponses, GetFloorData, GetFloorErrors, GetFloorResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetKioskData, GetKioskErrors, GetKioskResponses, GetKitchenData, GetKitchenErrors, GetKitchenResponses, GetMeData, GetMeErrors, GetMenuData, GetMenuErrors, GetMenuResponses, GetMeResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, GetTableMenuData, GetTableMenuErrors, GetTableMenuResponses, GetTableSessionData, GetTableSessionErrors, GetTableSessionResponses, HoldTableData, HoldTableErrors, HoldTableResponses, ListDayReservationsData, ListDayReservationsErrors, ListDayReservationsResponses, ListMyReservationsData, ListMyReservationsErrors, ListMyReservationsResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses, LockKioskData, LockKioskErrors, LockKioskResponses, MarkNoShowData, MarkNoShowErrors, MarkNoShowResponses, MoveTicketData, MoveTicketErrors, MoveTicketResponses, OrderFromTableData, OrderFromTableErrors, OrderFromTableResponses, PlaceOrderData, PlaceOrderErrors, PlaceOrderResponses, ResetDemoData, ResetDemoErrors, ResetDemoResponses, SeatReservationData, SeatReservationErrors, SeatReservationResponses, SeatWalkInData, SeatWalkInErrors, SeatWalkInResponses, UnlockKioskData, UnlockKioskErrors, UnlockKioskResponses, VoidItemData, VoidItemErrors, VoidItemResponses } from './types.gen';
+import type { AddEmployeeData, AddEmployeeErrors, AddEmployeeResponses, CancelReservationData, CancelReservationErrors, CancelReservationResponses, ChangeTabData, ChangeTabErrors, ChangeTabResponses, CloseTabData, CloseTabErrors, CloseTabResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, CreateTableSessionData, CreateTableSessionErrors, CreateTableSessionResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetFloorData, GetFloorErrors, GetFloorResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetKioskData, GetKioskErrors, GetKioskResponses, GetKitchenData, GetKitchenErrors, GetKitchenResponses, GetMeData, GetMeErrors, GetMenuData, GetMenuErrors, GetMenuResponses, GetMeResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, GetTableMenuData, GetTableMenuErrors, GetTableMenuResponses, GetTableSessionData, GetTableSessionErrors, GetTableSessionResponses, HoldTableData, HoldTableErrors, HoldTableResponses, ListDayReservationsData, ListDayReservationsErrors, ListDayReservationsResponses, ListMyReservationsData, ListMyReservationsErrors, ListMyReservationsResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses, LockKioskData, LockKioskErrors, LockKioskResponses, MarkNoShowData, MarkNoShowErrors, MarkNoShowResponses, MoveTicketData, MoveTicketErrors, MoveTicketResponses, OrderFromTableData, OrderFromTableErrors, OrderFromTableResponses, PlaceOrderData, PlaceOrderErrors, PlaceOrderResponses, SeatReservationData, SeatReservationErrors, SeatReservationResponses, SeatWalkInData, SeatWalkInErrors, SeatWalkInResponses, UnlockKioskData, UnlockKioskErrors, UnlockKioskResponses, VoidItemData, VoidItemErrors, VoidItemResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -250,35 +250,6 @@ export const getTableMenu = <ThrowOnError extends boolean = false>(options: Opti
  */
 export const orderFromTable = <ThrowOnError extends boolean = false>(options: Options<OrderFromTableData, ThrowOnError>): RequestResult<OrderFromTableResponses, OrderFromTableErrors, ThrowOnError> => (options.client ?? client).post<OrderFromTableResponses, OrderFromTableErrors, ThrowOnError>({
     url: '/api/v1/table-session/tickets',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * The visitor's demo restaurant and their progress
- */
-export const getDemo = <ThrowOnError extends boolean = false>(options?: Options<GetDemoData, ThrowOnError>): RequestResult<GetDemoResponses, GetDemoErrors, ThrowOnError> => (options?.client ?? client).get<GetDemoResponses, GetDemoErrors, ThrowOnError>({ url: '/api/v1/demo', ...options });
-
-/**
- * Open a private demo restaurant with its kiosks
- */
-export const createDemo = <ThrowOnError extends boolean = false>(options: Options<CreateDemoData, ThrowOnError>): RequestResult<CreateDemoResponses, CreateDemoErrors, ThrowOnError> => (options.client ?? client).post<CreateDemoResponses, CreateDemoErrors, ThrowOnError>({
-    url: '/api/v1/demo',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Replace the demo restaurant with a fresh one
- */
-export const resetDemo = <ThrowOnError extends boolean = false>(options: Options<ResetDemoData, ThrowOnError>): RequestResult<ResetDemoResponses, ResetDemoErrors, ThrowOnError> => (options.client ?? client).post<ResetDemoResponses, ResetDemoErrors, ThrowOnError>({
-    url: '/api/v1/demo/reset',
     ...options,
     headers: {
         'Content-Type': 'application/json',

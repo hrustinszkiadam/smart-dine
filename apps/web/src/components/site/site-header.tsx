@@ -9,7 +9,6 @@ export interface SiteHeaderLinks {
   home: string;
   restaurants: string;
   reservations?: string;
-  demo?: string;
   signIn?: string;
 }
 
@@ -20,7 +19,6 @@ export function SiteHeader({ links }: { links: SiteHeaderLinks }) {
     ...(links.reservations
       ? [{ href: links.reservations, label: t('reservations') }]
       : []),
-    ...(links.demo ? [{ href: links.demo, label: t('demo') }] : []),
   ];
 
   return (

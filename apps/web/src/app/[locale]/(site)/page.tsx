@@ -1,14 +1,14 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { codeUrl, siteLinks } from '@/components/site/site-links';
+import { codeUrl } from '@/components/site/site-links';
 import { Hero } from '@/features/home/hero';
 import { HomePlan, HomePlanSkeleton } from '@/features/home/home-plan';
 import {
   HomeRestaurants,
   HomeRestaurantsSkeleton,
 } from '@/features/home/home-restaurants';
-import { SampleDemo } from '@/features/home/sample-demo';
+import { SampleService } from '@/features/home/sample-service';
 import { RestaurantSearch } from '@/features/restaurants/restaurant-search';
 import { JsonLd } from '@/features/seo/json-ld';
 import { organizationData, websiteData } from '@/features/seo/structured-data';
@@ -42,11 +42,7 @@ export default function HomePage() {
       <Suspense fallback={<HomeRestaurantsSkeleton />}>
         <HomeRestaurants />
       </Suspense>
-      <SampleDemo
-        title={t('demo.title')}
-        lead={t('demo.lead', { name: 'Füstös Kanál' })}
-        demoHref={siteLinks.demo}
-      />
+      <SampleService title={t('service.title')} lead={t('service.lead')} />
     </main>
   );
 }

@@ -21,7 +21,7 @@ export async function answerOf<Data>(
     error && typeof error === 'object' && 'code' in error
       ? (error.code as ErrorCode)
       : undefined;
-  const isAnswer = response && (response.status < 500 || code === 'DEMO_BUSY');
+  const isAnswer = response && response.status < 500;
   throw new ApiError(isAnswer ? code : undefined);
 }
 

@@ -31,10 +31,8 @@ export async function BookingFrame({ children }: { children: ReactNode }) {
 
 export async function BookingFromToday({
   restaurant,
-  isDemo = false,
 }: {
   restaurant: Restaurant;
-  isDemo?: boolean;
 }) {
   await connection();
   const locale = await getLocale();
@@ -52,7 +50,6 @@ export async function BookingFromToday({
         room: restaurant.room,
         tables: restaurant.tables,
         timeZone: restaurant.timeZone,
-        isDemo,
       }}
       today={days[0]!.date}
       days={days}

@@ -137,7 +137,7 @@ function KioskGate({
 }
 
 function OpenKiosk({
-  membership: { restaurantId, slug, name, isDemo },
+  membership: { restaurantId, slug, name },
   children,
   ...kiosk
 }: {
@@ -167,7 +167,6 @@ function OpenKiosk({
         restaurantId,
         slug,
         restaurantName: name,
-        isDemo,
         ...kiosk,
         ...live,
       }}

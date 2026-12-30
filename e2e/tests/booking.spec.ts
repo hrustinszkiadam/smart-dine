@@ -47,6 +47,7 @@ test('finds a restaurant, books a table and cancels it', async ({ page }) => {
     page.getByText('You have no upcoming reservations.'),
   ).toBeVisible();
   await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Upcoming' })).toBeFocused();
 });
 
 test('gives a table to one of two guests and offers the other one more', async ({
@@ -73,6 +74,7 @@ test('gives a table to one of two guests and offers the other one more', async (
   await askForTable(page);
   await askForTable(other);
   await expect(takenNotice(page)).toBeHidden();
+  await expect(takenNotice(other).getByText('Someone else')).toBeFocused();
   await takenNotice(other).getByRole('button').first().click();
 
   for (const guestPage of [page, other]) {
@@ -89,8 +91,10 @@ test('asks for a table only once, however fast the clicks are', async ({
 }) => {
   const requests: string[] = [];
   page.on('request', (request) => {
-    if (request.method() === 'POST')
-      requests.push(new URL(request.url()).pathname);
+    const { pathname } = new URL(request.url());
+    if (request.method() === 'POST' && pathname.startsWith('/api/')) {
+      requests.push(pathname);
+    }
   });
   await page.goto(bookingPage);
   await chooseQuietTime(page);
@@ -105,6 +109,34 @@ test('asks for a table only once, however fast the clicks are', async ({
   expect(requests).toEqual([
     '/api/auth/sign-in/anonymous',
     expect.stringMatching(/\/reservations$/),
+  ]);
+});
+
+test('drops a hold when the guest changes the party meanwhile', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones show the earlier steps in another place');
+  const { promise: isChanged, resolve: answer } = Promise.withResolvers<void>();
+  await page.route(/\/reservations$/, async (route) => {
+    await isChanged;
+    await route.continue();
+  });
+  await page.goto(bookingPage);
+  await chooseQuietTime(page);
+  await chooseAnyTable(page);
+  await page.getByRole('button', { name: 'Continue to your details' }).click();
+  await page.getByRole('button', { name: 'Change: Guests and day' }).click();
+  await page.getByRole('button', { name: 'One guest more' }).click();
+  const answered = page.waitForResponse(/\/reservations$/);
+  answer();
+  await answered;
+  await expect(
+    page.getByRole('button', { name: 'Continue to time' }),
+  ).toBeEnabled();
+  await expect(detailsForm(page)).toBeHidden();
+  await expect(page.getByRole('status', { name: '' })).toContainText([
+    '3 people',
   ]);
 });
 

@@ -15,6 +15,8 @@ import { type EmailKind, words } from './texts.js';
 
 const { payments, reservations, restaurants, tables } = schema;
 
+const sender = 'SmartDine <smartdine@hrustinszki.com>';
+
 /** Anyone can type anyone's address, so no address gets more than this. */
 const dailyLimit = { max: 20, seconds: 24 * 60 * 60 };
 
@@ -189,7 +191,7 @@ export class EmailsService implements OnModuleInit {
         'idempotency-key': eventId,
       },
       body: JSON.stringify({
-        from: `SmartDine <reservations@${new URL(this.env.APP_URL).hostname}>`,
+        from: sender,
         to: [address],
         ...email,
       }),

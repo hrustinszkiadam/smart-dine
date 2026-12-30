@@ -26,6 +26,7 @@ import {
   getTableColumns,
   gt,
   inArray,
+  isNull,
   max,
   or,
   sql,
@@ -108,7 +109,7 @@ export class RestaurantsService {
       const floor = await tx
         .select()
         .from(tables)
-        .where(eq(tables.restaurantId, row.id));
+        .where(and(eq(tables.restaurantId, row.id), isNull(tables.removedAt)));
 
       return {
         ...row,

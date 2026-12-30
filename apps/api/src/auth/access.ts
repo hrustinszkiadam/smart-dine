@@ -12,6 +12,7 @@ import type { RateLimit } from '../common/rate-limiter.js';
  * Who may call a route. Without this decorator a session is required.
  * `public` never looks at the session. `visitor` uses it when there is one.
  * `staff` and `owner` need that role at the restaurant in the route's `:restaurantId`.
+ * `admin` is for whoever may publish restaurants.
  * `kiosk` is `staff` with an employee who has entered their PIN.
  * `table` needs no session but the token of a table's QR code.
  * `reservation` needs no session but the token from an email about the reservation.
@@ -23,6 +24,7 @@ export type AccessLevel =
   | 'staff'
   | 'kiosk'
   | 'owner'
+  | 'admin'
   | 'table'
   | 'reservation';
 export const ACCESS = 'access';

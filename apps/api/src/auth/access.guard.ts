@@ -30,7 +30,7 @@ import {
 } from './access.js';
 import { AUTH } from './auth.token.js';
 import type { Auth } from './auth.js';
-import { roleAt } from './membership.js';
+import { isAdmin, roleAt } from './membership.js';
 import { readReservationToken } from './reservation-token.js';
 import { tableTenant, tabOf } from './table-token.js';
 
@@ -99,6 +99,9 @@ export class AccessGuard implements CanActivate {
     };
     request.tenant = { userId: id, restaurantId: null };
 
+    if (level === 'admin' && !(await isAdmin(this.db, id))) {
+      throw new ForbiddenException();
+    }
     if (level === 'staff' || level === 'kiosk' || level === 'owner') {
       await this.actForRestaurant(
         request,

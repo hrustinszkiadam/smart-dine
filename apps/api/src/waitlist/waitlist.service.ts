@@ -26,6 +26,7 @@ import {
   gt,
   gte,
   inArray,
+  isNull,
   lte,
   max,
   notExists,
@@ -80,7 +81,12 @@ export class WaitlistService implements OnModuleInit {
         const [largest] = await tx
           .select({ seats: max(tables.seats) })
           .from(tables)
-          .where(eq(tables.restaurantId, restaurantId));
+          .where(
+            and(
+              eq(tables.restaurantId, restaurantId),
+              isNull(tables.removedAt),
+            ),
+          );
         if (starts.length === 0 || partySize > (largest?.seats ?? 0)) {
           throw new CodedException(409, 'NOT_BOOKABLE');
         }
@@ -175,12 +181,17 @@ export class WaitlistService implements OnModuleInit {
     return this.db.transaction(
       async (tx) => {
         const waiting = await tx
-          .select()
+          .select(getTableColumns(waitlistEntries))
           .from(waitlistEntries)
+          .innerJoin(
+            restaurants,
+            eq(restaurants.id, waitlistEntries.restaurantId),
+          )
           .where(
             and(
               eq(waitlistEntries.restaurantId, restaurantId),
               eq(waitlistEntries.status, 'waiting'),
+              eq(restaurants.isPublished, true),
             ),
           )
           .orderBy(asc(waitlistEntries.createdAt));

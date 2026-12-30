@@ -6,6 +6,7 @@ import { DATABASE } from '../common/database.module.js';
 import { ENV, type Env } from '../config/env.js';
 import type { SessionUser } from './access.js';
 import { signInProvidersOf } from './auth.js';
+import { isAdmin } from './membership.js';
 
 const { memberships, restaurants } = schema;
 
@@ -24,6 +25,7 @@ export class MeService {
     return {
       user,
       providers: this.providers,
+      isAdmin: user !== null && (await isAdmin(this.db, user.id)),
       memberships: user ? await this.membershipsOf(user.id) : [],
     };
   }

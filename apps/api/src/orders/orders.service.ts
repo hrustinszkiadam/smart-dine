@@ -91,12 +91,15 @@ export class OrdersService {
 
       return {
         restaurant: restaurant!,
-        tickets: waiting.map((ticket) => {
+        tickets: waiting.flatMap((ticket) => {
           const own = items.get(ticket.id)!;
+          // Its last item can be cancelled between the two queries
+          const billed = own.find(isBilled);
+          if (!billed) return [];
           return {
             ...ticket,
             orderedAt: ticket.orderedAt.toISOString(),
-            status: own.find(isBilled)!.status as TicketStatus,
+            status: billed.status as TicketStatus,
             items: own,
           };
         }),

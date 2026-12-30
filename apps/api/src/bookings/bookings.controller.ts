@@ -122,7 +122,7 @@ export class BookingsController {
   }
 
   @Get('restaurants/:restaurantId/reservations')
-  @Access('staff')
+  @Access('kiosk')
   @ApiOperation({ summary: "A day's reservations, for the restaurant's staff" })
   @ApiOkResponse({ standardSchema: dayReservationsSchema })
   @SerializeOptions({ schema: dayReservationsSchema })

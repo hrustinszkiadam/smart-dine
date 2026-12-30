@@ -30,8 +30,9 @@ const groups = {
   visitor: ['getMe', 'getAvailability'],
   user: ['holdTable', 'listMyReservations'],
   ownReservation: ['confirmReservation', 'cancelReservation'],
-  staff: ['listDayReservations', 'getKiosk', 'unlockKiosk', 'lockKiosk'],
+  staff: ['getKiosk', 'unlockKiosk', 'lockKiosk'],
   kiosk: [
+    'listDayReservations',
     'getFloor',
     'getKitchen',
     'seatReservation',
@@ -292,8 +293,11 @@ it('opens the kiosk endpoints only with a PIN', async () => {
 });
 
 it('shows staff the reservations of their day', async () => {
-  const [operation] = inGroup('staff');
+  const operation = operations.find(({ id }) => id === 'listDayReservations');
+  const kiosk = `/api/v1/restaurants/${restaurantId}`;
+  await owner.post(`${kiosk}/employees`, { name: 'Béla', pin: '9876' });
   for (const client of [staff, owner]) {
+    await client.post(`${kiosk}/kiosk/unlock`, { pin: '9876' });
     const { status, text } = await call(client, operation!);
     expect(status).toBe(200);
     expect(text).toContain('Kovács Anna');

@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { Checkout, Locale } from '@smartdine/contracts';
+import type { Checkout, Locale, TabStatus } from '@smartdine/contracts';
 import {
   type Database,
   schema,
@@ -14,12 +14,14 @@ import { DATABASE } from '../common/database.module.js';
 import { ENV, type Env, pageUrl } from '../config/env.js';
 import { record } from '../kiosk/audit.js';
 import { readBill } from '../orders/bill.js';
+import { reopenTab } from '../orders/reopen-tab.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { ownTab } from '../table-sessions/own-tab.js';
 import {
   cancelPayment,
   CheckoutService,
   openPayment,
+  type Payment,
 } from './checkout.service.js';
 import { StripeService } from './stripe.service.js';
 
@@ -54,7 +56,7 @@ export class TablePaymentsService {
     const page = pageUrl(this.env, locale, `/t/${token}`);
     return this.checkout.open(phone, {
       start: () => this.start(phone),
-      stop: (paymentId) => this.stop(phone, tabId, paymentId, reopen),
+      stop: (paymentId) => this.stop(phone, tabId, paymentId),
       page: {
         title: titles[locale](place.restaurant, place.table),
         locale,
@@ -92,63 +94,59 @@ export class TablePaymentsService {
 
   /** The guests want to order more, or pay the staff. */
   async giveUp(phone: Tenant) {
-    const tab = await withTenant(this.db, phone, (tx) => ownTab(tx));
-    await this.cancel(phone, tab.id, reopen);
+    const payment = await withTenant(this.db, phone, async (tx) => {
+      const tab = await ownTab(tx);
+      refuseClosed(tab);
+      return findOpenPayment(tx, tab.id);
+    });
+    if (!payment) return;
+    await this.expire(payment);
+    await this.stop(phone, payment.tabId!, payment.id);
   }
 
   /**
-   * The bill stays `paying`, and no phone can pay it until the staff open it again. Otherwise the
-   * guests could pay twice.
+   * No phone can pay the bill until the staff open it again, or the guests could pay twice. It is
+   * locked before Stripe is asked, because Stripe's own report may come first and open the bill.
    */
   async cancelForCashier(actor: Actor, tabId: string) {
-    await this.cancel(actor, tabId, async (tx) => {
+    const { restaurantId } = actor;
+    const payment = await this.outbox.change(actor, async (tx, tell) => {
+      const [tab] = await tx
+        .select()
+        .from(tabs)
+        .where(and(eq(tabs.id, tabId), eq(tabs.restaurantId, restaurantId)))
+        .for('update');
+      if (!tab) throw new NotFoundException();
+      refuseClosed(tab);
       await tx
         .update(tabs)
-        .set({ paysCashier: true })
+        .set({
+          status: 'paying',
+          payingSince: tab.payingSince ?? sql`now()`,
+          paysCashier: true,
+        })
         .where(eq(tabs.id, tabId));
-      await record(tx, actor, 'payment.canceled', tabId);
-    });
-  }
-
-  private async cancel(
-    tenant: Tenant,
-    tabId: string,
-    then: (tx: Transaction, tabId: string) => Promise<void>,
-  ) {
-    const payment = await withTenant(this.db, tenant, async (tx) => {
-      const inRestaurant = tenant.restaurantId
-        ? eq(tabs.restaurantId, tenant.restaurantId)
-        : undefined;
-      const [tab] = await tx
-        .select({ status: tabs.status })
-        .from(tabs)
-        .where(and(eq(tabs.id, tabId), inRestaurant));
-      if (!tab) throw new NotFoundException();
-      if (tab.status === 'closed') {
-        throw new CodedException(409, 'ALREADY_PAID');
-      }
-      const [open] = await tx
-        .select()
-        .from(payments)
-        .where(and(eq(payments.tabId, tabId), eq(payments.status, 'open')));
-      return open;
+      await tell(restaurantId, 'tables.changed');
+      return findOpenPayment(tx, tabId);
     });
     if (!payment) return;
+    await this.expire(payment);
+    await this.stop(actor, tabId, payment.id);
+    await withTenant(this.db, actor, (tx) =>
+      record(tx, actor, 'payment.canceled', tabId),
+    );
+  }
+
+  private async expire({ stripeSessionId }: Payment) {
     if (
-      payment.stripeSessionId &&
-      !(await this.stripe.expireSession(payment.stripeSessionId))
+      stripeSessionId &&
+      !(await this.stripe.expireSession(stripeSessionId))
     ) {
       throw new CodedException(409, 'ALREADY_PAID');
     }
-    await this.stop(tenant, tabId, payment.id, then);
   }
 
-  private stop(
-    tenant: Tenant,
-    tabId: string,
-    paymentId: string,
-    then: (tx: Transaction, tabId: string) => Promise<void>,
-  ) {
+  private stop(tenant: Tenant, tabId: string, paymentId: string) {
     return this.outbox.change(tenant, async (tx, tell) => {
       const [tab] = await tx
         .select({ restaurantId: tabs.restaurantId })
@@ -156,15 +154,20 @@ export class TablePaymentsService {
         .where(eq(tabs.id, tabId))
         .for('update');
       if (!(await cancelPayment(tx, paymentId))) return;
-      await then(tx, tabId);
+      await reopenTab(tx, tabId);
       await tell(tab!.restaurantId, 'tables.changed');
     });
   }
 }
 
-async function reopen(tx: Transaction, tabId: string) {
-  await tx
-    .update(tabs)
-    .set({ status: 'open', payingSince: null })
-    .where(eq(tabs.id, tabId));
+function refuseClosed({ status }: { status: TabStatus }) {
+  if (status === 'closed') throw new CodedException(409, 'ALREADY_PAID');
+}
+
+async function findOpenPayment(tx: Transaction, tabId: string) {
+  const [open] = await tx
+    .select()
+    .from(payments)
+    .where(and(eq(payments.tabId, tabId), eq(payments.status, 'open')));
+  return open;
 }

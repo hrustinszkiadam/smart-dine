@@ -63,6 +63,7 @@ function connect(
 ): Promise<Screen> {
   const socket = io(`${url}/live`, {
     path: '/api/socket.io',
+    addTrailingSlash: false,
     transports: ['websocket'],
     extraHeaders: { origin, cookie: session },
     auth: { restaurantId },

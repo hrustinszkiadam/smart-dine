@@ -20,7 +20,7 @@ export function ManageBar({ view, now, timeZone }: ManageBarProps) {
   const format = useFormatter();
   const { slug, restaurantName, employee, lock, connection, resume } =
     useStaff();
-  const isLive = connection.state === 'connected';
+  const lost = 'since' in connection ? connection : undefined;
 
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-4 border-b border-line px-4 text-on-bg lg:h-16 lg:flex-nowrap">
@@ -40,16 +40,22 @@ export function ManageBar({ view, now, timeZone }: ManageBarProps) {
       <div
         className={cn(
           'flex items-center gap-2 type-small',
-          isLive
+          !lost
             ? 'shrink-0 text-on-bg-muted'
             : 'rounded-md border-2 border-danger px-3 py-1 font-semibold max-lg:order-last max-lg:my-2 max-lg:w-full',
         )}
       >
         <output className="flex items-center gap-2">
-          {isLive ? (
+          {!lost ? (
             <>
-              <span aria-hidden className="size-2.5 rounded-full bg-ok" />
-              {t('connected')}
+              <span
+                aria-hidden
+                className={cn(
+                  'size-2.5 rounded-full',
+                  connection.state === 'connected' ? 'bg-ok' : 'bg-line',
+                )}
+              />
+              {t(connection.state)}
             </>
           ) : (
             <>
@@ -59,13 +65,13 @@ export function ManageBar({ view, now, timeZone }: ManageBarProps) {
                 strokeWidth={1.75}
                 className="shrink-0 text-danger"
               />
-              {t(connection.state, {
-                time: localTime(format, connection.since, timeZone),
+              {t(lost.state, {
+                time: localTime(format, lost.since, timeZone),
               })}
             </>
           )}
         </output>
-        {connection.state === 'paused' && (
+        {lost?.state === 'paused' && (
           <Button
             variant="quiet"
             size="sm"

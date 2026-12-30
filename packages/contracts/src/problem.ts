@@ -27,8 +27,6 @@ export const errorCodes = [
   'PIN_TAKEN',
   /** The QR code is wrong, or its bill has been closed. */
   'TABLE_CLOSED',
-  /** Too many demo restaurants exist right now. */
-  'DEMO_BUSY',
   'INTERNAL',
   'NOT_READY',
 ] as const;

@@ -25,8 +25,8 @@ const groups = {
     'listRestaurants',
     'getRestaurantFacets',
   ],
-  visitor: ['getRestaurant', 'getMenu', 'getMe', 'getAvailability', 'getDemo'],
-  user: ['holdTable', 'listMyReservations', 'createDemo', 'resetDemo'],
+  visitor: ['getRestaurant', 'getMenu', 'getMe', 'getAvailability'],
+  user: ['holdTable', 'listMyReservations'],
   ownReservation: ['confirmReservation', 'cancelReservation'],
   staff: ['getKiosk', 'unlockKiosk', 'lockKiosk'],
   kiosk: [
@@ -88,8 +88,6 @@ const bodies = (): Record<string, object> => ({
   closeTab: { paidWith: 'cash', total: 3000 },
   createTableSession: { tabId },
   orderFromTable: { items: [{ menuItemId, quantity: 1 }] },
-  createDemo: { locale: 'en' },
-  resetDemo: { locale: 'en' },
 });
 
 function call(client: Client, { id, method, path }: Operation) {

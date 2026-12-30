@@ -26,7 +26,6 @@ export const meSchema = z.object({
       slug: z.string(),
       name: z.string(),
       role: memberRoleSchema,
-      isDemo: z.boolean(),
     }),
   ),
 });

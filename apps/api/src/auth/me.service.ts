@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Me, SignInProvider } from '@smartdine/contracts';
 import { type Database, schema, withTenant } from '@smartdine/db';
-import { asc, eq, sql } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { DATABASE } from '../common/database.module.js';
 import { ENV, type Env } from '../config/env.js';
 import type { SessionUser } from './access.js';
@@ -36,7 +36,6 @@ export class MeService {
           slug: restaurants.slug,
           name: restaurants.name,
           role: memberships.role,
-          isDemo: sql<boolean>`${restaurants.demoExpiresAt} IS NOT NULL`,
         })
         .from(memberships)
         .innerJoin(restaurants, eq(restaurants.id, memberships.restaurantId))

@@ -422,6 +422,17 @@ describe('my reservations', () => {
 });
 
 describe('the hourly cleanup', () => {
+  it('removes the demo restaurants that are left', async () => {
+    const { restaurants } = schema;
+    const before = await database.db.$count(restaurants);
+    await addRestaurant(database, 'demo', {
+      isPublished: false,
+      demoExpiresAt: new Date(Date.now() + 60_000),
+    });
+    await cleanUp('cron-secret');
+    expect(await database.db.$count(restaurants)).toBe(before);
+  });
+
   it('does not wait for a guest who is booking', async () => {
     await hold(anna);
     await runOutHolds();

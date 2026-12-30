@@ -1,4 +1,3 @@
-export * from './demo.js';
 export * from './employee.js';
 export * from './floor.js';
 export * from './health.js';

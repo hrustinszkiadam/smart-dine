@@ -26,25 +26,21 @@ import {
   type Unlock,
   unlockSchema,
 } from '@smartdine/contracts';
-import type { CookieOptions, Response } from 'express';
+import type { Response } from 'express';
 import { Access, type Actor, CurrentActor } from '../auth/access.js';
-import { ENV, type Env, siteOrigins } from '../config/env.js';
+import { ENV, type Env } from '../config/env.js';
+import { clearKioskCookie, setKioskCookie } from './kiosk-cookie.js';
 import { KioskService } from './kiosk.service.js';
-import { kioskCookie, kioskMilliseconds } from './pin.js';
 
 @ApiTags('kiosk')
 @ApiParam({ name: 'restaurantId', schema: { type: 'string', format: 'uuid' } })
 @Access('staff')
 @Controller('restaurants/:restaurantId')
 export class KioskController {
-  private readonly isSecure: boolean;
-
   constructor(
     private readonly kiosk: KioskService,
-    @Inject(ENV) env: Env,
-  ) {
-    this.isSecure = siteOrigins(env)[0].startsWith('https:');
-  }
+    @Inject(ENV) private readonly env: Env,
+  ) {}
 
   @Get('kiosk')
   @ApiOperation({ summary: 'Which employee is using this kiosk' })
@@ -64,11 +60,8 @@ export class KioskController {
     @Body({ schema: unlockSchema }) { pin }: Unlock,
     @Res({ passthrough: true }) response: Response,
   ): Promise<Kiosk> {
-    const { employee, token } = await this.kiosk.unlock(actor, pin);
-    response.cookie(kioskCookie, token, {
-      ...this.cookieOptions(actor),
-      maxAge: kioskMilliseconds,
-    });
+    const employee = await this.kiosk.unlock(actor, pin);
+    setKioskCookie(response, this.env, { ...actor, employeeId: employee.id });
     return { employee };
   }
 
@@ -80,7 +73,7 @@ export class KioskController {
     @CurrentActor() actor: Actor,
     @Res({ passthrough: true }) response: Response,
   ) {
-    response.clearCookie(kioskCookie, this.cookieOptions(actor));
+    clearKioskCookie(response, this.env, actor.restaurantId);
   }
 
   @Post('employees')
@@ -93,15 +86,5 @@ export class KioskController {
     @Body({ schema: newEmployeeSchema }) employee: NewEmployee,
   ): Promise<Employee> {
     return this.kiosk.addEmployee(actor, employee);
-  }
-
-  /** The path keeps the kiosks of two restaurants in one browser apart. */
-  private cookieOptions({ restaurantId }: Actor): CookieOptions {
-    return {
-      httpOnly: true,
-      secure: this.isSecure,
-      sameSite: 'lax',
-      path: `/api/v1/restaurants/${restaurantId}`,
-    };
   }
 }

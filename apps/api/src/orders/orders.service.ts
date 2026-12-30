@@ -26,16 +26,10 @@ import { once } from '../common/once.js';
 import { record } from '../kiosk/audit.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { isBilled, readBillItems, totalOf } from './bill.js';
+import { insertRound } from './round.js';
 
-const {
-  menuItems,
-  reservations,
-  restaurants,
-  tables,
-  tabs,
-  ticketItems,
-  tickets,
-} = schema;
+const { reservations, restaurants, tables, tabs, ticketItems, tickets } =
+  schema;
 
 @Injectable()
 export class OrdersService {
@@ -117,45 +111,12 @@ export class OrdersService {
         if (tab.status !== 'open') {
           throw new CodedException(409, 'WRONG_STATUS');
         }
-        const dishes = await tx
-          .select()
-          .from(menuItems)
-          .where(
-            and(
-              eq(menuItems.restaurantId, restaurantId),
-              eq(menuItems.isAvailable, true),
-              inArray(
-                menuItems.id,
-                order.items.map((item) => item.menuItemId),
-              ),
-            ),
-          );
-        const [previous] = await tx
-          .select({ round: max(tickets.number) })
-          .from(tickets)
-          .where(eq(tickets.tabId, tab.id));
-        const round = (previous?.round ?? 0) + 1;
-        const [ticket] = await tx
-          .insert(tickets)
-          .values({
-            restaurantId,
-            tabId: tab.id,
-            number: round,
-            source: 'staff',
-          })
-          .returning({ id: tickets.id });
-        const ticketId = ticket!.id;
-        await tx.insert(ticketItems).values(
-          order.items.map((item, position) => {
-            const dish = dishes.find(({ id }) => id === item.menuItemId);
-            if (!dish) throw new CodedException(409, 'ITEM_UNAVAILABLE');
-            const { name, price } = dish;
-            return { ...item, restaurantId, ticketId, position, name, price };
-          }),
-        );
-        await record(tx, actor, 'order.placed', ticketId);
+        const placed = await insertRound(tx, tab, order.items, {
+          source: 'staff',
+        });
+        await record(tx, actor, 'order.placed', placed.ticketId);
         await tell(restaurantId, 'tickets.changed');
-        return { ticketId, round };
+        return placed;
       }),
     );
   }

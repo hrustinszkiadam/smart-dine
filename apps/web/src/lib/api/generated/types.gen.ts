@@ -8,7 +8,7 @@ export type Problem = {
     type: string;
     title: string;
     status: number;
-    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'INTERNAL' | 'NOT_READY';
+    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'TABLE_CLOSED' | 'DEMO_BUSY' | 'INTERNAL' | 'NOT_READY';
     instance?: string;
     errors?: Array<{
         path: string;
@@ -43,6 +43,7 @@ export type GetMeResponses = {
             slug: string;
             name: string;
             role: 'staff' | 'owner';
+            isDemo: boolean;
         }>;
     };
 };
@@ -1059,3 +1060,289 @@ export type CloseTabResponses = {
 };
 
 export type CloseTabResponse = CloseTabResponses[keyof CloseTabResponses];
+
+export type CreateTableSessionData = {
+    body: {
+        tabId: string;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/table-sessions';
+};
+
+export type CreateTableSessionErrors = {
+    default: Problem;
+};
+
+export type CreateTableSessionError = CreateTableSessionErrors[keyof CreateTableSessionErrors];
+
+export type CreateTableSessionResponses = {
+    201: {
+        token: string;
+    };
+};
+
+export type CreateTableSessionResponse = CreateTableSessionResponses[keyof CreateTableSessionResponses];
+
+export type GetTableSessionData = {
+    body?: never;
+    headers: {
+        /**
+         * The token from the QR code
+         */
+        'x-table-token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/table-session';
+};
+
+export type GetTableSessionErrors = {
+    default: Problem;
+};
+
+export type GetTableSessionError = GetTableSessionErrors[keyof GetTableSessionErrors];
+
+export type GetTableSessionResponses = {
+    200: {
+        restaurant: {
+            id: string;
+            name: string;
+            timeZone: string;
+            defaultLocale: 'en' | 'hu';
+        };
+        table: string;
+        tab: {
+            id: string;
+            status: 'open' | 'paying' | 'closed';
+            openedAt: string;
+            payingSince: string | null;
+            items: Array<{
+                id: string;
+                name: {
+                    en?: string;
+                    hu?: string;
+                };
+                quantity: number;
+                note: string;
+                hasAllergy: boolean;
+                status: 'queued' | 'preparing' | 'ready' | 'served' | 'voided';
+                price: {
+                    amount: number;
+                    currency: 'HUF' | 'EUR';
+                };
+                round: number;
+            }>;
+            total: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            };
+        };
+    };
+};
+
+export type GetTableSessionResponse = GetTableSessionResponses[keyof GetTableSessionResponses];
+
+export type GetTableMenuData = {
+    body?: never;
+    headers: {
+        /**
+         * The token from the QR code
+         */
+        'x-table-token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/table-session/menu';
+};
+
+export type GetTableMenuErrors = {
+    default: Problem;
+};
+
+export type GetTableMenuError = GetTableMenuErrors[keyof GetTableMenuErrors];
+
+export type GetTableMenuResponses = {
+    200: {
+        categories: Array<{
+            id: string;
+            name: {
+                en?: string;
+                hu?: string;
+            };
+            items: Array<{
+                id: string;
+                name: {
+                    en?: string;
+                    hu?: string;
+                };
+                description: {
+                    en?: string;
+                    hu?: string;
+                } | null;
+                price: {
+                    amount: number;
+                    currency: 'HUF' | 'EUR';
+                };
+                allergens: Array<'celery' | 'crustaceans' | 'eggs' | 'fish' | 'gluten' | 'lupin' | 'milk' | 'molluscs' | 'mustard' | 'nuts' | 'peanuts' | 'sesame' | 'soy' | 'sulphites'>;
+                photo: {
+                    src: string;
+                    alt: {
+                        en?: string;
+                        hu?: string;
+                    };
+                } | null;
+                isAvailable: boolean;
+            }>;
+        }>;
+    };
+};
+
+export type GetTableMenuResponse = GetTableMenuResponses[keyof GetTableMenuResponses];
+
+export type OrderFromTableData = {
+    body: {
+        items: Array<{
+            menuItemId: string;
+            quantity: number;
+            note?: string;
+            hasAllergy?: boolean;
+        }>;
+    };
+    headers: {
+        /**
+         * The token from the QR code
+         */
+        'x-table-token': string;
+        /**
+         * Send the same key when repeating the same request
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/table-session/tickets';
+};
+
+export type OrderFromTableErrors = {
+    default: Problem;
+};
+
+export type OrderFromTableError = OrderFromTableErrors[keyof OrderFromTableErrors];
+
+export type OrderFromTableResponses = {
+    201: {
+        ticketId: string;
+        round: number;
+    };
+};
+
+export type OrderFromTableResponse = OrderFromTableResponses[keyof OrderFromTableResponses];
+
+export type GetDemoData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/demo';
+};
+
+export type GetDemoErrors = {
+    default: Problem;
+};
+
+export type GetDemoError = GetDemoErrors[keyof GetDemoErrors];
+
+export type GetDemoResponses = {
+    200: {
+        demo: {
+            restaurantId: string;
+            slug: string;
+            expiresAt: string;
+            table: {
+                label: string;
+                token: string;
+            };
+            employees: Array<{
+                name: string;
+                pin: string;
+            }>;
+            done: Array<'booked' | 'ordered' | 'cooked'>;
+        } | null;
+    };
+};
+
+export type GetDemoResponse = GetDemoResponses[keyof GetDemoResponses];
+
+export type CreateDemoData = {
+    body: {
+        locale: 'en' | 'hu';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/demo';
+};
+
+export type CreateDemoErrors = {
+    default: Problem;
+};
+
+export type CreateDemoError = CreateDemoErrors[keyof CreateDemoErrors];
+
+export type CreateDemoResponses = {
+    200: {
+        demo: {
+            restaurantId: string;
+            slug: string;
+            expiresAt: string;
+            table: {
+                label: string;
+                token: string;
+            };
+            employees: Array<{
+                name: string;
+                pin: string;
+            }>;
+            done: Array<'booked' | 'ordered' | 'cooked'>;
+        } | null;
+    };
+};
+
+export type CreateDemoResponse = CreateDemoResponses[keyof CreateDemoResponses];
+
+export type ResetDemoData = {
+    body: {
+        locale: 'en' | 'hu';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/demo/reset';
+};
+
+export type ResetDemoErrors = {
+    default: Problem;
+};
+
+export type ResetDemoError = ResetDemoErrors[keyof ResetDemoErrors];
+
+export type ResetDemoResponses = {
+    200: {
+        demo: {
+            restaurantId: string;
+            slug: string;
+            expiresAt: string;
+            table: {
+                label: string;
+                token: string;
+            };
+            employees: Array<{
+                name: string;
+                pin: string;
+            }>;
+            done: Array<'booked' | 'ordered' | 'cooked'>;
+        } | null;
+    };
+};
+
+export type ResetDemoResponse = ResetDemoResponses[keyof ResetDemoResponses];

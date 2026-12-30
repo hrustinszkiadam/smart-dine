@@ -8,9 +8,17 @@ import { QueryProvider } from '@/lib/api/query-provider';
 export const metadata: Metadata = { robots: { index: false } };
 
 async function getStaffMessages() {
-  const { Cashier, Floor, FloorPlan, Kitchen, Manage, Orders, SignIn } =
-    await getMessages();
-  return { Cashier, Floor, FloorPlan, Kitchen, Manage, Orders, SignIn };
+  const messages = await getMessages();
+  return {
+    Cashier: messages.Cashier,
+    Floor: messages.Floor,
+    FloorPlan: messages.FloorPlan,
+    Kitchen: messages.Kitchen,
+    Manage: messages.Manage,
+    Orders: messages.Orders,
+    SignIn: messages.SignIn,
+    TableCode: messages.TableCode,
+  };
 }
 
 export default async function ManageLayout({

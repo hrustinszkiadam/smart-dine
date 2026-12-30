@@ -785,11 +785,54 @@
       "more": "One more",
       "remove": "Remove {name}",
       "note": "Note for the kitchen",
-      "allergy": "The guest has an allergy"
+      "allergy": "The guest has an allergy",
+      "contains": "Contains: {list}",
+      "ownAllergy": "I have an allergy"
     }
   },
   "SignIn": {
     "with": "Continue with {provider}",
     "failed": "Signing in didn’t work. Please try again."
+  },
+  "TableCode": {
+    "show": "Order by phone",
+    "title": "Order by phone, table {label}",
+    "text": "The guests open this code with their camera, then see the menu and their bill. It works until the bill is closed.",
+    "label": "QR code of the table",
+    "open": "Open on this device",
+    "close": "Close",
+    "retry": "Try again"
+  },
+  "TableOrder": {
+    "pageTitle": "Order from your table",
+    "loading": "Loading your table…",
+    "table": "Table {label}",
+    "menu": "Menu",
+    "sent": "Your orders",
+    "nothingSent": "You haven’t ordered anything yet. Choose from the menu, and the kitchen gets it right away.",
+    "round": "Order {round, number}",
+    "status": {
+      "queued": "The kitchen has your order",
+      "preparing": "Being prepared",
+      "ready": "Ready, on its way to you",
+      "served": "Served",
+      "voided": "Cancelled"
+    },
+    "offline": "No live connection. The state of your orders may be out of date.",
+    "paying": "You’ve asked for the bill, so the kitchen takes no more orders. Tell the staff if you’d like something else.",
+    "closed": {
+      "title": "This code no longer works",
+      "text": "Its bill has been closed, or the address isn’t complete. Ask the staff for a new code if you’d like to order."
+    },
+    "failed": {
+      "title": "Your table couldn’t be loaded",
+      "text": "Check the connection and try again.",
+      "retry": "Try again"
+    },
+    "problem": {
+      "itemUnavailable": "Something in your order has just run out. Remove it and send the rest.",
+      "rateLimited": "Too many requests. Try again in a minute.",
+      "failed": "Your order may not have arrived. Check the connection and send it again: it won’t be cooked twice."
+    }
   }
 }

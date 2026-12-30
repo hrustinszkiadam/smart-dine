@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddEmployeeData, AddEmployeeErrors, AddEmployeeResponses, CancelReservationData, CancelReservationErrors, CancelReservationResponses, ChangeTabData, ChangeTabErrors, ChangeTabResponses, CloseTabData, CloseTabErrors, CloseTabResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetFloorData, GetFloorErrors, GetFloorResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetKioskData, GetKioskErrors, GetKioskResponses, GetKitchenData, GetKitchenErrors, GetKitchenResponses, GetMeData, GetMeErrors, GetMenuData, GetMenuErrors, GetMenuResponses, GetMeResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, HoldTableData, HoldTableErrors, HoldTableResponses, ListDayReservationsData, ListDayReservationsErrors, ListDayReservationsResponses, ListMyReservationsData, ListMyReservationsErrors, ListMyReservationsResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses, LockKioskData, LockKioskErrors, LockKioskResponses, MarkNoShowData, MarkNoShowErrors, MarkNoShowResponses, MoveTicketData, MoveTicketErrors, MoveTicketResponses, PlaceOrderData, PlaceOrderErrors, PlaceOrderResponses, SeatReservationData, SeatReservationErrors, SeatReservationResponses, SeatWalkInData, SeatWalkInErrors, SeatWalkInResponses, UnlockKioskData, UnlockKioskErrors, UnlockKioskResponses, VoidItemData, VoidItemErrors, VoidItemResponses } from './types.gen';
+import type { AddEmployeeData, AddEmployeeErrors, AddEmployeeResponses, CancelReservationData, CancelReservationErrors, CancelReservationResponses, ChangeTabData, ChangeTabErrors, ChangeTabResponses, CloseTabData, CloseTabErrors, CloseTabResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, CreateDemoData, CreateDemoErrors, CreateDemoResponses, CreateTableSessionData, CreateTableSessionErrors, CreateTableSessionResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetDemoData, GetDemoErrors, GetDemoResponses, GetFloorData, GetFloorErrors, GetFloorResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetKioskData, GetKioskErrors, GetKioskResponses, GetKitchenData, GetKitchenErrors, GetKitchenResponses, GetMeData, GetMeErrors, GetMenuData, GetMenuErrors, GetMenuResponses, GetMeResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, GetTableMenuData, GetTableMenuErrors, GetTableMenuResponses, GetTableSessionData, GetTableSessionErrors, GetTableSessionResponses, HoldTableData, HoldTableErrors, HoldTableResponses, ListDayReservationsData, ListDayReservationsErrors, ListDayReservationsResponses, ListMyReservationsData, ListMyReservationsErrors, ListMyReservationsResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses, LockKioskData, LockKioskErrors, LockKioskResponses, MarkNoShowData, MarkNoShowErrors, MarkNoShowResponses, MoveTicketData, MoveTicketErrors, MoveTicketResponses, OrderFromTableData, OrderFromTableErrors, OrderFromTableResponses, PlaceOrderData, PlaceOrderErrors, PlaceOrderResponses, ResetDemoData, ResetDemoErrors, ResetDemoResponses, SeatReservationData, SeatReservationErrors, SeatReservationResponses, SeatWalkInData, SeatWalkInErrors, SeatWalkInResponses, UnlockKioskData, UnlockKioskErrors, UnlockKioskResponses, VoidItemData, VoidItemErrors, VoidItemResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -216,6 +216,69 @@ export const changeTab = <ThrowOnError extends boolean = false>(options: Options
  */
 export const closeTab = <ThrowOnError extends boolean = false>(options: Options<CloseTabData, ThrowOnError>): RequestResult<CloseTabResponses, CloseTabErrors, ThrowOnError> => (options.client ?? client).post<CloseTabResponses, CloseTabErrors, ThrowOnError>({
     url: '/api/v1/restaurants/{restaurantId}/tabs/{tabId}/close',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Make a QR code for the guests of an open bill
+ */
+export const createTableSession = <ThrowOnError extends boolean = false>(options: Options<CreateTableSessionData, ThrowOnError>): RequestResult<CreateTableSessionResponses, CreateTableSessionErrors, ThrowOnError> => (options.client ?? client).post<CreateTableSessionResponses, CreateTableSessionErrors, ThrowOnError>({
+    url: '/api/v1/restaurants/{restaurantId}/table-sessions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The table and the bill of this phone
+ */
+export const getTableSession = <ThrowOnError extends boolean = false>(options: Options<GetTableSessionData, ThrowOnError>): RequestResult<GetTableSessionResponses, GetTableSessionErrors, ThrowOnError> => (options.client ?? client).get<GetTableSessionResponses, GetTableSessionErrors, ThrowOnError>({ url: '/api/v1/table-session', ...options });
+
+/**
+ * The menu of the restaurant of this phone
+ */
+export const getTableMenu = <ThrowOnError extends boolean = false>(options: Options<GetTableMenuData, ThrowOnError>): RequestResult<GetTableMenuResponses, GetTableMenuErrors, ThrowOnError> => (options.client ?? client).get<GetTableMenuResponses, GetTableMenuErrors, ThrowOnError>({ url: '/api/v1/table-session/menu', ...options });
+
+/**
+ * Send a round of orders from the table
+ */
+export const orderFromTable = <ThrowOnError extends boolean = false>(options: Options<OrderFromTableData, ThrowOnError>): RequestResult<OrderFromTableResponses, OrderFromTableErrors, ThrowOnError> => (options.client ?? client).post<OrderFromTableResponses, OrderFromTableErrors, ThrowOnError>({
+    url: '/api/v1/table-session/tickets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The visitor's demo restaurant and their progress
+ */
+export const getDemo = <ThrowOnError extends boolean = false>(options?: Options<GetDemoData, ThrowOnError>): RequestResult<GetDemoResponses, GetDemoErrors, ThrowOnError> => (options?.client ?? client).get<GetDemoResponses, GetDemoErrors, ThrowOnError>({ url: '/api/v1/demo', ...options });
+
+/**
+ * Open a private demo restaurant with its kiosks
+ */
+export const createDemo = <ThrowOnError extends boolean = false>(options: Options<CreateDemoData, ThrowOnError>): RequestResult<CreateDemoResponses, CreateDemoErrors, ThrowOnError> => (options.client ?? client).post<CreateDemoResponses, CreateDemoErrors, ThrowOnError>({
+    url: '/api/v1/demo',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Replace the demo restaurant with a fresh one
+ */
+export const resetDemo = <ThrowOnError extends boolean = false>(options: Options<ResetDemoData, ThrowOnError>): RequestResult<ResetDemoResponses, ResetDemoErrors, ThrowOnError> => (options.client ?? client).post<ResetDemoResponses, ResetDemoErrors, ThrowOnError>({
+    url: '/api/v1/demo/reset',
     ...options,
     headers: {
         'Content-Type': 'application/json',

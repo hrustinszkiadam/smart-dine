@@ -8,12 +8,8 @@ import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { StatusTag } from '@/components/ui/status-tag';
 import { minutesSince } from '@/features/floor/floor-state';
-import {
-  Bill,
-  BillTotal,
-  isUnused,
-  PaymentButtons,
-} from '@/features/orders/bill';
+import { Bill, isUnused, PaymentButtons } from '@/features/orders/bill';
+import { BillTotal } from '@/features/orders/bill-total';
 import { ManageBar } from '@/features/staff/manage-bar';
 import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
 import { useLockWhenIdle } from '@/features/staff/use-lock-when-idle';

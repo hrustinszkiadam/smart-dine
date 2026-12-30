@@ -19,8 +19,6 @@ const envSchema = z
       .min(32, 'must have at least 32 characters'),
     GOOGLE_CLIENT_ID: optionalSecret,
     GOOGLE_CLIENT_SECRET: optionalSecret,
-    GITHUB_CLIENT_ID: optionalSecret,
-    GITHUB_CLIENT_SECRET: optionalSecret,
     CRON_SECRET: optionalSecret,
     PORT: z.coerce
       .number('must be a port number')

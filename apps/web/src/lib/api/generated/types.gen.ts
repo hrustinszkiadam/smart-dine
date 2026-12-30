@@ -37,7 +37,7 @@ export type GetMeResponses = {
             email: string;
             isAnonymous: boolean;
         } | null;
-        providers: Array<'google' | 'github'>;
+        providers: Array<'google'>;
         memberships: Array<{
             restaurantId: string;
             slug: string;

@@ -8,7 +8,6 @@ import { signInWith } from '@/lib/api/browser';
 
 const names: Record<SignInProvider, string> = {
   google: 'Google',
-  github: 'GitHub',
 };
 
 export function SignIn({ providers }: { providers: SignInProvider[] }) {

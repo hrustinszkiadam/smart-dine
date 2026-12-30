@@ -26,8 +26,8 @@ beforeAll(async () => {
   database = await createTestDatabase();
   const env = testEnv({
     DATABASE_URL: database.url,
-    GITHUB_CLIENT_ID: 'github-id',
-    GITHUB_CLIENT_SECRET: 'github-secret',
+    GOOGLE_CLIENT_ID: 'google-id',
+    GOOGLE_CLIENT_SECRET: 'google-secret',
   });
   app = await createApp(env);
   await app.init();
@@ -45,23 +45,22 @@ const signInAtOneAddress = () =>
     .set('origin', appOrigin)
     .send({});
 
-function fakeGitHub(profile: { id: number; name: string; email: string }) {
-  vi.stubGlobal('fetch', async (input: string | URL | Request) => {
-    const url = input instanceof Request ? input.url : String(input);
-    if (url.includes('/access_token')) {
-      return Response.json({
-        access_token: 'secret-token',
-        token_type: 'bearer',
-        scope: 'user:email',
-      });
-    }
-    if (url.endsWith('/emails')) {
-      return Response.json([
-        { email: profile.email, primary: true, verified: true },
-      ]);
-    }
-    return Response.json({ ...profile, login: 'octocat', avatar_url: '' });
-  });
+const encode = (part: object) =>
+  Buffer.from(JSON.stringify(part)).toString('base64url');
+
+function fakeGoogle(profile: { sub: string; name: string; email: string }) {
+  const idToken = [
+    encode({ alg: 'RS256' }),
+    encode({ ...profile, email_verified: true }),
+    'signature',
+  ].join('.');
+  vi.stubGlobal('fetch', async () =>
+    Response.json({
+      access_token: 'secret-token',
+      token_type: 'Bearer',
+      id_token: idToken,
+    }),
+  );
 }
 
 describe('GET /me', () => {
@@ -70,7 +69,7 @@ describe('GET /me', () => {
     expect(status).toBe(200);
     expect(body).toEqual({
       user: null,
-      providers: ['github'],
+      providers: ['google'],
       memberships: [],
     });
   });
@@ -188,24 +187,24 @@ it('slows down someone who keeps signing in', async () => {
   expect(statuses).toEqual([...Array<number>(10).fill(200), 429]);
 });
 
-describe('signing in with GitHub', () => {
+describe('signing in with Google', () => {
   const callbackPath = '/me/reservations';
 
-  async function signInWithGitHub(client: ReturnType<typeof createClient>) {
+  async function signInWithGoogle(client: ReturnType<typeof createClient>) {
     const start = await client.post('/api/auth/sign-in/social', {
-      provider: 'github',
+      provider: 'google',
       callbackURL: callbackPath,
     });
     const state = new URL(start.body.url).searchParams.get('state');
-    return client.get(`/api/auth/callback/github?code=code&state=${state}`);
+    return client.get(`/api/auth/callback/google?code=code&state=${state}`);
   }
 
-  it('replaces the guest user and keeps no GitHub tokens', async () => {
-    fakeGitHub({ id: 1, name: 'Kovács Anna', email: 'anna@example.com' });
+  it('replaces the guest user and keeps no Google tokens', async () => {
+    fakeGoogle({ sub: '1', name: 'Kovács Anna', email: 'anna@example.com' });
     const client = createClient(app);
     const guestId = await client.signIn();
 
-    const callback = await signInWithGitHub(client);
+    const callback = await signInWithGoogle(client);
     expect(callback.status).toBe(302);
     expect(callback.get('Location')).toMatch(/\/me\/reservations$/);
 
@@ -219,7 +218,7 @@ describe('signing in with GitHub', () => {
       await database.db.select().from(users).where(eq(users.id, guestId)),
     ).toEqual([]);
 
-    await signInWithGitHub(createClient(app));
+    await signInWithGoogle(createClient(app));
     const linked = await database.db
       .select()
       .from(accounts)
@@ -234,7 +233,7 @@ describe('signing in with GitHub', () => {
 
   it('returns to the site when the sign-in is no longer known', async () => {
     const callback = await createClient(app).get(
-      '/api/auth/callback/github?code=code&state=unknown',
+      '/api/auth/callback/google?code=code&state=unknown',
     );
     expect(callback.status).toBe(302);
     expect(callback.get('Location')).toMatch(
@@ -244,7 +243,7 @@ describe('signing in with GitHub', () => {
 
   it('never sends anyone to another site afterwards', async () => {
     const response = await createClient(app).post('/api/auth/sign-in/social', {
-      provider: 'github',
+      provider: 'google',
       callbackURL: 'https://evil.example/',
     });
     expect(response.status).toBe(403);

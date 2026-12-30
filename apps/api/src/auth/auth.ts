@@ -16,26 +16,19 @@ export const authRoutes = [
   '/sign-in/anonymous',
   '/sign-in/social',
   '/callback/google',
-  '/callback/github',
   '/sign-out',
   '/delete-user',
 ];
 
 export type Auth = ReturnType<typeof createAuth>;
 
-export function signInProvidersOf(env: Env) {
-  const keys = {
-    google: [env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET],
-    github: [env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET],
-  } satisfies Record<SignInProvider, unknown>;
-  const providers: Partial<
-    Record<SignInProvider, { clientId: string; clientSecret: string }>
-  > = {};
-  for (const name of ['google', 'github'] as const) {
-    const [clientId, clientSecret] = keys[name];
-    if (clientId && clientSecret) providers[name] = { clientId, clientSecret };
-  }
-  return providers;
+export function signInProvidersOf({
+  GOOGLE_CLIENT_ID: clientId,
+  GOOGLE_CLIENT_SECRET: clientSecret,
+}: Env): Partial<
+  Record<SignInProvider, { clientId: string; clientSecret: string }>
+> {
+  return clientId && clientSecret ? { google: { clientId, clientSecret } } : {};
 }
 
 const nestLevels = {
@@ -90,7 +83,7 @@ export function createAuth(env: Env, db: Database, rateLimiter: RateLimiter) {
       },
       account: {
         create: {
-          // Only the identity is needed, so nothing that opens the person's Google or GitHub is kept
+          // Only the identity is needed, so nothing that opens the person's Google account is kept
           before: async (account) => ({
             data: {
               ...account,

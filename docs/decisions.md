@@ -88,8 +88,8 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 
 ## Sign-in
 
-- Better Auth is mounted directly, and only the six routes in `authRoutes` answer. The rest of its routes would be reachable without anyone having thought about them.
-- Guests need no account. Holding a table signs them in anonymously, and signing in with Google or GitHub later moves their reservations over.
+- Better Auth is mounted directly, and only the five routes in `authRoutes` answer. The rest of its routes would be reachable without anyone having thought about them.
+- Guests need no account. Holding a table signs them in anonymously, and signing in with Google later moves their reservations over. Google is the only provider for now. The plan also had GitHub.
 - With the cookie of an ended session, Better Auth 1.7 answers a sign-in with 200 but removes the new cookie. The access guard therefore clears a dead cookie, and the site asks `GET /me` before signing anyone in.
 - The rate limiter is a few lines on the Redis connection the API already has, instead of `@upstash/ratelimit`, which needs Upstash's HTTP address and doesn't run against a local Redis. When Redis is down, requests go through without a limit.
 

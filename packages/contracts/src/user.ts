@@ -4,7 +4,7 @@ export const memberRoles = ['staff', 'owner'] as const;
 export const memberRoleSchema = z.enum(memberRoles);
 export type MemberRole = z.infer<typeof memberRoleSchema>;
 
-export const signInProviders = ['google', 'github'] as const;
+export const signInProviders = ['google'] as const;
 export type SignInProvider = (typeof signInProviders)[number];
 
 export const meSchema = z.object({

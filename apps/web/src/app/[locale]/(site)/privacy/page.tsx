@@ -54,7 +54,7 @@ export default function PrivacyPage() {
             { name: 'Vercel', text: t('services.vercel') },
             { name: 'Neon', text: t('services.neon') },
             { name: 'Upstash', text: t('services.upstash') },
-            { name: 'Google, GitHub', text: t('services.google') },
+            { name: 'Google', text: t('services.google') },
           ]}
         />
       </TextSection>

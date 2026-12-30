@@ -617,7 +617,7 @@
       "text": "Az első kettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A harmadik akkor, amikor foglalsz vagy belépsz, és 30 napig él. Mindegyik ahhoz kell, amit az oldaltól kértél, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
       "locale": "A választott nyelv: angol vagy magyar.",
       "theme": "A választott téma: világos, sötét vagy az eszközöddel egyező.",
-      "session": "Ebből tudjuk, hogy a foglalások a tieid. A teljes neve így kezdődik: „smartdine” vagy „__Secure-smartdine”. Amíg a Google-lel vagy a GitHubbal belépsz, néhány percre egy másik, ugyanígy kezdődő süti is létrejön."
+      "session": "Ebből tudjuk, hogy a foglalások a tieid. A teljes neve így kezdődik: „smartdine” vagy „__Secure-smartdine”. Amíg a Google-lel belépsz, néhány percre egy másik, ugyanígy kezdődő süti is létrejön."
     },
     "search": {
       "title": "Keresések",
@@ -628,7 +628,7 @@
       "vercel": "Itt fut a weboldal és az API. Mint minden tárhelyszolgáltató, látja az IP-címedet és azt, melyik oldalt kérted le, és korlátozott ideig naplózza is.",
       "neon": "Itt van az adatbázis a fent leírt foglalásokkal és fiókokkal.",
       "upstash": "Egy Redis-tárat futtat. Néhány percig számolja az egy IP-címről érkező kéréseket, hogy senki ne tudja elárasztani az oldalt.",
-      "google": "A Google és a GitHub csak akkor tudja meg, hogy a SmartDine-t használod, ha velük lépsz be."
+      "google": "A Google csak akkor tudja meg, hogy a SmartDine-t használod, ha vele lépsz be."
     },
     "links": {
       "title": "Hivatkozások más oldalakra",
@@ -646,7 +646,7 @@
     },
     "accounts": {
       "title": "Fiókok",
-      "text": "Belépés nélkül is foglalhatsz. Ilyenkor név és cím nélküli fiókot hozunk létre, amelyet csak a te böngésződ tud megnyitni. Ha a Google-lel vagy a GitHubbal lépsz be, megkapjuk tőlük a nevedet, az e-mail-címedet és a profilképedet, de semmi olyat, amivel az ottani fiókodhoz hozzáférnénk.",
+      "text": "Belépés nélkül is foglalhatsz. Ilyenkor név és cím nélküli fiókot hozunk létre, amelyet csak a te böngésződ tud megnyitni. Ha a Google-lel lépsz be, megkapjuk tőle a nevedet, az e-mail-címedet és a profilképedet, de semmi olyat, amivel a Google-fiókodhoz hozzáférnénk.",
       "delete": "Mindkét fajtát törölheted a <link>Foglalásaim</link> oldalon. Ezzel lemondod a közelgő foglalásaidat, a korábbiakból pedig eltűnnek az adataid. A fiókot addig őrizzük, amíg nem törlöd. A belépés nélkülit töröljük, ha lejárt a sütije, és az utolsó foglalása is elmúlt."
     }
   },

@@ -617,7 +617,7 @@
       "text": "The first two are set only when you choose something in the menu, and last a year. The third is set when you reserve or sign in, and lasts 30 days. The site needs all of them to do what you asked for, so there is no consent banner. You can delete them in your browser at any time.",
       "locale": "The language you chose: English or Hungarian.",
       "theme": "The theme you chose: light, dark or the same as your device.",
-      "session": "Shows that the reservations are yours. Its full name starts with “smartdine” or “__Secure-smartdine”. While you sign in with Google or GitHub, a second one with the same start is set for a few minutes."
+      "session": "Shows that the reservations are yours. Its full name starts with “smartdine” or “__Secure-smartdine”. While you sign in with Google, a second one with the same start is set for a few minutes."
     },
     "search": {
       "title": "Searches",
@@ -628,7 +628,7 @@
       "vercel": "Hosts the website and the API. Like any host, it sees your IP address and the pages you ask for, and keeps logs for a limited time.",
       "neon": "Hosts the database, with the reservations and accounts described above.",
       "upstash": "Runs a Redis store. It counts requests per IP address for a few minutes, so that nobody can flood the site.",
-      "google": "Google and GitHub learn that you use SmartDine only if you sign in with them."
+      "google": "Google learns that you use SmartDine only if you sign in with it."
     },
     "links": {
       "title": "Links to other sites",
@@ -646,7 +646,7 @@
     },
     "accounts": {
       "title": "Accounts",
-      "text": "You can reserve without signing in. We then create an account with no name or address that only your browser can open. If you sign in with Google or GitHub, we get your name, email address and profile picture from them, and nothing that would let us use your account there.",
+      "text": "You can reserve without signing in. We then create an account with no name or address that only your browser can open. If you sign in with Google, we get your name, email address and profile picture from it, and nothing that would let us use your Google account.",
       "delete": "You can delete either kind on the <link>My reservations</link> page. This cancels your upcoming reservations and removes your details from past ones. We keep an account until you delete it. One without a sign-in is deleted once its cookie has expired and its last reservation is over."
     }
   },

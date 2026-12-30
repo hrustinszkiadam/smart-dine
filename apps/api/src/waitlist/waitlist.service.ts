@@ -353,12 +353,13 @@ async function offerTable(
     .where(
       and(
         eq(waitlistEntries.id, entry.id),
+        eq(waitlistEntries.userId, entry.userId),
         eq(waitlistEntries.status, 'waiting'),
       ),
     )
     .returning({ id: waitlistEntries.id });
   if (offered.length === 0) {
-    // The guest has left meanwhile
+    // The guest has left or signed in meanwhile
     await tx.delete(reservations).where(eq(reservations.id, reservationId));
     return;
   }

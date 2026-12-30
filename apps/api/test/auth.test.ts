@@ -232,6 +232,16 @@ describe('signing in with GitHub', () => {
     });
   });
 
+  it('returns to the site when the sign-in is no longer known', async () => {
+    const callback = await createClient(app).get(
+      '/api/auth/callback/github?code=code&state=unknown',
+    );
+    expect(callback.status).toBe(302);
+    expect(callback.get('Location')).toMatch(
+      /^http:\/\/localhost:3000\/me\/reservations\?error=/,
+    );
+  });
+
   it('never sends anyone to another site afterwards', async () => {
     const response = await createClient(app).post('/api/auth/sign-in/social', {
       provider: 'github',

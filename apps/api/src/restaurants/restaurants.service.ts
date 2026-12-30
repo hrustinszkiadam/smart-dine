@@ -15,6 +15,7 @@ import {
   schema,
   withTenant,
   type Database,
+  type Tenant,
   type Transaction,
 } from '@smartdine/db';
 import {
@@ -91,10 +92,11 @@ export class RestaurantsService {
     });
   }
 
-  findBySlug(slug: string) {
-    return this.read(async (tx): Promise<Restaurant> => {
+  /** Its members also find one that isn't published. */
+  findBySlug(tenant: Tenant, slug: string) {
+    return withTenant(this.db, tenant, async (tx): Promise<Restaurant> => {
       const [row] = await selectRestaurants(tx).where(
-        and(published, eq(restaurants.slug, slug)),
+        eq(restaurants.slug, slug),
       );
       if (!row) throw new NotFoundException();
 
@@ -119,12 +121,12 @@ export class RestaurantsService {
     });
   }
 
-  menu(restaurantId: string) {
-    return this.read(async (tx): Promise<Menu> => {
+  menu(tenant: Tenant, restaurantId: string) {
+    return withTenant(this.db, tenant, async (tx): Promise<Menu> => {
       const [restaurant] = await tx
         .select({ currency: restaurants.currency })
         .from(restaurants)
-        .where(and(published, eq(restaurants.id, restaurantId)));
+        .where(eq(restaurants.id, restaurantId));
       if (!restaurant) throw new NotFoundException();
 
       const categories = await tx

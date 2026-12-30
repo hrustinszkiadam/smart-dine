@@ -26,6 +26,7 @@ export const auditActions = [
   'reservation.seated',
   'reservation.no_show',
   'walk_in.seated',
+  'table_code.created',
   'order.placed',
   'ticket.moved',
   'item.voided',

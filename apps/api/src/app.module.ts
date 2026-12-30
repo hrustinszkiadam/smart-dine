@@ -5,6 +5,7 @@ import { DatabaseModule } from './common/database.module.js';
 import { RedisModule } from './common/redis.module.js';
 import { ConfigModule } from './config/config.module.js';
 import type { Env } from './config/env.js';
+import { DemoModule } from './demo/demo.module.js';
 import { FloorModule } from './floor/floor.module.js';
 import { HealthModule } from './health/health.module.js';
 import { KioskModule } from './kiosk/kiosk.module.js';
@@ -12,6 +13,7 @@ import { MaintenanceModule } from './maintenance/maintenance.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { OutboxModule } from './outbox/outbox.module.js';
 import { RestaurantsModule } from './restaurants/restaurants.module.js';
+import { TableSessionsModule } from './table-sessions/table-sessions.module.js';
 
 @Module({})
 export class AppModule {
@@ -30,6 +32,8 @@ export class AppModule {
         KioskModule,
         FloorModule,
         OrdersModule,
+        TableSessionsModule,
+        DemoModule,
         MaintenanceModule,
       ],
     };

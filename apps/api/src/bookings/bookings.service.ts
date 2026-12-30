@@ -306,9 +306,7 @@ async function readSchedule(tx: Transaction, restaurantId: string) {
   const [restaurant] = await tx
     .select({ id: restaurants.id, timeZone: restaurants.timeZone })
     .from(restaurants)
-    .where(
-      and(eq(restaurants.id, restaurantId), eq(restaurants.isPublished, true)),
-    );
+    .where(eq(restaurants.id, restaurantId));
   if (!restaurant) throw new NotFoundException();
   const hours = await readHours(tx, restaurant);
   return { timeZone: restaurant.timeZone, ...hours };

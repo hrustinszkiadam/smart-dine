@@ -14,7 +14,12 @@ export const demoSchema = z.object({
   slug: z.string(),
   expiresAt: z.iso.datetime(),
   /** The table where the visitor sits, and the token of its QR code. */
-  table: z.object({ label: z.string(), token: z.string() }),
+  table: z.object({
+    label: z.string(),
+    token: z.string(),
+    /** False once the visitor has closed its bill, which ends the token. */
+    isOpen: z.boolean(),
+  }),
   /** Not a secret here, so that visitors can try switching between them. */
   employees: z.array(z.object({ name: z.string(), pin: pinSchema })),
   /** What the visitor has done so far, read from the restaurant itself. */

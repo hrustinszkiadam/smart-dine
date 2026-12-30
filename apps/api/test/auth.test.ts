@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { schema } from '@smartdine/db';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import request from 'supertest';
 import {
   afterAll,
@@ -12,7 +12,7 @@ import {
   it,
   vi,
 } from 'vitest';
-import { createClient } from './client.js';
+import { type Client, createClient } from './client.js';
 import { createApp } from './create-app.js';
 import { createTestDatabase, type TestDatabase } from './database.js';
 import { appOrigin, testEnv } from './env.js';
@@ -21,6 +21,12 @@ const { accounts, sessions, users } = schema;
 
 let app: INestApplication;
 let database: TestDatabase;
+
+async function openDemo(client: Client) {
+  await client.signIn();
+  const { body } = await client.post('/api/v1/demo', { locale: 'en' });
+  return body.demo.slug as string;
+}
 
 beforeAll(async () => {
   database = await createTestDatabase();
@@ -229,6 +235,28 @@ describe('signing in with Google', () => {
       refreshToken: null,
       idToken: null,
     });
+  });
+
+  it('takes the demo along, in place of an older one', async () => {
+    fakeGoogle({ sub: '7', name: 'Nagy Pál', email: 'pal@example.com' });
+    const others = await openDemo(createClient(app));
+    const first = createClient(app);
+    const replaced = await openDemo(first);
+    await signInWithGoogle(first);
+    const second = createClient(app);
+    const slug = await openDemo(second);
+    await signInWithGoogle(second);
+
+    const { body } = await second.get('/api/v1/demo').expect(200);
+    expect(body.demo.slug).toBe(slug);
+    const { restaurants } = schema;
+    const left = await database.db
+      .select({ slug: restaurants.slug })
+      .from(restaurants)
+      .where(inArray(restaurants.slug, [others, replaced, slug]));
+    expect(left.map((demo) => demo.slug).toSorted()).toEqual(
+      [others, slug].toSorted(),
+    );
   });
 
   it('returns to the site when the sign-in is no longer known', async () => {

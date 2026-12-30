@@ -4,11 +4,11 @@ A restaurant platform. Guests find a restaurant, reserve a table and order from 
 
 **[Open SmartDine](https://smartdine.hrustinszki.com)** and reserve a table, without signing up.
 
-It is a portfolio project, and every restaurant in it is made up. Paying online and the owner's tools are still to come.
+It is a portfolio project, and every restaurant in it is made up. Payments run in Stripe's test mode, so no real money moves. The owner's tools are still to come.
 
 ## What it does
 
-- **Guests** compare menus and prices, reserve a table without an account, and order by scanning a QR code.
+- **Guests** compare menus and prices, reserve a table without an account, pay a deposit where the restaurant asks for one, and order and pay by scanning a QR code. If a day is full, they join a waitlist.
 - **Staff** see who arrives next, seat guests, take orders and close bills on a live view of the room. A 4-digit PIN records who did what.
 - **The kitchen** gets each order at once, and the guest's phone shows when it is ready.
 
@@ -27,6 +27,8 @@ flowchart LR
   web -- cached pages --> api
   api -- row-level security --> db[(PostgreSQL)]
   api -- events and rate limits --> redis[(Redis)]
+  api <-- test payments --> stripe[Stripe]
+  api -- emails --> resend[Resend]
 ```
 
 | Folder               | Holds                                                  |
@@ -59,6 +61,8 @@ pnpm dev
 ```
 
 The website runs on <http://localhost:3000> and the API on port 4000.
+
+Payments and emails are off at first. To try them without accounts, fill in the values that `.env.example` suggests and run `pnpm --filter @smartdine/stand-ins start`.
 
 | Command                                            | Does                                                               |
 | -------------------------------------------------- | ------------------------------------------------------------------ |

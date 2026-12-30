@@ -128,6 +128,34 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 - A guest's order has no entry in the audit log, which records employees. Its ticket says that it came from a guest.
 - Sending an order again with the same key answers with the first one, so a lost answer never cooks a meal twice.
 
+## Payments
+
+- Paying is off unless `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are set. Restaurants then ask for no deposit and bills are paid at the cashier, so previews and a fresh checkout work without an account. The API refuses to start with a live key.
+- A deposit is confirmed by Stripe's webhook, never by the page the guest returns to. The event's id is saved in the same transaction as its effect, so a repeated event does nothing.
+- Stripe is asked only between two transactions, so that no lock waits for it. If the answer gets lost, the hourly run asks Stripe about every payment that is still open after 45 minutes.
+- If a payment arrives after the table is gone or the bill is closed, the whole amount goes back. Refunds go through the outbox with a fixed idempotency key, so a retry never pays twice.
+- While a phone is on Stripe's page, the bill can't be changed or closed. The staff can stop the online payment and take cash or a card instead.
+- A deposit comes off the bill. If it is more than the bill, closing the bill returns the rest. Canceling up to 24 hours before returns all of it, and after that the restaurant keeps it.
+
+## Emails
+
+- They leave through the outbox and are sent with Resend. Without `RESEND_API_KEY` they are only logged, by type and id, and there is no waitlist.
+- The link in an email opens one reservation without signing in. It is signed with a key derived from `BETTER_AUTH_SECRET`, so changing that secret breaks older links.
+- The link has no dot, because the web app takes an address with a dot for a file.
+
+## Waitlist
+
+- A guest waits for a day and a range of times. The first one in line gets a free table held for 15 minutes and an email, and each entry gets one offer.
+- Free tables are looked for when a reservation is canceled, when someone asks for free times and in the hourly run, because a hold that runs out sends no event.
+
+## Stand-ins for Stripe and Resend
+
+`tools/stand-ins` answers like the parts of both that SmartDine uses, so tests and local work need no accounts. Previews have neither, because Stripe sends events to one fixed address, so the browser tests for payments run only beside a local site.
+
+## Who uses the owner role
+
+Migrations, the outbox and the cleanup were planned. What Stripe reports and the waitlist's search also run without a user, so they use it as well.
+
 ## No demo
 
 The plan has a `/demo` page that gives every visitor a private restaurant for a day. It was built and then removed, because the product doesn't need it. The staff screens therefore open only for members of a restaurant.

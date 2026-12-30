@@ -640,7 +640,7 @@
     },
     "today": {
       "title": "Ami már működik",
-      "text": "A vendégek város és konyha szerint kereshetnek éttermet, elolvashatják az étlapot az árakkal és az allergénekkel, és fiók nélkül foglalhatnak asztalt. Az étteremben beolvasnak egy QR-kódot, és a saját telefonjukról rendelnek. A személyzet élőben látja a termet: leülteti a vendégeket, felveszi a rendeléseket és lezárja a számlákat, a konyhának pedig saját képernyője van. Mindez magyarul és angolul is működik. A következő lépés az online fizetés."
+      "text": "A vendégek város és konyha szerint kereshetnek éttermet, elolvashatják az étlapot az árakkal és az allergénekkel, és fiók nélkül foglalhatnak asztalt. Van étterem, amelyik előleget kér, a betelt napokra pedig várólista van. Az étteremben a vendégek beolvasnak egy QR-kódot, és a telefonjukon rendelnek és fizetnek. A személyzet élőben látja a termet: leülteti a vendégeket, felveszi a rendeléseket és lezárja a számlákat, a konyhának pedig saját képernyője van. Mindez magyarul és angolul is működik. A fizetés a Stripe teszt módjában fut, így valódi pénz nem mozog."
     },
     "built": {
       "title": "Hogyan épül fel",

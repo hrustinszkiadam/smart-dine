@@ -640,7 +640,7 @@
     },
     "today": {
       "title": "What works today",
-      "text": "Guests can find restaurants by city and cuisine, read menus with prices and allergens, and reserve a table without an account. At the restaurant they scan a QR code and order from their phones. The staff seat guests, take orders and close bills on a live view of the room, and the kitchen has its own screen. All of it works in English and Hungarian. Paying online comes next."
+      "text": "Guests can find restaurants by city and cuisine, read menus with prices and allergens, and reserve a table without an account. Some restaurants ask for a deposit, and full days have a waitlist. At the restaurant guests scan a QR code, order and pay on their phones. The staff seat guests, take orders and close bills on a live view of the room, and the kitchen has its own screen. All of it works in English and Hungarian. Payments run in Stripe’s test mode, so no real money moves."
     },
     "built": {
       "title": "How it is built",

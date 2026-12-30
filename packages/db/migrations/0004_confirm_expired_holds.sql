@@ -1,0 +1,1 @@
+ALTER POLICY "reservations_guest_update" ON "reservations" TO smartdine_app USING (user_id = (SELECT app_user_id()) AND status IN ('held', 'expired', 'confirmed')) WITH CHECK (user_id = (SELECT app_user_id()) AND status IN ('confirmed', 'cancelled'));

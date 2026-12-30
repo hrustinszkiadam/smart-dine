@@ -29,6 +29,13 @@
       "when": 1798588042374,
       "tag": "0003_booking_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798590509022,
+      "tag": "0004_confirm_expired_holds",
+      "breakpoints": true
     }
   ]
 }

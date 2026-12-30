@@ -24,15 +24,21 @@ export class CleanupService {
   constructor(@Inject(DATABASE) private readonly db: Database) {}
 
   async run() {
-    await this.db
-      .update(reservations)
-      .set({ status: 'expired', holdExpiresAt: null })
+    // Waiting for a guest who is booking could end in a deadlock
+    const outdated = this.db
+      .select({ id: reservations.id })
+      .from(reservations)
       .where(
         and(
           eq(reservations.status, 'held'),
           lt(reservations.holdExpiresAt, sql`now()`),
         ),
-      );
+      )
+      .for('update', { skipLocked: true });
+    await this.db
+      .update(reservations)
+      .set({ status: 'expired', holdExpiresAt: null })
+      .where(inArray(reservations.id, outdated));
     await this.db
       .delete(reservations)
       .where(

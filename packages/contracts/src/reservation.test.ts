@@ -7,11 +7,11 @@ import {
 
 it('only lets a hold or a confirmed reservation be cancelled', () => {
   expect(statusesBefore('cancelled')).toEqual(['held', 'confirmed']);
-  expect(statusesBefore('confirmed')).toEqual(['held']);
+  expect(statusesBefore('confirmed')).toEqual(['held', 'expired']);
   expect(statusesBefore('seated')).toEqual(['confirmed']);
 });
 
-it.each(['completed', 'cancelled', 'no_show', 'expired'] as const)(
+it.each(['completed', 'cancelled', 'no_show'] as const)(
   'has no way back from %s',
   (status) => {
     expect(reservationTransitions[status]).toEqual([]);

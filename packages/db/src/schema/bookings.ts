@@ -102,7 +102,7 @@ export const reservations = pgTable(
     pgPolicy('reservations_guest_update', {
       for: 'update',
       to: appRole,
-      using: sql`${isOwn} AND status IN ('held', 'confirmed')`,
+      using: sql`${isOwn} AND status IN ('held', 'expired', 'confirmed')`,
       withCheck: sql`${isOwn} AND status IN ('confirmed', 'cancelled')`,
     }),
     pgPolicy('reservations_member', {

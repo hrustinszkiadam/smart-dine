@@ -27,7 +27,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { appRole, createdAt, id, moment, updatedAt } from './columns.js';
+import { appRole, createdAt, id, updatedAt } from './columns.js';
 
 /** Whoever may read a restaurant may read this too. Only the restaurant itself changes it. */
 const publicContentPolicies = (table: string) => [
@@ -68,7 +68,6 @@ export const restaurants = pgTable(
     depositPerGuest: integer('deposit_per_guest'),
     room: jsonb().$type<Room>().notNull(),
     isPublished: boolean('is_published').notNull().default(false),
-    demoExpiresAt: moment('demo_expires_at'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -81,10 +80,6 @@ export const restaurants = pgTable(
     ),
     check('restaurants_price_level', sql`${table.priceLevel} BETWEEN 1 AND 3`),
     check('restaurants_deposit', sql`${table.depositPerGuest} > 0`),
-    check(
-      'restaurants_demo_is_private',
-      sql`${table.demoExpiresAt} IS NULL OR NOT ${table.isPublished}`,
-    ),
     pgPolicy('restaurants_read', {
       for: 'select',
       to: appRole,

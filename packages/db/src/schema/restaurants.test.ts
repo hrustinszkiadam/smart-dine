@@ -152,14 +152,6 @@ describe('constraints', () => {
     });
   });
 
-  it('keeps demo restaurants private', async () => {
-    await expect(
-      insert({ isPublished: true, demoExpiresAt: new Date() }),
-    ).rejects.toMatchObject({
-      cause: { constraint: 'restaurants_demo_is_private' },
-    });
-  });
-
   it('keeps menu items in a category of their own restaurant', async () => {
     const [category] = await database.db
       .insert(menuCategories)

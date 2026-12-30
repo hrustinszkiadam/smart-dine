@@ -2,6 +2,7 @@ import type { NewOrder, PlacedOrder, TicketSource } from '@smartdine/contracts';
 import { schema, type Transaction } from '@smartdine/db';
 import { and, eq, inArray, max } from 'drizzle-orm';
 import { CodedException } from '../common/coded.exception.js';
+import { violates } from '../common/database-errors.js';
 
 const { menuItems, tabs, ticketItems, tickets } = schema;
 
@@ -38,13 +39,20 @@ export async function insertRound(
     .values({ restaurantId, tabId, number: round, ...origin })
     .returning({ id: tickets.id });
   const ticketId = ticket!.id;
-  await tx.insert(ticketItems).values(
-    items.map((item, position) => {
-      const dish = dishes.find(({ id }) => id === item.menuItemId);
-      if (!dish) throw new CodedException(409, 'ITEM_UNAVAILABLE');
-      const { name, price } = dish;
-      return { ...item, restaurantId, ticketId, position, name, price };
-    }),
-  );
+  const rows = items.map((item, position) => {
+    const dish = dishes.find(({ id }) => id === item.menuItemId);
+    if (!dish) throw new CodedException(409, 'ITEM_UNAVAILABLE');
+    const { name, price } = dish;
+    return { ...item, restaurantId, ticketId, position, name, price };
+  });
+  try {
+    await tx.insert(ticketItems).values(rows);
+  } catch (error) {
+    // The owner has just removed the dish
+    if (violates(error, 'ticket_items_menu_item_fk')) {
+      throw new CodedException(409, 'ITEM_UNAVAILABLE');
+    }
+    throw error;
+  }
   return { ticketId, round };
 }

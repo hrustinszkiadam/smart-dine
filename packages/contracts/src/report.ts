@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { calendarDateSchema } from './calendar-date.js';
 import { moneySchema } from './money.js';
 
 export const maxReportDays = 366;
 
 /** Both days are included, and both are days at the restaurant. */
 export const reportQuerySchema = z
-  .object({ from: z.iso.date(), until: z.iso.date() })
+  .object({ from: calendarDateSchema, until: calendarDateSchema })
   .refine(
     ({ from, until }) => {
       const days = Temporal.PlainDate.from(from).until(until).days + 1;

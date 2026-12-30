@@ -1,10 +1,11 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Member, MemberList, NewMember } from '@smartdine/contracts';
-import { type Database, withTenant } from '@smartdine/db';
+import { type Database, type Transaction, withTenant } from '@smartdine/db';
 import { sql } from 'drizzle-orm';
 import type { Actor } from '../auth/access.js';
 import { CodedException } from '../common/coded.exception.js';
 import { DATABASE } from '../common/database.module.js';
+import { lock } from '../common/table-lock.js';
 import { record } from '../kiosk/audit.js';
 
 /** Requests can't read accounts, so functions in the database do it, for owners only. */
@@ -21,9 +22,17 @@ export class MembersService {
     });
   }
 
+  /** Two owners who remove each other at once must not leave the restaurant without one. */
+  private change(actor: Actor, work: (tx: Transaction) => Promise<void>) {
+    return withTenant(this.db, actor, async (tx) => {
+      await lock(tx, `settings:${actor.restaurantId}`);
+      await work(tx);
+    });
+  }
+
   /** Gives an account that already belongs to the restaurant its new role. */
   async add(actor: Actor, { email, role }: NewMember) {
-    await withTenant(this.db, actor, async (tx) => {
+    await this.change(actor, async (tx) => {
       const { rows } = await tx.execute<{ id: string }>(
         sql`SELECT added AS id FROM add_member(${email}, ${role}) AS added`,
       );
@@ -36,7 +45,7 @@ export class MembersService {
   }
 
   async remove(actor: Actor, userId: string) {
-    await withTenant(this.db, actor, async (tx) => {
+    await this.change(actor, async (tx) => {
       const { rows } = await tx.execute(
         sql`SELECT remove_member(${userId}::uuid)`,
       );

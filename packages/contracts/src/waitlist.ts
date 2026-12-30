@@ -1,3 +1,4 @@
+import { calendarDateSchema } from './calendar-date.js';
 import { z } from 'zod';
 import { guestDetailsSchema } from './reservation.js';
 import { locales } from './locale.js';
@@ -32,7 +33,7 @@ const moment = z.iso.datetime();
 
 export const newWaitlistEntrySchema = z
   .object({
-    date: z.iso.date(),
+    date: calendarDateSchema,
     /** The earliest and the latest start that suit the guest. */
     from: moment,
     until: moment,

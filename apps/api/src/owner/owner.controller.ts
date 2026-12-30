@@ -41,6 +41,7 @@ import {
   newMemberSchema,
   type OpeningHoursInput,
   openingHoursInputSchema,
+  calendarDateSchema,
 } from '@smartdine/contracts';
 import { z } from 'zod';
 import { Access, type Actor, CurrentActor, Limit } from '../auth/access.js';
@@ -170,7 +171,7 @@ export class OwnerController {
   @ApiNoContentResponse()
   removeClosure(
     @CurrentActor() actor: Actor,
-    @Param('date', { schema: z.iso.date() }) date: string,
+    @Param('date', { schema: calendarDateSchema }) date: string,
   ): Promise<void> {
     return this.hours.reopen(actor, date);
   }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { calendarDateSchema } from './calendar-date.js';
 import { floorTableSchema, type Room } from './floor.js';
 import { haveOverlap } from './opening-hours.js';
 import {
@@ -56,12 +57,13 @@ export const openingHoursInputSchema = z.object({
 export type OpeningHoursInput = z.infer<typeof openingHoursInputSchema>;
 
 export const closureInputSchema = closureSchema.extend({
+  date: calendarDateSchema,
   reason: translatedText(120).nullable(),
 });
 export type ClosureInput = z.infer<typeof closureInputSchema>;
 
 export const addedClosureSchema = z.object({
-  /** Confirmed reservations on that day. They stay as they are. */
+  /** Reservations of that evening, also ones that a guest is still confirming. They stay as they are. */
   reservations: z.number().int(),
 });
 export type AddedClosure = z.infer<typeof addedClosureSchema>;

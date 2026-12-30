@@ -19,7 +19,7 @@ import { choosePreference } from './preferences.js';
 test.slow();
 
 const bookingPage = '/r/fustos-kanal/book';
-const booked = { name: 'Your table is booked' };
+const booked = { name: 'Your table is reserved' };
 
 test('finds a restaurant, books a table and cancels it', async ({ page }) => {
   await page.goto('/restaurants');
@@ -46,7 +46,7 @@ test('finds a restaurant, books a table and cancels it', async ({ page }) => {
   await expect(
     page.getByText('You have no upcoming reservations.'),
   ).toBeVisible();
-  await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+  await expect(page.getByText('Canceled', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Upcoming' })).toBeFocused();
 });
 

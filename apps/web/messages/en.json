@@ -1,7 +1,7 @@
 {
   "Metadata": {
-    "title": "SmartDine: choose the exact table you’ll sit at",
-    "description": "Browse restaurants by their real floor plan, menu and prices, and reserve the table you like.",
+    "title": "SmartDine: find a restaurant and reserve a table",
+    "description": "Compare menus, prices and opening hours, reserve a table online and order from your phone. A portfolio project with made-up restaurants.",
     "template": "%s | SmartDine"
   },
   "Breadcrumbs": {
@@ -10,8 +10,8 @@
   },
   "Home": {
     "hero": {
-      "headline": "Choose the exact table you’ll sit at",
-      "lead": "See the restaurant’s real floor plan, pick a free table and reserve it: by the window, near the bar or wherever you like.",
+      "headline": "Find a restaurant, reserve a table",
+      "lead": "Compare menus and prices in Budapest, Szeged, Győr and Vienna. Reserve without an account, then order from your phone at the table.",
       "planFor": "Tonight, {time}, {guests, plural, one {# person} other {# people}}",
       "planLabel": "Tables at {name}",
       "hint": "Choose a table on the plan. Hatched ones are taken or too small.",
@@ -34,14 +34,14 @@
       "title": "Free tables tonight",
       "empty": "No restaurant has a free table tonight. Try another day.",
       "times": "Free times at {name}",
-      "book": "Book {time} at {name}"
+      "book": "Reserve {time} at {name}"
     },
     "demo": {
-      "title": "Step inside a working restaurant",
-      "lead": "The demo opens {name} with made-up guests and orders. No sign-up, and no real money moves.",
+      "title": "For restaurants: reservations, orders and bills in one place",
+      "lead": "An order sent from a guest’s phone appears in the kitchen and on the bill at once. Try it in our demo restaurant, {name}, without signing up.",
       "open": "Open the demo",
-      "cashier": "The cashier",
-      "cashierText": "Every table’s state on the floor plan",
+      "cashier": "The staff",
+      "cashierText": "Who is seated, who arrives next and who wants to pay",
       "floorLabel": "Floor plan showing which tables are free, reserved, seated and waiting to pay",
       "guest": "The guest",
       "guestText": "The order, from their own phone",
@@ -60,7 +60,7 @@
       "reserve": "Reserve a table here"
     },
     "featured": {
-      "title": "A few places to start with",
+      "title": "Restaurants to try",
       "empty": "There are no restaurants here yet.",
       "all": "See all restaurants"
     }
@@ -257,7 +257,7 @@
     "older": "{count, number} older",
     "showOlder": "Show {count, number} older {count, plural, one {order} other {orders}}",
     "showMore": "Show {count, number} more {count, plural, one {order} other {orders}}",
-    "voided": "Cancelled",
+    "voided": "Canceled",
     "lock": "Lock, {name} is working",
     "paused": "Paused. New orders don’t appear. Last update {time}.",
     "resume": "Resume",
@@ -336,7 +336,7 @@
     "noBooking": "None in the next 12 hours",
     "duration": "{time}, {count, plural, =0 {just now} other {# min ago}}",
     "order": "Open order",
-    "walkIn": "Guests walking in",
+    "walkIn": "Walk-in guests",
     "fewer": "Fewer guests",
     "more": "More guests",
     "actions": {
@@ -356,7 +356,7 @@
     "seatedAt": "seated at {time}",
     "orderSent": "Round {round, number} is in the kitchen.",
     "noShow": {
-      "title": "Didn’t they come?",
+      "title": "Mark as a no-show?",
       "text": "The reservation of {name} is marked as a no-show, and table {label} is free. It can’t be undone.",
       "keep": "Wait for them"
     }
@@ -370,7 +370,7 @@
     "preferences": "Preferences",
     "privacy": "Privacy",
     "about": "About",
-    "note": "SmartDine is a portfolio project. The restaurants are made up, and so are their addresses and phone numbers.",
+    "note": "SmartDine is a portfolio project. The restaurants are made up, so a reservation here doesn’t get you a real table.",
     "menu": "Menu",
     "placeholder": {
       "privacy": "The privacy notice is not written yet. This mockup sends and stores none of what you enter.",
@@ -421,10 +421,10 @@
       "seats": "{count, plural, one {# seat} other {# seats}}",
       "hold": "When you continue, we hold it for you for {count, plural, one {# minute} other {# minutes}}.",
       "choose": "Pick a free one on the plan or in the list.",
-      "none": "No table is free for {count} then. Try another time.",
+      "none": "No table for {count} is free at that time. Try another time.",
       "heading": "Choose a table",
       "tooSmall": "This table is too small for {count}. Choose another one.",
-      "gone": "This table is already taken then. Choose another one."
+      "gone": "This table is already taken at that time. Choose another one."
     },
     "next": {
       "time": "Continue to time",
@@ -452,8 +452,8 @@
       "keptOnly": "Your details are saved. Pick another table or time."
     },
     "confirmation": {
-      "title": "Your table is booked",
-      "intro": "Your reservation is confirmed. See you there.",
+      "title": "Your table is reserved",
+      "intro": "Your reservation is saved. SmartDine is a portfolio project, so the restaurant isn’t real.",
       "day": "Day",
       "time": "Time",
       "guests": "Guests",
@@ -484,10 +484,10 @@
       "3": "Upscale"
     },
     "title": "Restaurants",
-    "description": "All restaurants on SmartDine, with menus, prices, opening hours and floor plans. Search by name, city or cuisine.",
+    "description": "All restaurants on SmartDine, with menus, prices and opening hours. Search by name, city or cuisine and reserve a table online.",
     "count": "{count, plural, one {# restaurant} other {# restaurants}}",
     "next": "More restaurants",
-    "first": "Back to the first ones",
+    "first": "Back to the first page",
     "byCity": "By city",
     "byCuisine": "By cuisine",
     "search": {
@@ -517,23 +517,23 @@
     "city": {
       "budapest": {
         "title": "Restaurants in Budapest",
-        "description": "Restaurants in Budapest, from wood-fired Hungarian cooking to a wine bar, each with its menu and floor plan.",
-        "intro": "Budapest has a table for every mood: paprika and slow-cooked meat one evening, fresh pasta or a bottle of wine the next. Look at the floor plan before you go, and you’ll know whether to ask for the window or the quiet corner."
+        "description": "Restaurants in Budapest, from wood-fired Hungarian cooking to a wine bar. Compare menus and prices, then reserve a table.",
+        "intro": "In Budapest you can have paprika and slow-cooked meat one evening, and fresh pasta or a bottle of wine the next. Every restaurant lists its menu, prices and opening hours, so you can decide before you go."
       },
       "szeged": {
         "title": "Restaurants in Szeged",
-        "description": "Where to eat in Szeged: compare menus and prices, check the opening hours and see how each room is laid out.",
-        "intro": "Szeged is a university town on the Tisza, so dinner can be a quick pizza or a long evening with friends. It is also fish soup and paprika country. Compare the menus first, then see how each room is laid out."
+        "description": "Where to eat in Szeged: compare menus and prices, check the opening hours and reserve a table online.",
+        "intro": "Szeged is a university town on the Tisza, so dinner can be a quick pizza or a long evening with friends. It is also fish soup and paprika country. Compare the menus, then reserve a table."
       },
       "gyor": {
         "title": "Restaurants in Győr",
-        "description": "Restaurants in Győr for a stop between Budapest and Vienna, with opening hours, menus and floor plans.",
+        "description": "Restaurants in Győr for a stop between Budapest and Vienna, with menus, prices and opening hours.",
         "intro": "Győr lies about halfway between Budapest and Vienna, where the Rába reaches the Mosoni-Duna. It is a good place to stop for dinner, and the center is small enough to walk. If you come on a Monday, check the opening hours first."
       },
       "vienna": {
         "title": "Restaurants in Vienna",
-        "description": "Restaurants in Vienna with prices in euros, opening hours and a floor plan of each room.",
-        "intro": "In Vienna a coffee can last all afternoon and a glass of wine all evening. Prices here are in euros, and you can read every menu before you sit down. The floor plans show where the bar, the windows and the tables are."
+        "description": "Restaurants in Vienna with menus, prices in euros and opening hours. Reserve a table online.",
+        "intro": "In Vienna a coffee can last all afternoon and a glass of wine all evening. Prices here are in euros, and you can read every menu before you sit down."
       }
     },
     "cuisine": {
@@ -552,20 +552,20 @@
       "bistro": {
         "title": "Bistros",
         "kind": "bistro",
-        "description": "Bistros for breakfast, lunch or a slow dinner. Check opening hours, menus and the room.",
-        "intro": "A bistro is a place to go without a plan: for a late breakfast, a quick lunch or a dinner that turns into a long evening. Check the opening hours, because each one keeps its own rhythm."
+        "description": "Bistros for breakfast, lunch or a slow dinner. Check the opening hours and menus, and reserve a table.",
+        "intro": "A bistro is a place to go without a plan: for a late breakfast, a quick lunch or a dinner that turns into a long evening. Check the opening hours first, because they differ from place to place."
       },
       "asian": {
         "title": "Asian restaurants",
         "kind": "Asian restaurant",
         "description": "Asian restaurants with dumplings, noodles and dishes from the wok. Menus with prices and allergens.",
-        "intro": "Dumplings, noodles and dishes from a very hot wok. Asia has many kitchens, so start with each restaurant’s own description. If you avoid soy, sesame or peanuts, check the allergens listed with the dishes."
+        "intro": "Dumplings, noodles and dishes from a very hot wok. Asia has many cuisines, so start with each restaurant’s own description. If you avoid soy, sesame or peanuts, check the allergens listed with the dishes."
       },
       "wine-bar": {
         "title": "Wine bars",
         "kind": "wine bar",
-        "description": "Wine bars with wines by the glass and small plates. See the list, the prices and where the bar is.",
-        "intro": "You come for one glass and stay for a second. The menus list wines by the glass and small plates to go with them, and the floor plan shows where the bar is and where the tables are."
+        "description": "Wine bars with wines by the glass and small plates. See the list and the prices, and reserve a table.",
+        "intro": "You come for one glass and stay for a second. The menus list wines by the glass and small plates to go with them, with a price for each."
       }
     }
   },
@@ -583,9 +583,9 @@
     "period": "{opens} to {closes}",
     "contact": "Address and phone",
     "map": "Open in maps",
-    "madeUp": "The restaurant is made up, and so are the address and the number. The map shows a public place nearby.",
+    "madeUp": "The restaurant is made up, and so are its address and phone number. The map shows a public place nearby.",
     "room": "The room",
-    "roomText": "{count, plural, one {# table} other {# tables}}, the largest for {max} people. The number on a table is its name, so you can ask for it.",
+    "roomText": "{count, plural, one {# table} other {# tables}}, the largest for {max} people. You can choose your table when you reserve.",
     "planLabel": "Floor plan of {name}",
     "dayPair": "{from} and {to}",
     "shareImageAlt": "{name} and its floor plan",
@@ -609,15 +609,15 @@
   },
   "About": {
     "title": "About SmartDine",
-    "description": "What SmartDine is, what works today and how it is built with Next.js, NestJS and PostgreSQL.",
-    "lead": "SmartDine is a portfolio project: a platform where guests choose a restaurant by its floor plan, and restaurants run their tables and kitchen from the same plan.",
+    "description": "What SmartDine does for guests and restaurants, what works today and how it is built with Next.js, NestJS and PostgreSQL.",
+    "lead": "SmartDine is a restaurant platform. Guests find a restaurant, reserve a table and order from their phones, and the restaurant runs reservations, orders and bills in one place. It is a portfolio project, built to work like a real product.",
     "madeUp": {
       "title": "None of the restaurants are real",
       "text": "Their names, menus, addresses and phone numbers are made up. The photos are in the public domain and show other places."
     },
     "today": {
       "title": "What works today",
-      "text": "You can browse restaurants by city and cuisine, read their menus, look at their floor plans and reserve a table on them, in English and Hungarian. Guests order from their own phones with a QR code. Staff seat guests, take orders and close bills on a live floor plan, and the kitchen follows along on its own screen. Paying online comes next."
+      "text": "Guests can find restaurants by city and cuisine, read menus with prices and allergens, and reserve a table without an account. At the restaurant they scan a QR code and order from their phones. The staff seat guests, take orders and close bills on a live view of the room, and the kitchen has its own screen. All of it works in English and Hungarian. Paying online comes next."
     },
     "built": {
       "title": "How it is built",
@@ -631,7 +631,7 @@
     "hard": {
       "title": "The hardest parts",
       "tables": "<b>Two guests never get the same table.</b> Requests for one table wait for each other, and a rule in the database rejects overlapping reservations even if the code is wrong.",
-      "orders": "<b>The kitchen never misses an order.</b> The news of an order is saved together with the order and is sent until it gets through. After a lost connection, each screen loads the current state again.",
+      "orders": "<b>The kitchen never misses an order.</b> The message to the kitchen is saved together with the order and retried until it gets through. After a lost connection, each screen loads the current state again.",
       "privacy": "<b>Restaurants can’t see each other’s data.</b> The database itself checks each row. A phone that opened a QR code can reach only its own table’s bill, and only until the bill is closed.",
       "code": {
         "tables": "Reservation code",
@@ -659,14 +659,14 @@
       "locale": "The language you chose: English or Hungarian.",
       "theme": "The theme you chose: light, dark or the same as your device.",
       "session": "Shows that the reservations are yours. Its full name starts with “smartdine” or “__Secure-smartdine”. While you sign in with Google, a second one with the same start is set for a few minutes.",
-      "kiosk": "Shows which employee opened the staff screens with their PIN."
+      "kiosk": "Shows which staff member opened the staff screens with their PIN."
     },
     "search": {
       "title": "Searches",
       "text": "What you search for becomes part of the page’s address, so it can appear in our host’s request logs. We don’t save it anywhere else."
     },
     "services": {
-      "title": "Who runs the servers",
+      "title": "Services we use",
       "vercel": "Hosts the website and the API. Like any host, it sees your IP address and the pages you ask for, and keeps logs for a limited time.",
       "neon": "Hosts the database, with the reservations and accounts described above.",
       "upstash": "Runs a Redis store. It counts requests per IP address for a few minutes, so that nobody can flood the site.",
@@ -710,23 +710,23 @@
     "noneUpcoming": "You have no upcoming reservations.",
     "find": "Find a restaurant",
     "upcoming": "Upcoming",
-    "past": "Past and cancelled",
+    "past": "Past and canceled",
     "more": "Show more",
     "when": "{day} at {time}",
     "facts": "{guests, plural, one {# person} other {# people}} · Table {label}",
     "status": {
-      "cancelled": "Cancelled",
+      "cancelled": "Canceled",
       "no_show": "Missed"
     },
     "cancel": {
-      "done": "The reservation is cancelled.",
+      "done": "The reservation is canceled.",
       "open": "Cancel",
       "label": "Cancel: {name}, {day}",
       "title": "Cancel this reservation?",
       "text": "{name}, {day} at {time}. Someone else can take the table after this.",
       "confirm": "Cancel the reservation",
       "keep": "Keep it",
-      "failed": "The reservation couldn’t be cancelled. Try again in a minute."
+      "failed": "The reservation couldn’t be canceled. Try again in a minute."
     },
     "signIn": {
       "title": "Reserved with an account?",
@@ -772,7 +772,7 @@
       "preparing": "Preparing",
       "ready": "Ready",
       "served": "Served",
-      "voided": "Cancelled"
+      "voided": "Canceled"
     },
     "void": {
       "open": "Cancel {name}",
@@ -840,10 +840,10 @@
       "preparing": "Being prepared",
       "ready": "Ready, on its way to you",
       "served": "Served",
-      "voided": "Cancelled"
+      "voided": "Canceled"
     },
-    "offline": "No live connection. The state of your orders may be out of date.",
-    "paying": "You’ve asked for the bill, so the kitchen takes no more orders. Tell the staff if you’d like something else.",
+    "offline": "No live connection. The status of your orders may be out of date.",
+    "paying": "You’ve asked for the bill, so you can’t order here anymore. Tell the staff if you’d like something else.",
     "closed": {
       "title": "This code no longer works",
       "text": "Its bill has been closed, or the address isn’t complete. Ask the staff for a new code if you’d like to order."
@@ -861,18 +861,18 @@
   },
   "Demo": {
     "title": "Demo",
-    "description": "Open a private restaurant with made-up guests, and see one order on the guest’s phone, the floor plan and the kitchen screen. No sign-up.",
+    "description": "Try SmartDine in your own demo restaurant: reserve a table, order from a phone and cook the order in the kitchen. No sign-up.",
     "home": "SmartDine home page",
     "close": "Close",
     "start": {
-      "title": "Step inside a working restaurant",
-      "lead": "You get your own copy of Füstös Kanál in the middle of an evening, on three live screens. Book a table and order as a guest, then cook the order as the kitchen.",
+      "title": "Try SmartDine as a guest and as the restaurant",
+      "lead": "You get your own copy of the restaurant Füstös Kanál in the middle of an evening. Reserve a table and order as a guest, then see what the staff and the kitchen see.",
       "open": "Open the demo",
       "opening": "Setting the tables…",
       "private": "No sign-up. Only you can see your restaurant, and it’s deleted after 24 hours."
     },
     "failed": "That didn’t work. Check the connection and try again.",
-    "tooMany": "Many demos have been opened from your network in the last hour. Try again later.",
+    "tooMany": "Too many demos have been opened from your network in the last hour. Try again later.",
     "busy": {
       "text": "Every demo restaurant is in use right now. Try again in a few minutes, or watch how it works.",
       "retry": "Try again",
@@ -884,8 +884,8 @@
       "kitchen": "Kitchen"
     },
     "about": {
-      "guest": "Reserves a table on the floor plan, then orders from it by phone.",
-      "floor": "Sees every table’s state, takes orders and closes bills.",
+      "guest": "Reserves a table, then orders by phone.",
+      "floor": "Sees every table’s status, takes orders and closes bills.",
       "kitchen": "Gets each order at once, and tells the guest when it’s ready."
     },
     "guest": {
@@ -893,7 +893,7 @@
       "book": "Reserve",
       "table": "At table {label}"
     },
-    "pins": "PINs to switch employee: {list}",
+    "pins": "PINs to switch staff: {list}",
     "tableClosed": "The bill of table {label} is closed, so nobody can order there anymore. Press “Start over” for a fresh evening.",
     "kitchenHint": "Orders arrive here by themselves",
     "phone": {

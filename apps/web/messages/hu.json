@@ -1,7 +1,7 @@
 {
   "Metadata": {
-    "title": "SmartDine: te választod ki az asztalt",
-    "description": "Böngéssz az éttermek között alaprajz, étlap és árak alapján, és foglald le a neked tetsző asztalt.",
+    "title": "SmartDine: éttermek és online asztalfoglalás",
+    "description": "Hasonlítsd össze az étlapokat, az árakat és a nyitvatartást, foglalj asztalt online, és rendelj a telefonodról. Portfólióprojekt kitalált éttermekkel.",
     "template": "%s | SmartDine"
   },
   "Breadcrumbs": {
@@ -10,8 +10,8 @@
   },
   "Home": {
     "hero": {
-      "headline": "Te választod ki az asztalt",
-      "lead": "Nézd meg az étterem valódi alaprajzát, és foglald le a neked tetsző szabad asztalt: az ablak mellett, a pultnál vagy bárhol.",
+      "headline": "Találj éttermet, foglalj asztalt",
+      "lead": "Hasonlítsd össze a budapesti, szegedi, győri és bécsi éttermek étlapját és árait. Foglalj fiók nélkül, aztán az asztalnál rendelj a telefonodról.",
       "planFor": "Ma este, {time}, {guests, plural, one {# fő} other {# fő}}",
       "planLabel": "{name} asztalai",
       "hint": "Válassz asztalt az alaprajzon. A csíkozott asztal foglalt vagy túl kicsi.",
@@ -31,22 +31,22 @@
       "submit": "Asztalt keresek"
     },
     "restaurants": {
-      "title": "Ma estére van szabad asztal",
+      "title": "Szabad asztalok ma estére",
       "empty": "Ma estére egyik étteremben sincs szabad asztal. Nézz meg egy másik napot.",
       "times": "Szabad időpontok: {name}",
       "book": "Foglalás: {name}, {time}"
     },
     "demo": {
-      "title": "Nézz be egy működő étterembe",
-      "lead": "Nézz körül egy demóétteremben ({name}), kitalált vendégekkel és rendelésekkel. Regisztráció nem kell, és valódi pénz sem mozog.",
+      "title": "Éttermeknek: foglalás, rendelés és számla egy helyen",
+      "lead": "Amit a vendég a telefonján megrendel, az azonnal ott van a konyhában és a számlán. Próbáld ki a demóéttermünkben ({name}), regisztráció nélkül.",
       "open": "Megnyitom a demót",
-      "cashier": "A pénztáros",
-      "cashierText": "Minden asztal állapota az alaprajzon",
+      "cashier": "A személyzet",
+      "cashierText": "Hol ülnek már, kit várnak, és ki fizetne",
       "floorLabel": "Alaprajz: melyik asztal szabad, melyik foglalt, hol ülnek már, és hol várnak fizetésre",
       "guest": "A vendég",
       "guestText": "A rendelés a saját telefonján",
       "kitchen": "A konyha",
-      "kitchenText": "A blokk mindig a konyha nyelvén érkezik, itt magyarul",
+      "kitchenText": "A rendelés mindig a konyha nyelvén érkezik, itt magyarul",
       "orderTitle": "A rendelésed, {table}. asztal",
       "total": "Összesen",
       "ticketTable": "{table}. asztal",
@@ -60,7 +60,7 @@
       "reserve": "Asztalt foglalok itt"
     },
     "featured": {
-      "title": "Néhány hely kezdésnek",
+      "title": "Éttermek a SmartDine-on",
       "empty": "Még nincs itt egy étterem sem.",
       "all": "Az összes étterem"
     }
@@ -68,7 +68,7 @@
   "NotFound": {
     "title": "Az oldal nem található",
     "description": "Ezen a címen nincs semmi. Lehet, hogy az oldal elköltözött, vagy elírás van a linkben.",
-    "home": "Vissza a kezdőlapra",
+    "home": "Vissza a főoldalra",
     "restaurants": "Megnézem az éttermeket"
   },
   "Error": {
@@ -287,9 +287,9 @@
       "loading": "Betöltés…",
       "failed": "Nem sikerült betölteni az oldalt. Nézd meg a kapcsolatot, és próbáld újra.",
       "retry": "Újra",
-      "title": "Az étterem dolgozóinak",
-      "signIn": "Jelentkezz be egy olyan fiókkal, amely ehhez az étteremhez tartozik.",
-      "noAccess": "{email} nem tartozik ehhez az étteremhez. Jelentkezz be egy másik fiókkal."
+      "title": "Az étterem személyzetének",
+      "signIn": "Lépj be egy olyan fiókkal, amely ehhez az étteremhez tartozik.",
+      "noAccess": "Ez a fiók ({email}) nem tartozik ehhez az étteremhez. Lépj be egy másikkal."
     },
     "problems": {
       "outdated": "Ez időközben megváltozott. Nézd meg, és próbáld újra.",
@@ -342,22 +342,22 @@
     "actions": {
       "seatWalkIn": "{count, plural, one {# vendég} other {# vendég}} leültetése",
       "seatParty": "{count} vendég leültetése",
-      "noShow": "Foglalás törlése: nem jöttek el",
+      "noShow": "Nem jöttek el",
       "takeOrder": "Rendelés felvétele",
       "clear": "Asztal felszabadítása",
       "reopen": "Még rendelnek",
       "askBill": "Fizetnének",
       "orderMore": "Újabb rendelés",
-      "seatEarly": "{name} leültetése korábban"
+      "seatEarly": "{name} korai leültetése"
     },
     "minutesShort": "{count, plural, =0 {most} other {{count}′}}",
     "unnamed": "Név nélküli vendég",
     "seatedFor": "{count, plural, =0 {Most ültek le} other {# perce ültek le}}",
     "seatedAt": "leültek: {time}",
-    "orderSent": "A(z) {round, number}. kör a konyhán van.",
+    "orderSent": "{round, number}. kör: a konyha megkapta.",
     "noShow": {
       "title": "Nem jöttek el?",
-      "text": "{name} foglalása meg nem jelentként zárul, és a(z) {label}. asztal felszabadul. Nem vonható vissza.",
+      "text": "{name} foglalását lezárjuk, mert a vendég nem jött el, az asztal ({label}.) pedig felszabadul. Nem vonható vissza.",
       "keep": "Várjunk még"
     }
   },
@@ -370,7 +370,7 @@
     "preferences": "Beállítások",
     "privacy": "Adatvédelem",
     "about": "A projektről",
-    "note": "A SmartDine egy portfólióprojekt. Az éttermek kitaláltak, a címük és a telefonszámuk is.",
+    "note": "A SmartDine egy portfólióprojekt. Az éttermek kitaláltak, így az itteni foglalással nem vár rád valódi asztal.",
     "menu": "Menü",
     "placeholder": {
       "privacy": "Az adatvédelmi tájékoztató még nincs megírva. Ez a látványterv semmit nem küld el és nem tárol abból, amit beírsz.",
@@ -407,7 +407,7 @@
     },
     "reason": {
       "small": "{count} főnek kicsi",
-      "taken": "Foglalt, {time}"
+      "taken": "{time}-kor foglalt"
     },
     "place": {
       "window": "Ablak mellett",
@@ -419,9 +419,9 @@
     "table": {
       "name": "{label}. asztal",
       "seats": "{count, plural, one {# férőhely} other {# férőhely}}",
-      "hold": "Ha továbblépsz, {count, plural, one {# percig} other {# percig}} félretesszük neked.",
-      "choose": "Az alaprajzon vagy a listában is kiválaszthatod.",
-      "none": "Ekkor nincs szabad asztal {count} főnek. Nézz másik időpontot.",
+      "hold": "Ha továbblépsz, {count, plural, one {# percig} other {# percig}} fenntartjuk neked.",
+      "choose": "Válassz egy szabadot az alaprajzon vagy a listában.",
+      "none": "Ekkor nincs szabad asztal {count} főre. Válassz másik időpontot.",
       "heading": "Válassz asztalt",
       "tooSmall": "{count} főnek kicsi a kiválasztott asztal. Válassz másikat.",
       "gone": "A kiválasztott asztal ekkor már foglalt. Válassz másikat."
@@ -429,20 +429,20 @@
     "next": {
       "time": "Tovább: időpont",
       "table": "Tovább: asztal",
-      "details": "Tovább: adataid"
+      "details": "Tovább: az adataid"
     },
     "details": {
-      "held": "{until}-ig tartjuk neked ezt az asztalt.",
+      "held": "{until}-ig fenntartjuk neked ezt az asztalt.",
       "name": "Név",
       "nameError": "Írd be, milyen névre szóljon a foglalás.",
       "email": "E-mail-cím",
-      "emailError": "Adj meg egy ilyen formájú címet: anna@example.com.",
+      "emailError": "Adj meg egy érvényes e-mail-címet, például: anna@example.com.",
       "phone": "Telefonszám",
       "phoneError": "Adj meg egy legalább 8 számjegyű telefonszámot.",
       "note": "Megjegyzés (nem kötelező)",
       "noteHint": "Allergia, etetőszék, születésnap",
-      "holdEnded": "Már nem tartjuk neked az asztalt, de ha közben senki nem vitte el, még lefoglalhatod.",
-      "privacy": "Mit kezdünk az adataiddal"
+      "holdEnded": "Már nem tartjuk fenn neked az asztalt, de ha közben más nem foglalta le, még a tiéd lehet.",
+      "privacy": "Hogyan kezeljük az adataidat"
     },
     "reserve": "Lefoglalom {label, select, 1 {az} 5 {az} other {a}} {label}. asztalt, {time}",
     "taken": {
@@ -453,7 +453,7 @@
     },
     "confirmation": {
       "title": "Megvan a foglalásod",
-      "intro": "A foglalásod rendben van. Várunk szeretettel.",
+      "intro": "A foglalásodat elmentettük. A SmartDine portfólióprojekt, ezért az étterem nem valódi.",
       "day": "Nap",
       "time": "Időpont",
       "guests": "Létszám",
@@ -468,11 +468,11 @@
       "loading": "Szabad időpontok keresése",
       "failed": "A szabad időpontokat nem sikerült betölteni.",
       "retry": "Újrapróbálom",
-      "none": "Ezen a napon nincs szabad asztal. Nézz másik napot vagy kisebb létszámot."
+      "none": "Ezen a napon nincs szabad asztal. Válassz másik napot vagy kisebb létszámot."
     },
     "problem": {
       "notBookable": "Ez az időpont már nem foglalható. Válassz másikat.",
-      "ended": "Már nem tartjuk neked ezt az asztalt. Válassz újra asztalt.",
+      "ended": "Már nem tartjuk fenn neked ezt az asztalt. Válassz újra.",
       "rateLimited": "Túl sok próbálkozás rövid idő alatt. Várj egy kicsit, aztán próbáld újra.",
       "failed": "Ez nem sikerült. Nézd meg, van-e internetkapcsolatod, és próbáld újra."
     }
@@ -484,12 +484,12 @@
       "3": "Felső kategória"
     },
     "title": "Éttermek",
-    "description": "A SmartDine összes étterme étlappal, árakkal, nyitvatartással és alaprajzzal. Keress név, város vagy konyha szerint.",
+    "description": "A SmartDine összes étterme étlappal, árakkal és nyitvatartással. Keress név, város vagy konyha szerint, és foglalj asztalt online.",
     "count": "{count, plural, one {# étterem} other {# étterem}}",
     "next": "További éttermek",
     "first": "Vissza az elejére",
-    "byCity": "Városok szerint",
-    "byCuisine": "Konyhák szerint",
+    "byCity": "Város szerint",
+    "byCuisine": "Konyha szerint",
     "search": {
       "label": "Étteremkeresés",
       "q": "Név vagy kulcsszó",
@@ -517,23 +517,23 @@
     "city": {
       "budapest": {
         "title": "Éttermek Budapesten",
-        "description": "Budapesti éttermek a magyaros konyhától a borbárig, mindegyik étlappal és alaprajzzal.",
-        "intro": "Budapesten minden hangulathoz akad asztal: egyik este paprika és lassan sült hús, másnap friss tészta vagy egy üveg bor. Nézd meg előre az alaprajzot, és már tudod, hogy az ablak mellé vagy a csendes sarokba ülnél."
+        "description": "Budapesti éttermek a magyaros konyhától a borbárig. Hasonlítsd össze az étlapokat és az árakat, és foglalj asztalt.",
+        "intro": "Budapesten minden hangulathoz akad étterem: egyik este paprika és lassan sült hús, másnap friss tészta vagy egy üveg bor. Olvasd el előre az étlapokat, és ha megvan, hová mennél, foglalj asztalt."
       },
       "szeged": {
         "title": "Éttermek Szegeden",
-        "description": "Hol egyél Szegeden? Hasonlítsd össze az étlapokat és az árakat, és nézd meg, milyen a terem.",
-        "intro": "Szeged egyetemi város a Tisza partján: a vacsora lehet egy gyors pizza, de egy hosszú baráti este is. És persze ez a halászlé és a paprika vidéke. Hasonlítsd össze az étlapokat, aztán nézd meg, milyen a terem."
+        "description": "Hol egyél Szegeden? Hasonlítsd össze az étlapokat és az árakat, nézd meg a nyitvatartást, és foglalj asztalt online.",
+        "intro": "Szeged egyetemi város a Tisza partján: a vacsora lehet egy gyors pizza, de egy hosszú baráti este is. És persze ez a halászlé és a paprika vidéke. Hasonlítsd össze az étlapokat, aztán foglalj asztalt."
       },
       "gyor": {
         "title": "Éttermek Győrben",
-        "description": "Győri éttermek, ha Budapest és Bécs között megállnál enni: nyitvatartás, étlap és alaprajz.",
+        "description": "Győri éttermek, ha Budapest és Bécs között megállnál enni: étlap, árak és nyitvatartás.",
         "intro": "Győr nagyjából félúton van Budapest és Bécs között, ott, ahol a Rába a Mosoni-Dunába ömlik. Jó megálló egy vacsorára, a belvárosa pedig gyalog is bejárható. Ha hétfőn jössz, előbb nézd meg a nyitvatartást."
       },
       "vienna": {
         "title": "Éttermek Bécsben",
-        "description": "Bécsi éttermek euróban megadott árakkal, nyitvatartással és a termek alaprajzával.",
-        "intro": "Bécsben egy kávé eltarthat egész délután, egy pohár bor pedig egész este. Az árak euróban vannak, és minden étlapot elolvashatsz, mielőtt leülnél. Az alaprajzokon látod, hol a pult, hol az ablak és hol vannak az asztalok."
+        "description": "Bécsi éttermek étlappal, euróban megadott árakkal és nyitvatartással. Foglalj asztalt online.",
+        "intro": "Bécsben egy kávé eltarthat egész délután, egy pohár bor pedig egész este. Az árak euróban vannak, és minden étlapot elolvashatsz, mielőtt leülnél."
       }
     },
     "cuisine": {
@@ -552,8 +552,8 @@
       "bistro": {
         "title": "Bisztrók",
         "kind": "bisztró",
-        "description": "Bisztrók reggelihez, ebédhez vagy egy ráérős vacsorához. Nyitvatartás, étlap és alaprajz.",
-        "intro": "Bisztróba terv nélkül is beülhetsz: egy késői reggelire, egy gyors ebédre vagy egy vacsorára, amiből hosszú este lesz. Nézd meg a nyitvatartást, mert mindegyik más ritmusban él."
+        "description": "Bisztrók reggelihez, ebédhez vagy egy ráérős vacsorához. Nézd meg a nyitvatartást és az étlapot, és foglalj asztalt.",
+        "intro": "Bisztróba terv nélkül is beülhetsz: egy késői reggelire, egy gyors ebédre vagy egy vacsorára, amiből hosszú este lesz. Nézd meg a nyitvatartást, mert mindegyik máskor van nyitva."
       },
       "asian": {
         "title": "Ázsiai éttermek",
@@ -564,8 +564,8 @@
       "wine-bar": {
         "title": "Borbárok",
         "kind": "borbár",
-        "description": "Borbárok poharas borokkal és kis tányérokkal. Nézd meg a kínálatot, az árakat és azt, hol a pult.",
-        "intro": "Egy pohárra ülsz be, de kettő lesz belőle. Az étlapon poharas borokat és hozzájuk illő kis tányérokat találsz, az alaprajzon pedig látod, hol a pult és hol vannak az asztalok."
+        "description": "Borbárok poharas borokkal és borkorcsolyával. Nézd meg a kínálatot és az árakat, és foglalj asztalt.",
+        "intro": "Egy pohárra ülsz be, de kettő lesz belőle. Az étlapon poharas borokat és hozzájuk illő borkorcsolyát találsz, mindet árral együtt."
       }
     }
   },
@@ -585,7 +585,7 @@
     "map": "Megnyitás térképen",
     "madeUp": "Az étterem kitalált, ahogy a cím és a telefonszám is. A térkép egy közeli közterületet mutat.",
     "room": "A terem",
-    "roomText": "{count, plural, one {# asztal} other {# asztal}}, a legnagyobb {max} személyes. Az asztalon látható szám az asztal neve, így azt is kérheted.",
+    "roomText": "{count, plural, one {# asztal} other {# asztal}}, a legnagyobb {max} személyes. Foglaláskor kiválaszthatod, melyiket szeretnéd.",
     "planLabel": "{name} alaprajza",
     "dayPair": "{from} és {to}",
     "shareImageAlt": "{name} és az alaprajza",
@@ -609,20 +609,20 @@
   },
   "About": {
     "title": "A SmartDine-ról",
-    "description": "Mi a SmartDine, mi működik már belőle, és hogyan épül Next.js, NestJS és PostgreSQL alapokon.",
-    "lead": "A SmartDine egy portfólióprojekt: a vendég alaprajz alapján választ éttermet, az étterem pedig ezen kezeli az asztalait és a konyháját.",
+    "description": "Mit ad a SmartDine a vendégeknek és az éttermeknek, mi működik már belőle, és hogyan épül Next.js, NestJS és PostgreSQL alapokon.",
+    "lead": "A SmartDine éttermi platform. A vendég éttermet keres, asztalt foglal és a telefonjáról rendel, az étterem pedig egy helyen kezeli a foglalásokat, a rendeléseket és a számlákat. Portfólióprojekt, amely úgy működik, mint egy valódi termék.",
     "madeUp": {
       "title": "Egyik étterem sem létezik",
       "text": "A nevük, az étlapjuk, a címük és a telefonszámuk is kitalált. A fotók közkincsnek számítanak, és más helyeken készültek."
     },
     "today": {
       "title": "Ami már működik",
-      "text": "Böngészhetsz az éttermek között város és konyha szerint, elolvashatod az étlapokat, megnézheted az alaprajzokat, és asztalt is foglalhatsz rajtuk, magyarul és angolul. A vendégek QR-kóddal, a saját telefonjukról rendelnek. A személyzet élő alaprajzon ülteti le a vendégeket, veszi fel a rendeléseket és zárja le a számlákat, a konyha pedig a saját képernyőjén követi mindezt. Az online fizetés ezután jön."
+      "text": "A vendégek város és konyha szerint kereshetnek éttermet, elolvashatják az étlapot az árakkal és az allergénekkel, és fiók nélkül foglalhatnak asztalt. Az étteremben beolvasnak egy QR-kódot, és a saját telefonjukról rendelnek. A személyzet élőben látja a termet: leülteti a vendégeket, felveszi a rendeléseket és lezárja a számlákat, a konyhának pedig saját képernyője van. Mindez magyarul és angolul is működik. A következő lépés az online fizetés."
     },
     "built": {
-      "title": "Hogyan épül",
-      "web": "<b>A weboldal</b> Next.js-szel készül. Egy étterem oldala az első látogatáskor jön létre, utána gyorsítótárból érkezik, ezért gyors, és a szövege JavaScript nélkül is ott van.",
-      "api": "<b>Az API</b> külön NestJS-szolgáltatás. Ugyanazokat a Zod-sémákat használja, mint a weboldal, így mindkettő ugyanazt érti az adatokon.",
+      "title": "Hogyan épül fel",
+      "web": "<b>A weboldal</b> Next.js-szel készül. Egy étterem oldala az első látogatáskor jön létre, utána gyorsítótárból érkezik, ezért gyorsan betölt, és a szövege JavaScript nélkül is olvasható.",
+      "api": "<b>Az API</b> külön NestJS-szolgáltatás. Ugyanazokat a Zod-sémákat használja, mint a weboldal, így az adatok formája mindkét helyen ugyanaz.",
       "data": "<b>Az adatok</b> PostgreSQL-ben vannak. Az adatbázis soronkénti védelme gondoskodik róla, hogy az éttermek ne lássák egymás adatait.",
       "plan": "<b>Az alaprajzok</b> centiméterben megadott koordinátákból, SVG-ként készülnek, ezért az asztalok méretarányosak."
     },
@@ -631,7 +631,7 @@
     "hard": {
       "title": "A legnehezebb részek",
       "tables": "<b>Két vendég sosem kapja meg ugyanazt az asztalt.</b> Az egy asztalra érkező kérések megvárják egymást, az átfedő foglalásokat pedig az adatbázis akkor is visszautasítja, ha a kód hibás.",
-      "orders": "<b>A konyha egyetlen rendelésről sem marad le.</b> A rendelés híre magával a rendeléssel együtt mentődik el, és addig küldjük, amíg meg nem érkezik. Ha megszakad a kapcsolat, utána minden képernyő újra betölti az aktuális állapotot.",
+      "orders": "<b>A konyha egyetlen rendelésről sem marad le.</b> Az értesítést magával a rendeléssel együtt mentjük el, és addig küldjük, amíg meg nem érkezik. Ha megszakad a kapcsolat, utána minden képernyő újra betölti az aktuális állapotot.",
       "privacy": "<b>Az éttermek nem látják egymás adatait.</b> Ezt soronként maga az adatbázis ellenőrzi. A QR-kóddal megnyitott telefon csak a saját asztala számlájához fér hozzá, és csak a számla lezárásáig.",
       "code": {
         "tables": "A foglalás kódja",
@@ -666,11 +666,11 @@
       "text": "Amire rákeresel, az bekerül az oldal webcímébe, így megjelenhet a tárhelyszolgáltató naplójában. Máshová nem mentjük el."
     },
     "services": {
-      "title": "Ki üzemelteti a szervereket",
+      "title": "Milyen szolgáltatásokat használunk",
       "vercel": "Itt fut a weboldal és az API. Mint minden tárhelyszolgáltató, látja az IP-címedet és azt, melyik oldalt kérted le, és korlátozott ideig naplózza is.",
       "neon": "Itt van az adatbázis a fent leírt foglalásokkal és fiókokkal.",
       "upstash": "Egy Redis-tárat futtat. Néhány percig számolja az egy IP-címről érkező kéréseket, hogy senki ne tudja elárasztani az oldalt.",
-      "google": "A Google csak akkor tudja meg, hogy a SmartDine-t használod, ha vele lépsz be."
+      "google": "A Google csak akkor tudja meg, hogy a SmartDine-t használod, ha Google-fiókkal lépsz be."
     },
     "links": {
       "title": "Hivatkozások más oldalakra",
@@ -683,7 +683,7 @@
     "bookings": {
       "title": "Foglalások",
       "text": "Amikor asztalt foglalsz, a foglalással együtt eltároljuk a nevedet, az e-mail-címedet, a telefonszámodat és a megjegyzésedet. Ezek annak az étteremnek szólnak, ahová foglalsz. Az itteni éttermek kitaláltak, így senki nem fog hívni vagy írni.",
-      "retention": "A nevedet és az elérhetőségeidet 30 nappal a foglalás után töröljük. Az asztal, az időpont és a létszám megmarad. Ha fiókkal jelentkeztél be, ezek a korábbi foglalásaid között maradnak, amíg nem törlöd a fiókodat. Amikor az étteremben rendelsz, a személyzet megjegyzést írhat hozzá, vagy allergiát jelölhet. Ezeket is töröljük 30 nappal a látogatás után, vagy a fiókoddal együtt.",
+      "retention": "A nevedet és az elérhetőségeidet 30 nappal a foglalás időpontja után töröljük. Az asztal, az időpont és a létszám megmarad. Ha fiókkal léptél be, ezek a korábbi foglalásaid között maradnak, amíg nem törlöd a fiókodat. Amikor az étteremben rendelsz, a személyzet megjegyzést írhat a rendeléshez, vagy allergiát jelölhet. Ezeket is töröljük 30 nappal a látogatás után, vagy a fiókoddal együtt.",
       "draft": "Amíg kitöltöd az űrlapot, a böngésződ megőrzi, amit beírtál, egészen addig, amíg be nem zárod a lapot. Hozzánk csak akkor kerül, amikor foglalsz."
     },
     "accounts": {
@@ -696,7 +696,7 @@
       "text": "Az éttermekben dolgozók nevét és 4 jegyű PIN-kódjának egy titkosított változatát tároljuk, amelyet a szerver titkos kulcsa nélkül nem lehet megfejteni. A személyzeti képernyőkön végzett minden módosításnál, például vendégek leültetésekor, rendelés küldésekor vagy számla lezárásakor feljegyezzük, hogy ki, melyik fiókból és mikor végezte. Azt is, ha valaki a PIN-kódjával megnyit egy képernyőt. Ezért a naplóért az étterem tulajdonosa felel, és addig marad meg, amíg az étterem a SmartDine-on van."
     },
     "demo": {
-      "title": "A demó és a telefonos rendelés",
+      "title": "A demó és a QR-kódos rendelés",
       "text": "A demó saját éttermet hoz létre egy olyan fiókhoz, amelyet csak a te böngésződ tud megnyitni. A vendég adatai benne kitaláltak, a sajátjaidat nem kell megadnod. 24 óra múlva mindennel együtt töröljük.",
       "phone": "Ha QR-kóddal rendelsz, nem kell fiók, és sütit sem használunk hozzá. Az oldal címe egyben kulcs az asztalod számlájához, ezért akinek elküldöd, az is rendelhet. A számla lezárása után nem működik tovább. A rendelésed az elküldésig csak a böngésződ lapján van meg."
     }
@@ -786,7 +786,7 @@
       "cash": "Készpénzzel fizettek",
       "cardTitle": "{total}, kártyával?",
       "cashTitle": "{total}, készpénzzel?",
-      "text": "Ez lezárja a(z) {label}. asztal számláját, és felszabadítja az asztalt. Nem vonható vissza.",
+      "text": "Ez lezárja a számlát ({label}. asztal), és felszabadítja az asztalt. Nem vonható vissza.",
       "confirm": "Számla lezárása",
       "keep": "Még nem"
     },
@@ -819,8 +819,8 @@
     "failed": "Nem sikerült a belépés. Próbáld újra."
   },
   "TableCode": {
-    "show": "Rendelés telefonról",
-    "title": "Rendelés telefonról: {label}. asztal",
+    "show": "Rendelés QR-kóddal",
+    "title": "Rendelés QR-kóddal: {label}. asztal",
     "text": "A vendégek a kamerájukkal nyitják meg a kódot, és máris látják az étlapot meg a számlájukat. A számla lezárásáig működik.",
     "label": "Az asztal QR-kódja",
     "open": "Megnyitás ezen az eszközön",
@@ -846,7 +846,7 @@
     "paying": "Már kérted a számlát, ezért a konyha nem vesz fel új rendelést. Szólj a személyzetnek, ha mégis kérnél valamit.",
     "closed": {
       "title": "Ez a kód már nem működik",
-      "text": "Lezárták a hozzá tartozó számlát, vagy hiányos a cím. Ha rendelnél, kérj új kódot a személyzettől."
+      "text": "Lezárták a hozzá tartozó számlát, vagy hiányos a link. Ha rendelnél, kérj új kódot a személyzettől."
     },
     "failed": {
       "title": "Nem sikerült betölteni az asztalodat",
@@ -861,12 +861,12 @@
   },
   "Demo": {
     "title": "Demó",
-    "description": "Nyiss egy saját éttermet kitalált vendégekkel, és kövess végig egy rendelést a vendég telefonján, az alaprajzon és a konyhában. Regisztráció nélkül.",
+    "description": "Próbáld ki a SmartDine-t egy saját demóétteremben: foglalj asztalt, rendelj telefonról, és készítsd el a rendelést a konyhában. Regisztráció nélkül.",
     "home": "A SmartDine főoldala",
     "close": "Bezárás",
     "start": {
-      "title": "Nézz be egy működő étterembe",
-      "lead": "Saját példányt kapsz a Füstös Kanálból, egy este közepén, három élő képernyőn. Foglalj asztalt és rendelj vendégként, aztán készítsd el a rendelést a konyhában.",
+      "title": "Nézd meg a SmartDine-t a vendég és az étterem szemével",
+      "lead": "Kapsz egy saját Füstös Kanál éttermet, ahol már javában tart az este. Foglalj asztalt és rendelj vendégként, aztán nézd meg, mit lát ebből a személyzet és a konyha.",
       "open": "Megnyitom a demót",
       "opening": "Terítjük az asztalokat…",
       "private": "Regisztráció nem kell. Az éttermedet csak te látod, és 24 óra múlva töröljük."
@@ -874,7 +874,7 @@
     "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra.",
     "tooMany": "Az elmúlt órában sok demót nyitottak meg a hálózatodról. Próbáld újra később.",
     "busy": {
-      "text": "Most minden demóétterem foglalt. Próbáld újra néhány perc múlva, vagy nézd meg felvételről, hogyan működik.",
+      "text": "Most minden demóéttermet használnak. Próbáld újra néhány perc múlva, vagy nézd meg felvételről, hogyan működik.",
       "retry": "Újra",
       "recording": "Felvétel a demóról, hang nélkül"
     },
@@ -884,7 +884,7 @@
       "kitchen": "Konyha"
     },
     "about": {
-      "guest": "Az alaprajzon foglal asztalt, aztán telefonról rendel.",
+      "guest": "Asztalt foglal, aztán a telefonjáról rendel.",
       "floor": "Látja az összes asztal állapotát, felveszi a rendeléseket és lezárja a számlákat.",
       "kitchen": "Azonnal megkapja a rendelést, és jelzi a vendégnek, ha elkészült."
     },
@@ -904,7 +904,7 @@
     "reset": {
       "open": "Újrakezdés",
       "title": "Újrakezded az estét?",
-      "text": "Friss éttermet kapsz, a mostani foglalásaidat és rendeléseidet pedig töröljük.",
+      "text": "Új éttermet kapsz, a mostani foglalásaidat és rendeléseidet pedig töröljük.",
       "confirm": "Újrakezdem",
       "keep": "Marad a mostani"
     },
@@ -913,7 +913,7 @@
       "show": "Útmutató",
       "hide": "Útmutató elrejtése",
       "done": "Kész",
-      "about": "Hogyan épül",
+      "about": "Hogyan épül fel",
       "finished": "Ez volt egy rendelés útja az asztaltól a konyháig és vissza. Nézz körül: ültess le vendégeket, vegyél fel új rendelést, vagy zárj le egy számlát.",
       "steps": {
         "booked": {

@@ -1,6 +1,6 @@
 # SmartDine
 
-Restaurant platform: guests book on the real floor plan and order by phone, staff run live floor and kitchen screens, owners manage the restaurant. Portfolio project, in English and Hungarian, with Stripe in test mode only.
+Restaurant platform: guests find a restaurant, reserve a table and order by phone, and the restaurant runs reservations, orders and bills in one place. Portfolio project, in English and Hungarian, with Stripe in test mode only.
 
 Differences from the original plan are recorded in `docs/decisions.md`. Read it before changing the stack or architecture.
 
@@ -36,5 +36,5 @@ Differences from the original plan are recorded in `docs/decisions.md`. Read it 
 - The API returns error codes, never sentences for users.
 - No interface text in components. Add it to `messages/en.json` and `messages/hu.json`. Hungarian addresses the user informally.
 - Next.js documentation for the installed version is in `apps/web/node_modules/next/dist/docs`.
-- US English in code, docs and texts.
+- US English in code, docs and texts. `docs/brand.md` says what SmartDine promises and which words it uses. Read it before writing text that visitors see.
 - Never weaken a test, a type or a security rule to make something pass.

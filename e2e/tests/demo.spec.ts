@@ -59,7 +59,7 @@ test('a visitor completes the guide of the demo', async ({ page }) => {
     .getByRole('button', { name: 'Continue to your details' })
     .click();
   await booking.getByRole('button', { name: /^Reserve table/ }).click();
-  await expect(booking.getByText('Your table is booked')).toBeVisible();
+  await expect(booking.getByText('Your table is reserved')).toBeVisible();
 
   await guide.getByRole('button', { name: 'To table 4' }).click();
   await show(page, 'Staff');

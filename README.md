@@ -1,6 +1,6 @@
 # SmartDine
 
-A restaurant platform where guests reserve a table on the real floor plan and order from their phones, while the staff and the kitchen follow along on live screens. In English and Hungarian.
+A restaurant platform. Guests find a restaurant, reserve a table and order from their phones, and the restaurant runs reservations, orders and bills in one place. It works in English and Hungarian.
 
 **[Try the demo](https://smartdine.hrustinszki.com/demo)**. You get a private restaurant for 24 hours, without signing up.
 
@@ -10,8 +10,8 @@ It is a portfolio project, and every restaurant in it is made up. Paying online 
 
 ## What it does
 
-- **Guests** compare restaurants, choose the exact table they will sit at, and order by scanning a QR code.
-- **Staff** seat guests, take orders and close bills on a live floor plan. A 4-digit PIN records who did what.
+- **Guests** compare menus and prices, reserve a table without an account, and order by scanning a QR code.
+- **Staff** see who arrives next, seat guests, take orders and close bills on a live view of the room. A 4-digit PIN records who did what.
 - **The kitchen** gets each order at once, and the guest's phone shows when it is ready.
 
 ## How it is built
@@ -44,7 +44,7 @@ flowchart LR
 ## The hardest parts
 
 1. **Two guests never get the same table.** Requests for one table wait for each other, and an exclusion constraint in PostgreSQL rejects overlapping reservations even if the code is wrong. [Code](apps/api/src/bookings/bookings.service.ts), [test](apps/api/test/bookings.test.ts)
-2. **The kitchen never misses an order.** The event is saved in the same transaction as the order and is sent until Redis has it. After a lost connection, each screen loads the current state again. [Code](apps/api/src/outbox/outbox.service.ts), [test](apps/api/test/realtime.test.ts)
+2. **The kitchen never misses an order.** The event is saved in the same transaction as the order and retried until Redis has it. After a lost connection, each screen loads the current state again. [Code](apps/api/src/outbox/outbox.service.ts), [test](apps/api/test/realtime.test.ts)
 3. **Restaurants can't see each other's data.** Every request runs in a restricted database role, and policies check each row. A phone that opened a QR code reaches only its own table's bill. [Code](packages/db/src/tenant.ts), [test](apps/api/test/isolation.test.ts)
 
 ## Run it locally

@@ -13,14 +13,25 @@ interface ManageBarProps {
   view: (typeof views)[number];
   now: Date;
   timeZone: string;
+  /** Set while newer data can't be loaded. */
+  outdatedSince?: Date;
 }
 
-export function ManageBar({ view, now, timeZone }: ManageBarProps) {
+export function ManageBar({
+  view,
+  now,
+  timeZone,
+  outdatedSince,
+}: ManageBarProps) {
   const t = useTranslations('Manage');
   const format = useFormatter();
   const { slug, restaurantName, employee, lock, connection, resume } =
     useStaff();
-  const lost = 'since' in connection ? connection : undefined;
+  const outdated = outdatedSince && {
+    state: 'lost' as const,
+    since: outdatedSince,
+  };
+  const lost = 'since' in connection ? connection : outdated;
 
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-4 border-b border-line px-4 text-on-bg lg:h-16 lg:flex-nowrap">

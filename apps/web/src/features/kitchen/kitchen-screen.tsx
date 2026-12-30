@@ -7,7 +7,11 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useStaff } from '@/features/staff/staff-context';
 import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
-import { serviceProblem } from '@/features/staff/use-service-action';
+import type { Connection } from '@/features/staff/use-live';
+import {
+  outdatedSince,
+  serviceProblem,
+} from '@/features/staff/use-service-action';
 import { cn } from '@/lib/cn';
 import { localTime } from '@/lib/local-time';
 import { useNow } from '@/lib/use-now';
@@ -65,21 +69,32 @@ export function KitchenScreen() {
       />
     );
   }
-  return <KitchenDisplay kitchen={kitchen.data} onMove={move} />;
+  return (
+    <KitchenDisplay
+      kitchen={kitchen.data}
+      loadedAt={outdatedSince(kitchen)}
+      onMove={move}
+    />
+  );
 }
 
 function KitchenDisplay({
   kitchen: { restaurant, tickets, lastOrderAt },
+  loadedAt,
   onMove,
 }: {
   kitchen: Kitchen;
+  /** Set while newer orders can't be loaded. */
+  loadedAt?: Date;
   onMove: (move: Move) => Promise<unknown>;
 }) {
   const t = useTranslations('Kitchen');
   const problems = useTranslations('Manage.problems');
   const format = useFormatter();
   const now = useNow();
-  const { connection, resume } = useStaff();
+  const { connection: live, resume } = useStaff();
+  const connection: Connection =
+    loadedAt && !('since' in live) ? { state: 'lost', since: loadedAt } : live;
   // Oldest press first, one entry per ticket
   const [undos, setUndos] = useState<UndoEntry[]>([]);
   /** A served ticket whose return isn't among the loaded ones yet. */
@@ -225,6 +240,7 @@ function KitchenDisplay({
         )}
       </div>
       <KitchenBar
+        connection={connection}
         counts={{
           queued: countOf('queued'),
           preparing: countOf('preparing'),

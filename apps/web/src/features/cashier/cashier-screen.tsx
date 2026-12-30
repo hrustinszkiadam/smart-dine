@@ -4,6 +4,7 @@ import type { Floor, Visit } from '@smartdine/contracts';
 import { ArrowLeft } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { StatusTag } from '@/components/ui/status-tag';
 import { minutesSince } from '@/features/floor/floor-state';
@@ -16,7 +17,7 @@ import {
 import { ManageBar } from '@/features/staff/manage-bar';
 import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
 import { useLockWhenIdle } from '@/features/staff/use-lock-when-idle';
-import { useFloor } from '@/features/staff/use-service-action';
+import { outdatedSince, useFloor } from '@/features/staff/use-service-action';
 import { cn } from '@/lib/cn';
 import { localTime } from '@/lib/local-time';
 import { formatMoney } from '@/lib/money';
@@ -32,7 +33,7 @@ export function CashierScreen() {
       <LoadingFailed isRetrying={floor.isFetching} onRetry={floor.refetch} />
     );
   }
-  return <Bills floor={floor.data} />;
+  return <Bills floor={floor.data} loadedAt={outdatedSince(floor)} />;
 }
 
 /** Those who asked for the bill first, the longest wait on top. */
@@ -49,7 +50,14 @@ function inOrder(visits: readonly Visit[]) {
   ];
 }
 
-function Bills({ floor }: { floor: Floor }) {
+function Bills({
+  floor,
+  loadedAt,
+}: {
+  floor: Floor;
+  /** Set while newer data can't be loaded. */
+  loadedAt?: Date;
+}) {
   const t = useTranslations('Cashier');
   const views = useTranslations('Manage');
   const service = useTranslations('Floor');
@@ -61,6 +69,7 @@ function Bills({ floor }: { floor: Floor }) {
   const visits = inOrder(floor.visits);
   const selected = visits.find(({ tab }) => tab.id === selectedId);
   const heading = useRef<HTMLHeadingElement>(null);
+  const billHeading = useRef<HTMLHeadingElement>(null);
   const isGone = Boolean(selectedId) && !selected;
 
   // The button that closed the bill had the focus and left with it
@@ -68,12 +77,30 @@ function Bills({ floor }: { floor: Floor }) {
     if (isGone) heading.current?.focus();
   }, [isGone]);
 
+  // On a phone, the pressed button makes way for the bill. A cancelled item's button is gone too.
+  useEffect(() => {
+    if (document.activeElement === document.body) {
+      billHeading.current?.focus({ preventScroll: true });
+    }
+  });
+
+  const showAll = () => {
+    const pressed = `[data-bill="${selectedId}"]`;
+    flushSync(() => setSelectedId(undefined));
+    document.querySelector<HTMLElement>(pressed)?.focus();
+  };
+
   const labelOf = ({ tableId }: Visit) =>
     floor.tables.find(({ id }) => id === tableId)!.label;
 
   return (
     <div className="flex min-h-dvh flex-col md:h-dvh md:min-h-0">
-      <ManageBar view="cashier" now={now} timeZone={timeZone} />
+      <ManageBar
+        view="cashier"
+        now={now}
+        timeZone={timeZone}
+        outdatedSince={loadedAt}
+      />
       <main className="flex min-h-0 flex-1 flex-col md:flex-row">
         <h1 className="sr-only">{views('cashier')}</h1>
         <section
@@ -102,6 +129,7 @@ function Bills({ floor }: { floor: Floor }) {
                 <li key={tab.id}>
                   <button
                     type="button"
+                    data-bill={tab.id}
                     aria-pressed={tab.id === selectedId}
                     onClick={() => setSelectedId(tab.id)}
                     className="flex min-h-20 w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-md border-2 border-line bg-surface p-4 text-left text-ink tabular-nums transition-colors duration-200 hover:bg-sunken aria-pressed:border-ink"
@@ -139,12 +167,16 @@ function Bills({ floor }: { floor: Floor }) {
                 <Button
                   variant="quiet"
                   className="-ml-3 px-3 md:hidden"
-                  onClick={() => setSelectedId(undefined)}
+                  onClick={showAll}
                 >
                   <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
                   {t('back')}
                 </Button>
-                <h2 className="type-heading">
+                <h2
+                  ref={billHeading}
+                  tabIndex={-1}
+                  className="type-heading outline-none"
+                >
                   {service('tableShort', { label: labelOf(selected) })}
                 </h2>
                 <p className="type-small text-muted tabular-nums">

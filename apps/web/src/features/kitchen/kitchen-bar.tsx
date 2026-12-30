@@ -3,6 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { useStaff } from '@/features/staff/staff-context';
+import type { Connection } from '@/features/staff/use-live';
 import { localTime } from '@/lib/local-time';
 
 const order = ['queued', 'preparing', 'ready'] as const;
@@ -13,6 +14,7 @@ export const barButton =
   'min-h-18 border-surface bg-surface px-3 text-[1em] leading-tight font-bold xl:px-5';
 
 interface KitchenBarProps {
+  connection: Connection;
   counts: Record<(typeof order)[number], number>;
   hidden: { older: number; newer: number };
   onScroll: (direction: -1 | 1) => void;
@@ -23,6 +25,7 @@ interface KitchenBarProps {
 }
 
 export function KitchenBar({
+  connection,
   counts,
   hidden,
   onScroll,
@@ -32,9 +35,9 @@ export function KitchenBar({
 }: KitchenBarProps) {
   const t = useTranslations('Kitchen');
   const format = useFormatter();
-  const { employee, lock, connection } = useStaff();
+  const { employee, lock } = useStaff();
   const isOnline = !('since' in connection);
-  const Connection = isOnline ? Wifi : WifiOff;
+  const Icon = isOnline ? Wifi : WifiOff;
 
   return (
     <header className="contents text-[1rem] font-semibold font-stretch-[85%] tabular-nums md:flex md:h-22 md:shrink-0 md:items-center md:gap-x-3 md:px-4 xl:gap-x-6 xl:px-6 xl:text-[1.5rem] min-[90rem]:text-[1.75rem]">
@@ -84,7 +87,7 @@ export function KitchenBar({
           <span className="truncate">{employee.name}</span>
         </Button>
         <p className="flex shrink-0 items-center gap-2 text-on-bg-muted">
-          <Connection aria-hidden className="size-[1.1em]" />
+          <Icon aria-hidden className="size-[1.1em]" />
           <span className="max-xl:sr-only">
             {t(isOnline ? connection.state : 'offline')}
           </span>

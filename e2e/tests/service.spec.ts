@@ -25,7 +25,7 @@ async function seatWalkIn(page: Page) {
   return label[1]!;
 }
 
-async function order(page: Page, open: string) {
+async function fillOrder(page: Page, open: string) {
   const dialog = page.getByRole('dialog');
   await press(page.getByRole('button', { name: open }), dialog);
   const dish = dialog
@@ -38,8 +38,25 @@ async function order(page: Page, open: string) {
   const review = dialog.getByRole('button', { name: 'Review the order' });
   if (await review.isVisible()) await review.click();
   await dialog.getByLabel('Note for the kitchen').fill('no onions');
+}
+
+async function order(page: Page, open: string) {
+  await fillOrder(page, open);
+  const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Send to the kitchen' }).click();
   await expect(dialog).toBeHidden();
+}
+
+async function payByCard(page: Page, label: string) {
+  await page.getByRole('button', { name: 'Guests want to pay' }).click();
+  await page.getByRole('link', { name: 'Cashier' }).click();
+  await page
+    .getByRole('button', { name: new RegExp(`^Table ${label}\\b`) })
+    .click();
+  await expectNoViolations(page);
+  await page.getByRole('button', { name: 'Paid by card' }).click();
+  await page.getByRole('button', { name: 'Close the bill' }).click();
+  await expect(page.getByRole('heading', { name: 'Open bills' })).toBeFocused();
 }
 
 /** Going offline leaves a websocket that is already open alone, so this closes it too. */
@@ -118,15 +135,7 @@ test('the kitchen gets an order that was sent while it had no connection', async
   await expect(page.getByText(/^Served/)).toHaveCount(2);
   await expectNoViolations(page);
 
-  await page.getByRole('button', { name: 'Guests want to pay' }).click();
-  await page.getByRole('link', { name: 'Cashier' }).click();
-  await page
-    .getByRole('button', { name: new RegExp(`^Table ${label}\\b`) })
-    .click();
-  await expectNoViolations(page);
-  await page.getByRole('button', { name: 'Paid by card' }).click();
-  await page.getByRole('button', { name: 'Close the bill' }).click();
-  await expect(page.getByRole('heading', { name: 'Open bills' })).toBeFocused();
+  await payByCard(page, label);
 });
 
 test('a kiosk works only for the person with the PIN', async ({
@@ -152,4 +161,38 @@ test('a stranger sees no staff screen', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'For the restaurant’s staff' }),
   ).toBeVisible();
+});
+
+test('an order whose answer got lost is cooked once', async ({
+  page,
+  kiosk,
+}) => {
+  await page.goto(staffPage('floor'));
+  await enterPin(page, kiosk.pin);
+  const label = await seatWalkIn(page);
+
+  let isLost = true;
+  await page.route('**/tickets', async (route) => {
+    const response = await route.fetch();
+    if (isLost) return route.abort();
+    return route.fulfill({ response });
+  });
+  const dialog = page.getByRole('dialog');
+  await fillOrder(page, 'Take order');
+  await dialog.getByRole('button', { name: 'Send to the kitchen' }).click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+
+  isLost = false;
+  await press(
+    page.getByRole('button', { name: /^Take (another )?order$/ }),
+    dialog,
+  );
+  const review = dialog.getByRole('button', { name: 'Review the order' });
+  if (await review.isVisible()) await review.click();
+  await dialog.getByRole('button', { name: 'Send to the kitchen' }).click();
+  await expect(page.getByText('Round 1 is in the kitchen.')).toBeVisible();
+  await expect(page.getByText(/^Queued/)).toHaveCount(1);
+  await payByCard(page, label);
 });

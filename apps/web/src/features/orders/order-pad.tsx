@@ -4,11 +4,16 @@ import {
   type NewOrder,
   translate,
 } from '@smartdine/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { ArrowLeft, Trash2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Dialog as Primitive } from 'radix-ui';
-import { useRef, useState } from 'react';
+import { type RefObject, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, Input } from '@/components/ui/field';
@@ -22,6 +27,8 @@ import { getMenu, placeOrder } from '@/lib/api/generated';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/money';
 
+const mutationKey = ['order'];
+const timeoutMs = 15_000;
 const maxQuantity = 50;
 const maxNote = 200;
 
@@ -33,9 +40,17 @@ export interface DraftLine {
   hasAllergy: boolean;
 }
 
+/** One try to send an order. The same order sent again keeps its key, so it cooks once. */
+export interface Attempt {
+  order: string;
+  key: string;
+}
+
 interface OrderPadProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
+  /** By bill. Outlives the pad, because the order can be sent again after closing it. */
+  attemptsRef: RefObject<Record<string, Attempt>>;
   tabId: string;
   table: string;
   currency: Currency;
@@ -45,11 +60,15 @@ interface OrderPadProps {
 }
 
 /** Fills the screen: the menu, and next to it the order until it is sent to the kitchen. */
-export function OrderPad({ open, onOpenChange, ...order }: OrderPadProps) {
+export function OrderPad({ open, onClose, ...order }: OrderPadProps) {
   const t = useTranslations('Orders.pad');
+  const isSending = useIsMutating({ mutationKey }) > 0;
+  const close = () => {
+    if (!isSending) onClose();
+  };
 
   return (
-    <Primitive.Root open={open} onOpenChange={onOpenChange}>
+    <Primitive.Root open={open} onOpenChange={close}>
       <Primitive.Portal>
         <Primitive.Content
           aria-describedby={undefined}
@@ -60,12 +79,16 @@ export function OrderPad({ open, onOpenChange, ...order }: OrderPadProps) {
               {t('title', { label: order.table })}
             </Primitive.Title>
             <Primitive.Close asChild>
-              <IconButton label={t('close')} className="-mr-3">
+              <IconButton
+                label={t('close')}
+                className="-mr-3"
+                disabled={isSending}
+              >
                 <X aria-hidden size={24} strokeWidth={1.75} />
               </IconButton>
             </Primitive.Close>
           </header>
-          <Order {...order} onClose={() => onOpenChange(false)} />
+          <Order {...order} onClose={onClose} />
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>
@@ -73,22 +96,20 @@ export function OrderPad({ open, onOpenChange, ...order }: OrderPadProps) {
 }
 
 function Order({
+  attemptsRef,
   tabId,
   currency,
   lines,
   onChange,
   onSent,
   onClose,
-}: Omit<OrderPadProps, 'open' | 'onOpenChange' | 'table'> & {
-  onClose: () => void;
-}) {
+}: Omit<OrderPadProps, 'open' | 'table'>) {
   const t = useTranslations('Orders.pad');
   const problems = useTranslations('Manage.problems');
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { restaurantId, ask } = useStaff();
   const [isReviewing, setReviewing] = useState(false);
-  const attempt = useRef({ order: '', key: '' });
 
   const count = lines.reduce((sum, { quantity }) => sum + quantity, 0);
   const amount = lines.reduce(
@@ -98,24 +119,26 @@ function Order({
   const total = formatMoney({ amount, currency }, locale);
 
   const sending = useMutation({
+    mutationKey,
     mutationFn: (body: NewOrder) => {
       // The same order sent again after a lost answer must not cook twice
       const order = JSON.stringify(body);
-      if (attempt.current.order !== order) {
-        attempt.current = { order, key: crypto.randomUUID() };
-      }
+      const last = attemptsRef.current[tabId];
+      const key = last?.order === order ? last.key : crypto.randomUUID();
+      attemptsRef.current[tabId] = { order, key };
       return ask(
         placeOrder({
           client: api,
           path: { restaurantId },
-          headers: { 'Idempotency-Key': attempt.current.key },
+          headers: { 'Idempotency-Key': key },
           body,
+          signal: AbortSignal.timeout(timeoutMs),
         }),
       );
     },
     networkMode: 'always',
     onSuccess: ({ round }) => {
-      attempt.current = { order: '', key: '' };
+      delete attemptsRef.current[tabId];
       onChange([]);
       onSent(round);
       onClose();
@@ -154,6 +177,7 @@ function Order({
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <div
+        inert={sending.isPending}
         className={cn(
           'min-h-0 flex-1 overflow-y-auto p-4',
           isReviewing && 'max-md:hidden',
@@ -170,6 +194,7 @@ function Order({
         )}
       >
         <div
+          inert={sending.isPending}
           className={cn(
             'min-h-0 flex-1 overflow-y-auto p-4',
             !isReviewing && 'max-md:hidden',

@@ -15,8 +15,8 @@ export type Connection =
   | { state: 'lost' | 'paused'; since: Date };
 
 interface LiveOptions {
-  /** What the server checks: a membership at this restaurant. */
-  auth: { restaurantId: string };
+  /** What the server checks: a membership at the restaurant, or the token of a table. */
+  auth: { restaurantId: string } | { tableToken: string };
   /** The queries that each event makes outdated. */
   outdates: Record<LiveEvent, QueryKey[]>;
   idleMinutes?: number;
@@ -28,7 +28,7 @@ interface LiveOptions {
  * so everything is also loaded after each connect.
  */
 export function useLive({
-  auth: { restaurantId },
+  auth,
   outdates,
   idleMinutes: limit = idleMinutes,
   onRefused,
@@ -37,6 +37,7 @@ export function useLive({
   const [connection, setConnection] = useState<Connection>({
     state: 'connecting',
   });
+  const identity = JSON.stringify(auth);
   const resume = useRef(() => {});
   const refuse = useEffectEvent(onRefused);
   const reload = useEffectEvent((events: LiveEvent[]) => {
@@ -53,7 +54,7 @@ export function useLive({
       path: '/api/socket.io',
       addTrailingSlash: false,
       transports: ['websocket'],
-      auth: { restaurantId },
+      auth: JSON.parse(identity) as LiveOptions['auth'],
       forceNew: true,
     });
     let lostAt: Date | undefined;
@@ -141,7 +142,7 @@ export function useLive({
       for (const timer of Object.values(timers)) clearTimeout(timer);
       socket.disconnect();
     };
-  }, [restaurantId]);
+  }, [identity]);
 
   return { connection, resume: () => resume.current() };
 }

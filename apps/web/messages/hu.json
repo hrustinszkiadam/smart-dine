@@ -785,11 +785,54 @@
       "more": "Eggyel több",
       "remove": "{name} eltávolítása",
       "note": "Megjegyzés a konyhának",
-      "allergy": "A vendég allergiás"
+      "allergy": "A vendég allergiás",
+      "contains": "Allergének: {list}",
+      "ownAllergy": "Allergiás vagyok"
     }
   },
   "SignIn": {
     "with": "Folytatás ezzel: {provider}",
     "failed": "Nem sikerült a belépés. Próbáld újra."
+  },
+  "TableCode": {
+    "show": "Rendelés telefonról",
+    "title": "Rendelés telefonról: {label}. asztal",
+    "text": "A vendégek a kamerájukkal nyitják meg a kódot, és máris látják az étlapot meg a számlájukat. A számla lezárásáig működik.",
+    "label": "Az asztal QR-kódja",
+    "open": "Megnyitás ezen az eszközön",
+    "close": "Bezárás",
+    "retry": "Újra"
+  },
+  "TableOrder": {
+    "pageTitle": "Rendelés az asztaltól",
+    "loading": "Az asztalod betöltése…",
+    "table": "{label}. asztal",
+    "menu": "Étlap",
+    "sent": "Rendeléseid",
+    "nothingSent": "Még nem rendeltél semmit. Válassz az étlapról, és a konyha azonnal megkapja.",
+    "round": "{round, number}. rendelés",
+    "status": {
+      "queued": "A konyha megkapta",
+      "preparing": "Készül",
+      "ready": "Kész, mindjárt viszik",
+      "served": "Kihozták",
+      "voided": "Törölve"
+    },
+    "offline": "Nincs élő kapcsolat. Lehet, hogy nem a rendeléseid legfrissebb állapotát látod.",
+    "paying": "Már kérted a számlát, ezért a konyha nem vesz fel új rendelést. Szólj a személyzetnek, ha mégis kérnél valamit.",
+    "closed": {
+      "title": "Ez a kód már nem működik",
+      "text": "Lezárták a hozzá tartozó számlát, vagy hiányos a cím. Ha rendelnél, kérj új kódot a személyzettől."
+    },
+    "failed": {
+      "title": "Nem sikerült betölteni az asztalodat",
+      "text": "Nézd meg a kapcsolatot, és próbáld újra.",
+      "retry": "Újra"
+    },
+    "problem": {
+      "itemUnavailable": "A rendelésedből valami épp elfogyott. Vedd ki, és küldd el a többit.",
+      "rateLimited": "Túl sok kérés érkezett. Próbáld újra egy perc múlva.",
+      "failed": "Lehet, hogy nem ment át a rendelésed. Nézd meg a kapcsolatot, és küldd el újra: nem készül el kétszer."
+    }
   }
 }

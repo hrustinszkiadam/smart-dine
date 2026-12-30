@@ -90,16 +90,6 @@ function BillLine({ item, canVoid }: { item: BillItem; canVoid: boolean }) {
   );
 }
 
-export function BillTotal({ tab }: { tab: Tab }) {
-  const t = useTranslations('Orders');
-  return (
-    <p className="flex justify-between gap-4 type-title tabular-nums">
-      <span>{t('total')}</span>
-      <span>{formatMoney(tab.total, useLocale())}</span>
-    </p>
-  );
-}
-
 const methods = ['card', 'cash'] as const;
 
 /** Closing can't be undone, so each button asks once more, with the total. */

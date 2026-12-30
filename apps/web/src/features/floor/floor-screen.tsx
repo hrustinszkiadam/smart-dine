@@ -8,11 +8,8 @@ import { Notice } from '@/components/ui/notice';
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/tabs';
 import { FloorPlan } from '@/features/floor-plan/floor-plan';
 import { TableList } from '@/features/floor-plan/table-list';
-import {
-  type Attempt,
-  type DraftLine,
-  OrderPad,
-} from '@/features/orders/order-pad';
+import type { Attempt, DraftLine } from '@/features/orders/order-form';
+import { OrderPad } from '@/features/orders/order-pad';
 import { ManageBar } from '@/features/staff/manage-bar';
 import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
 import { useLockWhenIdle } from '@/features/staff/use-lock-when-idle';

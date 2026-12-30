@@ -12,12 +12,8 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatusTag } from '@/components/ui/status-tag';
 import { Stepper } from '@/components/ui/stepper';
-import {
-  Bill,
-  BillTotal,
-  isUnused,
-  PaymentButtons,
-} from '@/features/orders/bill';
+import { Bill, isUnused, PaymentButtons } from '@/features/orders/bill';
+import { BillTotal } from '@/features/orders/bill-total';
 import {
   type ServiceAction,
   serviceProblem,
@@ -25,6 +21,7 @@ import {
 } from '@/features/staff/use-service-action';
 import { localTime } from '@/lib/local-time';
 import { minutesSince, type TableState } from './floor-state';
+import { TableCode } from './table-code';
 
 /** A second tap this soon was meant for the button that was there before. */
 const REPEAT_GUARD_MS = 600;
@@ -212,6 +209,7 @@ export function TableDetails({
             () => onAction({ type: 'close', tabId, total: 0 }),
             'quiet',
           )}
+          <TableCode tabId={tabId} label={table.label} />
         </>
       );
     }
@@ -233,6 +231,7 @@ export function TableDetails({
           onAction({ type: 'askBill', tabId }),
         )}
         {button(t('actions.orderMore'), onOrder, 'quiet')}
+        <TableCode tabId={tabId} label={table.label} />
       </>
     );
   };

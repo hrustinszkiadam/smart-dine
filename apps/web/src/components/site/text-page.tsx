@@ -27,14 +27,19 @@ export function TextPage({
 }
 
 export function TextSection({
+  id,
   title,
   children,
 }: {
+  id?: string;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <section className="grid grid-cols-1 gap-3 py-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
+    <section
+      id={id}
+      className="grid grid-cols-1 gap-3 py-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12"
+    >
       <h2 className="type-title">{title}</h2>
       <div className="flex max-w-[65ch] flex-col items-start gap-3">
         {children}

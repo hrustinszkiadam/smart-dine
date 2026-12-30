@@ -1,7 +1,7 @@
 {
   "Metadata": {
-    "title": "SmartDine: see the room before you go",
-    "description": "Browse restaurants by their real floor plan, menu, prices and opening hours.",
+    "title": "SmartDine: choose the exact table you’ll sit at",
+    "description": "Browse restaurants by their real floor plan, menu and prices, and reserve the table you like.",
     "template": "%s | SmartDine"
   },
   "Breadcrumbs": {
@@ -57,11 +57,9 @@
       "illustrationLead": "This picture shows how a restaurant will work with SmartDine. The guests and orders are made up, and these screens aren’t live yet."
     },
     "welcome": {
-      "headline": "See the room before you go",
-      "lead": "Every restaurant here shows its floor plan, so you know where the windows, the bar and the quiet corners are. Read the menu, compare prices and check who is open.",
       "tables": "{count, plural, one {# table} other {# tables}}, the largest for {max} people",
-      "visit": "See the restaurant",
-      "planLabel": "Floor plan of {name}"
+      "planLabel": "Floor plan of {name}",
+      "reserve": "Reserve a table here"
     },
     "featured": {
       "title": "A few places to start with",
@@ -355,11 +353,11 @@
     "note": "SmartDine is a portfolio project. The restaurants are made up, and so are their addresses and phone numbers.",
     "menu": "Menu",
     "placeholder": {
-      "signIn": "Signing in is not built yet. You can reserve and try the demo without an account.",
       "privacy": "The privacy notice is not written yet. This mockup sends and stores none of what you enter.",
       "about": "SmartDine is a portfolio project about booking, ordering and running a restaurant. A longer description is coming.",
       "back": "Back to the home page"
-    }
+    },
+    "reservations": "My reservations"
   },
   "Booking": {
     "title": "Reserve a table",
@@ -422,13 +420,16 @@
       "phone": "Phone",
       "phoneError": "Enter a phone number with at least 8 digits.",
       "note": "Note (optional)",
-      "noteHint": "Allergies, a high chair, a birthday"
+      "noteHint": "Allergies, a high chair, a birthday",
+      "holdEnded": "We no longer hold this table, but you can still reserve it if nobody else has.",
+      "privacy": "What we do with your details"
     },
     "reserve": "Reserve {label, select, other {table}} {label} for {time}",
     "taken": {
       "title": "Someone else just took table {label} for {time}.",
       "kept": "Your details are saved. Pick another one:",
-      "option": "Table {label} at {time}"
+      "option": "Table {label} at {time}",
+      "keptOnly": "Your details are saved. Pick another table or time."
     },
     "confirmation": {
       "title": "Your table is booked",
@@ -439,7 +440,21 @@
       "name": "Name",
       "plan": "Table {label} on the floor plan: {place}",
       "calendar": "Add to calendar",
-      "event": "{name}, table {label}"
+      "event": "{name}, table {label}",
+      "mine": "See my reservations"
+    },
+    "pageTitle": "Reserve a table at {name}",
+    "times": {
+      "loading": "Looking for free times",
+      "failed": "The free times couldn’t be loaded.",
+      "retry": "Try again",
+      "none": "There is no free table on this day. Try another day or a smaller party."
+    },
+    "problem": {
+      "notBookable": "This time can no longer be reserved. Choose another one.",
+      "ended": "We no longer hold this table for you. Choose a table again.",
+      "rateLimited": "Too many tries in a short time. Wait a minute, then try again.",
+      "failed": "That didn’t work. Check your connection and try again."
     }
   },
   "Restaurants": {
@@ -553,7 +568,8 @@
     "roomText": "{count, plural, one {# table} other {# tables}}, the largest for {max} people. The number on a table is its name, so you can ask for it.",
     "planLabel": "Floor plan of {name}",
     "dayPair": "{from} and {to}",
-    "shareImageAlt": "{name} and its floor plan"
+    "shareImageAlt": "{name} and its floor plan",
+    "reserve": "Reserve a table"
   },
   "Allergens": {
     "celery": "celery",
@@ -581,7 +597,7 @@
     },
     "today": {
       "title": "What works today",
-      "text": "You can browse restaurants by city and cuisine, read their menus, check when they are open and look at their floor plans, in English and Hungarian. Booking, ordering by phone and the screens for staff come next."
+      "text": "You can browse restaurants by city and cuisine, read their menus, look at their floor plans and reserve a table on them, in English and Hungarian. Ordering by phone and the screens for staff come next."
     },
     "built": {
       "title": "How it is built",
@@ -594,13 +610,14 @@
   },
   "Privacy": {
     "title": "Privacy",
-    "description": "SmartDine has no accounts, analytics or ads. This page lists its two cookies and the services it runs on.",
-    "lead": "In short: there are no accounts, no analytics and no ads here. SmartDine’s database holds nothing about you.",
+    "description": "What SmartDine stores when you reserve a table, for how long, and the services it runs on. There are no analytics and no ads.",
+    "lead": "In short: we store what a reservation needs, delete it soon after, and show no ads or analytics.",
     "cookies": {
-      "title": "Two cookies",
-      "text": "Each one is set only when you choose something in the menu, and lasts a year. They hold nothing but that choice, so there is no consent banner. You can delete them in your browser at any time.",
+      "title": "Three cookies",
+      "text": "The first two are set only when you choose something in the menu, and last a year. The third is set when you reserve or sign in, and lasts 30 days. The site needs all of them to do what you asked for, so there is no consent banner. You can delete them in your browser at any time.",
       "locale": "The language you chose: English or Hungarian.",
-      "theme": "The theme you chose: light, dark or the same as your device."
+      "theme": "The theme you chose: light, dark or the same as your device.",
+      "session": "Shows that the reservations are yours. Its full name starts with “smartdine” or “__Secure-smartdine”. While you sign in with Google or GitHub, a second one with the same start is set for a few minutes."
     },
     "search": {
       "title": "Searches",
@@ -609,17 +626,79 @@
     "services": {
       "title": "Who runs the servers",
       "vercel": "Hosts the website and the API. Like any host, it sees your IP address and the pages you ask for, and keeps logs for a limited time.",
-      "neon": "Hosts the database. For now it holds only the made-up restaurants.",
-      "upstash": "Runs a Redis store that the servers use to talk to each other. It holds nothing about visitors."
+      "neon": "Hosts the database, with the reservations and accounts described above.",
+      "upstash": "Runs a Redis store. It counts requests per IP address for a few minutes, so that nobody can flood the site.",
+      "google": "Google and GitHub learn that you use SmartDine only if you sign in with them."
     },
     "links": {
       "title": "Links to other sites",
       "text": "The map link opens Apple Maps on Apple devices and Google Maps on others, and the code link leads to GitHub. Their own privacy rules apply there. Nothing is loaded from them until you follow a link."
     },
     "changes": {
-      "title": "What will change",
-      "text": "Accounts and bookings are planned. This page will describe them before they start.",
+      "title": "Changes",
       "updated": "Last updated on {date}"
+    },
+    "bookings": {
+      "title": "Reservations",
+      "text": "When you reserve a table, we store your name, email address, phone number and note with the reservation. They are there for the restaurant you reserve at. The restaurants here are made up, so nobody will call or write to you.",
+      "retention": "Your name and contact details are removed from a reservation 30 days after it. The table, the time and the number of guests stay, but nothing in them points to you.",
+      "draft": "While you fill in the form, your browser keeps what you typed until you close the tab. It reaches us only when you reserve."
+    },
+    "accounts": {
+      "title": "Accounts",
+      "text": "You can reserve without signing in. We then create an account with no name or address that only your browser can open. If you sign in with Google or GitHub, we get your name, email address and profile picture from them, and nothing that would let us use your account there.",
+      "delete": "You can delete either kind on the <link>My reservations</link> page. This cancels your upcoming reservations and removes your details from past ones. We keep an account until you delete it. One without a sign-in is deleted once its cookie has expired and its last reservation is over."
+    }
+  },
+  "MyReservations": {
+    "title": "My reservations",
+    "loading": "Loading your reservations",
+    "failed": "Your reservations couldn’t be loaded.",
+    "retry": "Try again",
+    "none": "There are no reservations in this browser yet. You don’t need an account to reserve a table.",
+    "noneUpcoming": "You have no upcoming reservations.",
+    "find": "Find a restaurant",
+    "upcoming": "Upcoming",
+    "past": "Past and cancelled",
+    "more": "Show more",
+    "when": "{day} at {time}",
+    "facts": "{guests, plural, one {# person} other {# people}} · Table {label}",
+    "status": {
+      "cancelled": "Cancelled",
+      "no_show": "Missed"
+    },
+    "cancel": {
+      "open": "Cancel",
+      "label": "Cancel: {name}, {day}",
+      "title": "Cancel this reservation?",
+      "text": "{name}, {day} at {time}. Someone else can take the table after this.",
+      "confirm": "Cancel the reservation",
+      "keep": "Keep it",
+      "failed": "The reservation couldn’t be cancelled. Try again in a minute."
+    },
+    "signIn": {
+      "title": "Reserved with an account?",
+      "text": "Sign in to see the reservations you made on another device.",
+      "with": "Continue with {provider}",
+      "failed": "Signing in didn’t work. Please try again."
+    },
+    "account": {
+      "title": "Your details",
+      "keep": "Keep them",
+      "signOut": "Sign out",
+      "failed": "That didn’t work. Try again in a minute.",
+      "deleteText": "This cancels your upcoming reservations and removes your name, email, phone number and notes from past ones. It can’t be undone.",
+      "guest": {
+        "text": "You reserved without an account, so only this browser can open these reservations. If you delete its cookies, you won’t see them here again.",
+        "signIn": "Sign in to keep them and open them on your other devices.",
+        "delete": "Delete my details",
+        "deleteTitle": "Delete your details?"
+      },
+      "user": {
+        "text": "Signed in as {name}, {email}.",
+        "delete": "Delete my account",
+        "deleteTitle": "Delete your account?"
+      }
     }
   }
 }

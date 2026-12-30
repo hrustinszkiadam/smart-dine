@@ -489,5 +489,3 @@ export const sampleTickets: SampleTicket[] = [
     ],
   },
 ];
-
-export const sampleVenueAddress = 'Füstös köz 4, 1074 Budapest';

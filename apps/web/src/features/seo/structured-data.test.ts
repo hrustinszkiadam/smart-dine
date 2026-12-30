@@ -91,10 +91,10 @@ describe('restaurantData', () => {
     });
   });
 
-  it('claims neither bookings nor reviews, which do not exist', () => {
+  it('links to the booking page and claims no reviews, which do not exist', () => {
     const data = restaurantData(restaurant, menu, 'en');
-    expect(data.acceptsReservations).toBe(false);
-    expect(data).not.toHaveProperty('potentialAction');
+    expect(data.acceptsReservations).toBe(true);
+    expect(data.potentialAction.target.urlTemplate).toBe(`${data.url}/book`);
     expect(data).not.toHaveProperty('aggregateRating');
   });
 

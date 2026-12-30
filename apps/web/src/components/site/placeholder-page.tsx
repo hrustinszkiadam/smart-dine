@@ -10,7 +10,7 @@ export function PlaceholderPage({
   page,
   links,
 }: {
-  page: 'signIn' | 'privacy' | 'about';
+  page: 'privacy' | 'about';
   links: SiteHeaderLinks & { privacy: string; about: string };
 }) {
   const t = useTranslations('Site');

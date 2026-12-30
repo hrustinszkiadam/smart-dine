@@ -10,6 +10,7 @@ import {
 import { ApiExcludeController } from '@nestjs/swagger';
 import { Access } from '../auth/access.js';
 import { ENV, type Env } from '../config/env.js';
+import { OutboxService } from '../outbox/outbox.service.js';
 import { CleanupService } from './cleanup.service.js';
 
 @Access('public')
@@ -18,6 +19,7 @@ import { CleanupService } from './cleanup.service.js';
 export class MaintenanceController {
   constructor(
     private readonly cleanup: CleanupService,
+    private readonly outbox: OutboxService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -29,6 +31,7 @@ export class MaintenanceController {
     if (!secret || !isEqual(authorization, `Bearer ${secret}`)) {
       throw new UnauthorizedException();
     }
+    await this.outbox.process();
     await this.cleanup.run();
   }
 }

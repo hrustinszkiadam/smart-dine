@@ -36,9 +36,12 @@ import {
 } from 'drizzle-orm';
 import type { UserTenant } from '../auth/access.js';
 import { CodedException } from '../common/coded.exception.js';
+import { violates } from '../common/database-errors.js';
 import { DATABASE } from '../common/database.module.js';
+import { once } from '../common/once.js';
+import { lock, lockTable } from '../common/table-lock.js';
+import { OutboxService } from '../outbox/outbox.service.js';
 import { readHours } from '../restaurants/hours.js';
-import { once } from './idempotency.js';
 import {
   findReservation,
   selectReservations,
@@ -53,7 +56,10 @@ const hasNotStarted = gt(reservations.startsAt, sql`now()`);
 
 @Injectable()
 export class BookingsService {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly outbox: OutboxService,
+  ) {}
 
   availability(tenant: Tenant, restaurantId: string, date: string) {
     return withTenant(this.db, tenant, async (tx): Promise<Availability> => {
@@ -98,7 +104,8 @@ export class BookingsService {
         );
       });
     } catch (error) {
-      if (isOverlap(error)) throw new CodedException(409, 'TABLE_TAKEN');
+      if (violates(error, 'reservations_no_overlap'))
+        throw new CodedException(409, 'TABLE_TAKEN');
       throw error;
     }
   }
@@ -108,73 +115,82 @@ export class BookingsService {
     try {
       return await this.confirmOwn(tenant, id, details);
     } catch (error) {
-      if (isOverlap(error)) throw new CodedException(409, 'HOLD_EXPIRED');
+      if (violates(error, 'reservations_no_overlap'))
+        throw new CodedException(409, 'HOLD_EXPIRED');
       throw error;
     }
   }
 
   private confirmOwn(tenant: UserTenant, id: string, details: GuestDetails) {
-    return withTenant(this.db, tenant, async (tx): Promise<Reservation> => {
-      const current = await ownReservation(tx, tenant.userId, id);
+    return this.outbox.change(
+      tenant,
+      async (tx, tell): Promise<Reservation> => {
+        const current = await ownReservation(tx, tenant.userId, id);
 
-      // A hold that ran out is still good as long as nobody else took the table
-      await lock(tx, `table:${current.table.id}`);
-      await tx.execute(sql`SELECT expire_holds(${current.table.id})`);
-      const updated = await tx
-        .update(reservations)
-        .set({
-          status: 'confirmed',
-          holdExpiresAt: null,
-          confirmedAt: sql`coalesce(${reservations.confirmedAt}, now())`,
-          guestName: details.name,
-          guestEmail: details.email,
-          guestPhone: details.phone,
-          note: details.note,
-        })
-        .where(
-          and(
-            eq(reservations.id, id),
-            inArray(reservations.status, [
-              ...statusesBefore(reservationTransitions, 'confirmed'),
-              'confirmed',
-            ]),
-            hasNotStarted,
-          ),
-        )
-        .returning({ id: reservations.id });
-      const now = await ownReservation(tx, tenant.userId, id);
-      if (updated.length > 0 || now.status === 'confirmed') return now;
-      throw new CodedException(
-        409,
-        now.status === 'held' || now.status === 'expired'
-          ? 'HOLD_EXPIRED'
-          : 'WRONG_STATUS',
-      );
-    });
+        // A hold that ran out is still good as long as nobody else took the table
+        await lockTable(tx, current.table.id);
+        const [updated] = await tx
+          .update(reservations)
+          .set({
+            status: 'confirmed',
+            holdExpiresAt: null,
+            confirmedAt: sql`coalesce(${reservations.confirmedAt}, now())`,
+            guestName: details.name,
+            guestEmail: details.email,
+            guestPhone: details.phone,
+            note: details.note,
+          })
+          .where(
+            and(
+              eq(reservations.id, id),
+              inArray(reservations.status, [
+                ...statusesBefore(reservationTransitions, 'confirmed'),
+                'confirmed',
+              ]),
+              hasNotStarted,
+            ),
+          )
+          .returning({ restaurantId: reservations.restaurantId });
+        if (updated) await tell(updated.restaurantId, 'tables.changed');
+        const now = await ownReservation(tx, tenant.userId, id);
+        if (updated || now.status === 'confirmed') return now;
+        throw new CodedException(
+          409,
+          now.status === 'held' || now.status === 'expired'
+            ? 'HOLD_EXPIRED'
+            : 'WRONG_STATUS',
+        );
+      },
+    );
   }
 
   cancel(tenant: UserTenant, id: string) {
-    return withTenant(this.db, tenant, async (tx): Promise<Reservation> => {
-      await ownReservation(tx, tenant.userId, id);
-      await tx
-        .update(reservations)
-        .set({ status: 'cancelled', holdExpiresAt: null })
-        .where(
-          and(
-            eq(reservations.id, id),
-            inArray(
-              reservations.status,
-              statusesBefore(reservationTransitions, 'cancelled'),
+    return this.outbox.change(
+      tenant,
+      async (tx, tell): Promise<Reservation> => {
+        await ownReservation(tx, tenant.userId, id);
+        const [updated] = await tx
+          .update(reservations)
+          .set({ status: 'cancelled', holdExpiresAt: null })
+          .where(
+            and(
+              eq(reservations.id, id),
+              inArray(
+                reservations.status,
+                statusesBefore(reservationTransitions, 'cancelled'),
+              ),
+              hasNotStarted,
             ),
-            hasNotStarted,
-          ),
-        );
-      const now = await ownReservation(tx, tenant.userId, id);
-      if (now.status !== 'cancelled') {
-        throw new CodedException(409, 'WRONG_STATUS');
-      }
-      return now;
-    });
+          )
+          .returning({ restaurantId: reservations.restaurantId });
+        if (updated) await tell(updated.restaurantId, 'tables.changed');
+        const now = await ownReservation(tx, tenant.userId, id);
+        if (now.status !== 'cancelled') {
+          throw new CodedException(409, 'WRONG_STATUS');
+        }
+        return now;
+      },
+    );
   }
 
   listOwn(tenant: UserTenant, { when, cursor, limit }: ReservationQuery) {
@@ -362,20 +378,4 @@ async function ownReservation(tx: Transaction, userId: string, id: string) {
   const reservation = own && (await findReservation(tx, own.id));
   if (!reservation) throw new NotFoundException();
   return reservation;
-}
-
-async function lock(tx: Transaction, name: string) {
-  await tx.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${name}, 0))`,
-  );
-}
-
-function isOverlap(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  const { cause } = error;
-  return (
-    cause instanceof Error &&
-    'constraint' in cause &&
-    cause.constraint === 'reservations_no_overlap'
-  );
 }

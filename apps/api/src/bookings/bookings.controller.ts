@@ -2,7 +2,6 @@ import {
   Body,
   Controller,
   Get,
-  Headers,
   HttpCode,
   Param,
   Post,
@@ -11,7 +10,6 @@ import {
 } from '@nestjs/common';
 import {
   ApiCreatedResponse,
-  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -42,13 +40,13 @@ import {
   Limit,
   type UserTenant,
 } from '../auth/access.js';
-import { ValidationException } from '../common/validation.exception.js';
+import {
+  IdempotencyKey,
+  NeedsIdempotencyKey,
+} from '../common/idempotency-key.js';
 import { BookingsService } from './bookings.service.js';
 
 const id = { schema: z.uuid() };
-const idempotencyKeySchema = z.object({
-  'idempotency-key': z.string().regex(/^[\w-]{8,100}$/),
-});
 
 @ApiTags('bookings')
 @Controller()
@@ -73,28 +71,16 @@ export class BookingsController {
   @ApiOperation({
     summary: 'Hold a table while the guest enters their details',
   })
-  @ApiHeader({
-    name: 'Idempotency-Key',
-    required: true,
-    description: 'Send the same key when repeating the same request',
-    schema: { type: 'string', pattern: '^[\\w-]{8,100}$' },
-  })
+  @NeedsIdempotencyKey()
   @ApiCreatedResponse({ standardSchema: reservationSchema })
   @SerializeOptions({ schema: reservationSchema })
   holdTable(
     @CurrentTenant() tenant: UserTenant,
     @Param('id', id) restaurantId: string,
-    @Headers('idempotency-key') header: string | undefined,
+    @IdempotencyKey() key: string,
     @Body({ schema: newReservationSchema }) wanted: NewReservation,
   ): Promise<Reservation> {
-    const key = idempotencyKeySchema.safeParse({ 'idempotency-key': header });
-    if (!key.success) throw new ValidationException(key.error.issues);
-    return this.bookings.hold(
-      tenant,
-      restaurantId,
-      key.data['idempotency-key'],
-      wanted,
-    );
+    return this.bookings.hold(tenant, restaurantId, key, wanted);
   }
 
   @Post('reservations/:id/confirm')

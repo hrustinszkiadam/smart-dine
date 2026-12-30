@@ -1,6 +1,6 @@
 import type { IncomingMessage } from 'node:http';
 import { setTimeout } from 'node:timers/promises';
-import type { INestApplication } from '@nestjs/common';
+import { type INestApplication, Logger } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import type { Redis } from 'ioredis';
@@ -20,6 +20,24 @@ async function close(client: Redis): Promise<void> {
   client.disconnect();
 }
 
+const logger = new Logger('Realtime');
+
+/** Socket.IO doesn't wait for these commands, so a failure would otherwise end the process. */
+function createClient(url: string): Redis {
+  // A subscription made while Redis is down must wait, not fail.
+  const client = createRedisClient(url, { maxRetriesPerRequest: null });
+  const send = client.sendCommand.bind(client);
+  client.sendCommand = (command, stream) => {
+    if (/publish|subscribe/.test(command.name)) {
+      command.promise.catch((error: unknown) =>
+        logger.warn(`Live updates may be missing: ${String(error)}`),
+      );
+    }
+    return send(command, stream);
+  };
+  return client;
+}
+
 export class RedisIoAdapter extends IoAdapter {
   private readonly publisher: Redis;
   private readonly subscriber: Redis;
@@ -29,13 +47,8 @@ export class RedisIoAdapter extends IoAdapter {
     private readonly env: Env,
   ) {
     super(app);
-    // A subscription made while Redis is down must wait, not fail.
-    this.publisher = createRedisClient(env.REDIS_URL, {
-      maxRetriesPerRequest: null,
-    });
-    this.subscriber = createRedisClient(env.REDIS_URL, {
-      maxRetriesPerRequest: null,
-    });
+    this.publisher = createClient(env.REDIS_URL);
+    this.subscriber = createClient(env.REDIS_URL);
   }
 
   override createIOServer(

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { schema, type Transaction } from '@smartdine/db';
 import { and, eq } from 'drizzle-orm';
-import { CodedException } from '../common/coded.exception.js';
+import { CodedException } from './coded.exception.js';
 
 const { idempotencyKeys } = schema;
 

@@ -1,72 +1,51 @@
-import type { Arrival, TableVisit } from './types';
+import {
+  type Arrival,
+  type Floor,
+  type FloorTable,
+  reservedMinutes,
+  type Visit,
+} from '@smartdine/contracts';
 
-export interface FloorState {
-  visits: readonly TableVisit[];
-  arrivals: readonly Arrival[];
+const listedMinutes = 120;
+
+export interface TableState {
+  table: FloorTable;
+  status: 'free' | 'reserved' | 'seated' | 'paying';
+  visit?: Visit;
+  /** The next reservation of this table. */
+  arrival?: Arrival;
+  /** How long its guests have been missing. */
+  lateMinutes: number;
 }
 
-export type FloorAction =
-  | { type: 'seated'; guests: number }
-  | {
-      type:
-        | 'noShow'
-        | 'orderTaken'
-        | 'billClosed'
-        | 'cleared'
-        | 'paid'
-        | 'reopened';
-    };
-
-export const arrivalFor = (arrivals: readonly Arrival[], label: string) =>
-  arrivals.find((arrival) => arrival.table === label);
-
-function minutesOfDay(time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours! * 60 + minutes!;
+export function minutesSince(moment: string, now: Date) {
+  const minutes = (now.getTime() - Date.parse(moment)) / 60_000;
+  return Math.max(0, Math.floor(minutes));
 }
 
-export function minutesBetween(from: string, to: string) {
-  return minutesOfDay(to) - minutesOfDay(from);
-}
+const startsWithin = ({ startsAt }: Arrival, minutes: number, now: Date) =>
+  Date.parse(startsAt) - now.getTime() <= minutes * 60_000;
 
-/** The floor after `action` happened at the table `label` at `now` ("HH:mm"). */
-export function applyAction(
-  { visits, arrivals }: FloorState,
-  label: string,
-  action: FloorAction,
-  now: string,
-): FloorState {
-  const takesArrival =
-    action.type === 'noShow' ||
-    (action.type === 'seated' &&
-      visits.some((v) => v.label === label && v.status === 'reserved'));
-  const remaining = takesArrival
-    ? arrivals.filter(
-        (arrival) => arrival.id !== arrivalFor(arrivals, label)?.id,
-      )
-    : arrivals;
-
-  const next = (visit: TableVisit): TableVisit => {
-    switch (action.type) {
-      case 'seated':
-        return { label, status: 'seated', guests: action.guests, time: now };
-      case 'orderTaken':
-        return { ...visit, orderTakenAt: now };
-      case 'billClosed':
-        return { ...visit, status: 'paying', time: now };
-      case 'reopened':
-        return { ...visit, status: 'seated', time: now };
-      default:
-        return {
-          label,
-          status: 'free',
-          time: arrivalFor(remaining, label)?.time,
-        };
+export function tableStates(
+  { tables, visits, arrivals }: Pick<Floor, 'tables' | 'visits' | 'arrivals'>,
+  now: Date,
+): TableState[] {
+  return tables.map((table) => {
+    const visit = visits.find(({ tableId }) => tableId === table.id);
+    const arrival = arrivals.find(({ tableId }) => tableId === table.id);
+    const common = { table, visit, arrival, lateMinutes: 0 };
+    if (visit) {
+      const isPaying = visit.tab.status === 'paying';
+      return { ...common, status: isPaying ? 'paying' : 'seated' };
     }
-  };
-
-  return {
-    visits: visits.map((v) => (v.label === label ? next(v) : v)),
-    arrivals: remaining,
-  };
+    if (arrival && startsWithin(arrival, reservedMinutes, now)) {
+      const lateMinutes = minutesSince(arrival.startsAt, now);
+      return { ...common, status: 'reserved', lateMinutes };
+    }
+    return { ...common, status: 'free' };
+  });
 }
+
+/** Earliest first, so late guests lead the list. */
+export const expectedSoon = (arrivals: readonly Arrival[], now: Date) =>
+  arrivals.filter((arrival) => startsWithin(arrival, listedMinutes, now));

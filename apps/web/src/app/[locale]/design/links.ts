@@ -3,7 +3,6 @@ export const designLinks = {
   home: '/design/home',
   restaurants: '/design/home#restaurants',
   demoSection: '/design/home#demo',
-  demo: '/design/floor',
   booking: '/r/fustos-kanal/book',
   signIn: '/me/reservations',
   privacy: '/design/privacy',

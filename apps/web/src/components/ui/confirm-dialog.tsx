@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogClose } from '@/components/ui/dialog';
-import { Notice } from '@/components/ui/notice';
+import { Button } from './button';
+import { Dialog, DialogClose } from './dialog';
+import { Notice } from './notice';
 
 interface ConfirmDialogProps {
   trigger: ReactNode;
@@ -10,9 +10,10 @@ interface ConfirmDialogProps {
   description: string;
   confirmLabel: string;
   keepLabel: string;
-  failedText: string;
+  failedText: string | ((error: Error) => string);
+  variant?: 'destructive' | 'primary';
   onConfirm: () => Promise<unknown>;
-  onDone: () => unknown;
+  onDone?: () => unknown;
 }
 
 export function ConfirmDialog({
@@ -22,15 +23,17 @@ export function ConfirmDialog({
   confirmLabel,
   keepLabel,
   failedText,
+  variant = 'destructive',
   onConfirm,
   onDone,
 }: ConfirmDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const confirming = useMutation({
     mutationFn: onConfirm,
+    networkMode: 'always',
     onSuccess: () => {
       setIsOpen(false);
-      return onDone();
+      return onDone?.();
     },
   });
 
@@ -48,7 +51,9 @@ export function ConfirmDialog({
     >
       {confirming.isError && (
         <Notice tone="danger" role="alert">
-          {failedText}
+          {typeof failedText === 'string'
+            ? failedText
+            : failedText(confirming.error)}
         </Notice>
       )}
       <div className="flex flex-wrap justify-end gap-3">
@@ -56,7 +61,7 @@ export function ConfirmDialog({
           <Button variant="secondary">{keepLabel}</Button>
         </DialogClose>
         <Button
-          variant="destructive"
+          variant={variant}
           isLoading={confirming.isPending}
           onClick={() => confirming.mutate()}
         >

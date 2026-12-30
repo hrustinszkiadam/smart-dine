@@ -1,0 +1,173 @@
+'use client';
+
+import type { Floor, Visit } from '@smartdine/contracts';
+import { ArrowLeft } from 'lucide-react';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { StatusTag } from '@/components/ui/status-tag';
+import { minutesSince } from '@/features/floor/floor-state';
+import {
+  Bill,
+  BillTotal,
+  isUnused,
+  PaymentButtons,
+} from '@/features/orders/bill';
+import { ManageBar } from '@/features/staff/manage-bar';
+import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
+import { useLockWhenIdle } from '@/features/staff/use-lock-when-idle';
+import { useFloor } from '@/features/staff/use-service-action';
+import { cn } from '@/lib/cn';
+import { localTime } from '@/lib/local-time';
+import { formatMoney } from '@/lib/money';
+import { useNow } from '@/lib/use-now';
+
+export function CashierScreen() {
+  useLockWhenIdle();
+  const floor = useFloor();
+
+  if (floor.isPending) return <StaffLoading />;
+  if (!floor.data) {
+    return (
+      <LoadingFailed isRetrying={floor.isFetching} onRetry={floor.refetch} />
+    );
+  }
+  return <Bills floor={floor.data} />;
+}
+
+/** Those who asked for the bill first, the longest wait on top. */
+function inOrder(visits: readonly Visit[]) {
+  const [paying, open] = [
+    visits.filter(({ tab }) => tab.payingSince),
+    visits.filter(({ tab }) => !tab.payingSince),
+  ];
+  return [
+    ...paying.toSorted((a, b) =>
+      a.tab.payingSince!.localeCompare(b.tab.payingSince!),
+    ),
+    ...open,
+  ];
+}
+
+function Bills({ floor }: { floor: Floor }) {
+  const t = useTranslations('Cashier');
+  const service = useTranslations('Floor');
+  const locale = useLocale();
+  const format = useFormatter();
+  const now = useNow();
+  const [selectedId, setSelectedId] = useState<string>();
+  const { timeZone } = floor.restaurant;
+  const visits = inOrder(floor.visits);
+  const selected = visits.find(({ tab }) => tab.id === selectedId);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const isGone = Boolean(selectedId) && !selected;
+
+  // The button that closed the bill had the focus and left with it
+  useEffect(() => {
+    if (isGone) heading.current?.focus();
+  }, [isGone]);
+
+  const labelOf = ({ tableId }: Visit) =>
+    floor.tables.find(({ id }) => id === tableId)!.label;
+
+  return (
+    <div className="flex min-h-dvh flex-col md:h-dvh md:min-h-0">
+      <ManageBar view="cashier" now={now} timeZone={timeZone} />
+      <main className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <section
+          aria-labelledby="bills"
+          className={cn(
+            'min-h-0 flex-1 overflow-y-auto p-4',
+            selected && 'max-md:hidden',
+          )}
+        >
+          <h1
+            id="bills"
+            ref={heading}
+            tabIndex={-1}
+            className="type-heading outline-none"
+          >
+            {t('title')}
+          </h1>
+          {visits.length === 0 && (
+            <p className="mt-2 text-on-bg-muted">{t('none')}</p>
+          )}
+          <ul className="mt-4 grid gap-3 xl:grid-cols-2">
+            {visits.map((visit) => {
+              const { tab, guests } = visit;
+              const since = tab.payingSince ?? tab.openedAt;
+              return (
+                <li key={tab.id}>
+                  <button
+                    type="button"
+                    aria-pressed={tab.id === selectedId}
+                    onClick={() => setSelectedId(tab.id)}
+                    className="flex min-h-20 w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-md border-2 border-line bg-surface p-4 text-left text-ink tabular-nums transition-colors duration-200 hover:bg-sunken aria-pressed:border-ink"
+                  >
+                    <span className="flex-1 type-title">
+                      {service('tableShort', { label: labelOf(visit) })}
+                    </span>
+                    <span className="type-title">
+                      {formatMoney(tab.total, locale)}
+                    </span>
+                    <span className="flex w-full items-center justify-between gap-4 type-small text-muted">
+                      {service('guests', { count: guests })}
+                      <StatusTag status={tab.payingSince ? 'paying' : 'seated'}>
+                        {service(tab.payingSince ? 'billSince' : 'seatedFor', {
+                          count: minutesSince(since, now),
+                        })}
+                      </StatusTag>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <aside
+          className={cn(
+            'flex min-h-0 flex-col border-line bg-surface text-ink max-md:flex-1 md:w-90 md:border-l xl:w-105',
+            !selected && 'max-md:hidden',
+          )}
+        >
+          {selected ? (
+            <>
+              <div className="min-h-0 flex-1 overflow-y-auto p-4">
+                <Button
+                  variant="quiet"
+                  className="-ml-3 px-3 md:hidden"
+                  onClick={() => setSelectedId(undefined)}
+                >
+                  <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
+                  {t('back')}
+                </Button>
+                <h2 className="type-heading">
+                  {service('tableShort', { label: labelOf(selected) })}
+                </h2>
+                <p className="type-small text-muted tabular-nums">
+                  {service('guests', { count: selected.guests })} ·{' '}
+                  {service('seatedAt', {
+                    time: localTime(format, selected.tab.openedAt, timeZone),
+                  })}
+                </p>
+                <Bill tab={selected.tab} />
+              </div>
+              <div className="flex shrink-0 flex-col gap-3 border-t border-line p-4">
+                <BillTotal tab={selected.tab} />
+                {!isUnused(selected.tab) && (
+                  <PaymentButtons
+                    tab={selected.tab}
+                    table={labelOf(selected)}
+                  />
+                )}
+              </div>
+            </>
+          ) : (
+            <p className="p-4 text-muted">{t('choose')}</p>
+          )}
+        </aside>
+      </main>
+    </div>
+  );
+}

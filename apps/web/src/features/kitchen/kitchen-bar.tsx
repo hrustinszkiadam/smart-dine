@@ -1,10 +1,11 @@
-import { ChevronLeft, ChevronRight, Wifi, WifiOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, Wifi, WifiOff } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import type { TicketState } from './types';
+import { useStaff } from '@/features/staff/staff-context';
+import { localTime } from '@/lib/local-time';
 
-const order: TicketState[] = ['queued', 'preparing', 'ready'];
+const order = ['queued', 'preparing', 'ready'] as const;
 
 const figure = (chunks: ReactNode) => <b className="text-[1.25em]">{chunks}</b>;
 
@@ -12,12 +13,11 @@ export const barButton =
   'min-h-18 border-surface bg-surface px-3 text-[1em] leading-tight font-bold xl:px-5';
 
 interface KitchenBarProps {
-  counts: Record<TicketState, number>;
+  counts: Record<(typeof order)[number], number>;
   hidden: { older: number; newer: number };
   onScroll: (direction: -1 | 1) => void;
   now: Date;
   timeZone: string;
-  isOnline: boolean;
   /** Stands in the bar from md up and at the bottom of the screen below it. */
   undo: ReactNode;
 }
@@ -28,11 +28,12 @@ export function KitchenBar({
   onScroll,
   now,
   timeZone,
-  isOnline,
   undo,
 }: KitchenBarProps) {
   const t = useTranslations('Kitchen');
   const format = useFormatter();
+  const { employee, lock, connection } = useStaff();
+  const isOnline = connection.state === 'connected';
   const Connection = isOnline ? Wifi : WifiOff;
 
   return (
@@ -72,6 +73,16 @@ export function KitchenBar({
             <ChevronRight aria-hidden className="size-[1.2em] shrink-0" />
           </Button>
         )}
+        <Button
+          variant="quiet"
+          className="min-h-18 max-w-[8em] min-w-0 px-2 text-[1em] text-on-bg"
+          aria-label={t('lock', { name: employee.name })}
+          title={t('lock', { name: employee.name })}
+          onClick={lock}
+        >
+          <Lock aria-hidden className="size-[1em] shrink-0" />
+          <span className="truncate">{employee.name}</span>
+        </Button>
         <p className="flex shrink-0 items-center gap-2 text-on-bg-muted">
           <Connection aria-hidden className="size-[1.1em]" />
           <span className="max-xl:sr-only">
@@ -82,12 +93,7 @@ export function KitchenBar({
           dateTime={now.toISOString()}
           className="shrink-0 font-bold whitespace-nowrap md:text-[1.25em]"
         >
-          {format.dateTime(now, {
-            hour: '2-digit',
-            hourCycle: 'h23',
-            minute: '2-digit',
-            timeZone,
-          })}
+          {localTime(format, now, timeZone)}
         </time>
       </div>
     </header>

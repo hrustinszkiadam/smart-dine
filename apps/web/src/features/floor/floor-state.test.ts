@@ -1,32 +1,54 @@
+import type { Arrival, FloorTable, Visit } from '@smartdine/contracts';
 import { describe, expect, it } from 'vitest';
-import { applyAction, type FloorState } from './floor-state';
+import { expectedSoon, tableStates } from './floor-state';
 
-const floor: FloorState = {
-  visits: [{ label: '9', status: 'reserved', guests: 8, time: '18:30' }],
-  arrivals: [{ id: 'a', time: '18:30', name: 'A', guests: 8, table: '9' }],
-};
+const now = new Date('2027-03-05T18:00:00Z');
+const table = { id: 't1', label: '1', seats: 4 } as FloorTable;
 
-describe('applyAction', () => {
-  it('takes the arrival off the list when its party is seated', () => {
-    const next = applyAction(
-      floor,
-      '9',
-      { type: 'seated', guests: 8 },
-      '18:42',
-    );
-    expect(next.arrivals).toEqual([]);
-    expect(next.visits[0]).toMatchObject({ status: 'seated', time: '18:42' });
+const arrivalAt = (time: string): Arrival => ({
+  reservationId: time,
+  tableId: 't1',
+  startsAt: `2027-03-05T${time}:00.000Z`,
+  guests: 2,
+  name: 'Nagy Réka',
+  note: '',
+});
+
+const visit = (status: 'open' | 'paying') =>
+  ({ tableId: 't1', guests: 3, guestName: null, tab: { status } }) as Visit;
+
+const stateWith = (visits: Visit[], arrivals: Arrival[]) =>
+  tableStates({ tables: [table], visits, arrivals }, now)[0]!;
+
+describe('tableStates', () => {
+  it('reserves a table from half an hour before its guests arrive', () => {
+    expect(stateWith([], [arrivalAt('18:31')]).status).toBe('free');
+    expect(stateWith([], [arrivalAt('18:30')])).toMatchObject({
+      status: 'reserved',
+      lateMinutes: 0,
+    });
   });
 
-  it('keeps a later reservation when walk-ins are seated', () => {
-    const free: FloorState = {
-      ...floor,
-      visits: [{ label: '9', status: 'free', time: '18:30' }],
-    };
-    const next = applyAction(free, '9', { type: 'seated', guests: 2 }, '17:00');
-    expect(next.arrivals).toHaveLength(1);
+  it('counts how late the guests are', () => {
+    expect(stateWith([], [arrivalAt('17:48')]).lateMinutes).toBe(12);
+  });
+
+  it('shows the guests at a table before those who are still to come', () => {
+    const arrivals = [arrivalAt('18:10')];
+    expect(stateWith([visit('open')], arrivals)).toMatchObject({
+      status: 'seated',
+      arrival: arrivals[0],
+      lateMinutes: 0,
+    });
+    expect(stateWith([visit('paying')], arrivals).status).toBe('paying');
+  });
+});
+
+describe('expectedSoon', () => {
+  it('lists the next two hours and everyone who is late', () => {
+    const times = ['17:30', '20:00', '20:01'];
     expect(
-      applyAction(next, '9', { type: 'cleared' }, '18:00').visits[0],
-    ).toMatchObject({ status: 'free', time: '18:30' });
+      expectedSoon(times.map(arrivalAt), now).map((item) => item.reservationId),
+    ).toEqual(['17:30', '20:00']);
   });
 });

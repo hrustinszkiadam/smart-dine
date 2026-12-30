@@ -1,21 +1,20 @@
-import type { TableStatus } from '@smartdine/contracts';
 import { useTranslations } from 'next-intl';
 import { statusStyles } from '@/features/floor-plan/status';
 import { cn } from '@/lib/cn';
-import type { TableVisit } from './types';
+import type { TableState } from './floor-state';
 
 const statuses = ['free', 'reserved', 'seated', 'paying'] as const;
 
 /** The counts, which are also the plan's legend and filter it. */
 export function StatusFilters({
-  visits,
+  tables,
   active,
   onToggle,
   className,
 }: {
-  visits: readonly TableVisit[];
-  active?: TableStatus;
-  onToggle: (status: TableStatus) => void;
+  tables: readonly TableState[];
+  active?: TableState['status'];
+  onToggle: (status: TableState['status']) => void;
   className?: string;
 }) {
   const t = useTranslations('Floor');
@@ -46,7 +45,7 @@ export function StatusFilters({
             </span>
             <span className="min-w-0 leading-tight">
               <span className="block type-title tabular-nums">
-                {visits.filter((visit) => visit.status === status).length}
+                {tables.filter((item) => item.status === status).length}
               </span>
               <span className="block type-small text-muted">
                 {t(`status.${status}`)}

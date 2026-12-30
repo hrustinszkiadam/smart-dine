@@ -10,7 +10,7 @@ import { getCurrentUser } from '@/lib/api/browser';
 import { Account } from './account';
 import { ReservationList } from './reservation-list';
 import { ReservationsSkeleton } from './reservations-skeleton';
-import { SignIn } from './sign-in';
+import { SignIn } from '@/features/account/sign-in';
 
 export function MyReservations() {
   const t = useTranslations('MyReservations');
@@ -77,7 +77,7 @@ export function MyReservations() {
               <p className="max-w-[55ch] text-on-bg-muted">
                 {t('signIn.text')}
               </p>
-              <SignIn providers={providers} />
+              <SignIn providers={providers} returnTo="/me/reservations" />
             </section>
           )}
         </div>

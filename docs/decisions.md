@@ -134,7 +134,7 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 - A deposit is confirmed by Stripe's webhook, never by the page the guest returns to. The event's id is saved in the same transaction as its effect, so a repeated event does nothing.
 - Stripe is asked only between two transactions, so that no lock waits for it. If the answer gets lost, the hourly run asks Stripe about every payment that is still open after 45 minutes.
 - If a payment arrives after the table is gone or the bill is closed, the whole amount goes back. Refunds go through the outbox with a fixed idempotency key, so a retry never pays twice.
-- While a phone is on Stripe's page, the bill can't be changed or closed. The staff can stop the online payment and take cash or a card instead.
+- While a phone is on Stripe's page, the bill can't be changed or closed. The staff can stop the online payment and take cash or a card instead. No phone can pay then until they open the bill again, so that nobody pays twice.
 - A deposit comes off the bill. If it is more than the bill, closing the bill returns the rest. Canceling up to 24 hours before returns all of it, and after that the restaurant keeps it.
 
 ## Emails
@@ -146,7 +146,7 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 ## Waitlist
 
 - A guest waits for a day and a range of times. The first one in line gets a free table held for 15 minutes and an email, and each entry gets one offer.
-- Free tables are looked for when a reservation is canceled, when someone asks for free times and in the hourly run, because a hold that runs out sends no event.
+- Free tables are looked for when a reservation is canceled, when an offer runs out and in the hourly run. An ordinary hold that runs out sends no event, so its table may wait for the hourly run.
 
 ## Stand-ins for Stripe and Resend
 

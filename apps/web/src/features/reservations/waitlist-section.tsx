@@ -48,8 +48,9 @@ function Entry({
   const queryClient = useQueryClient();
   const { timeZone } = restaurant;
   const leaving = useMutation({
+    networkMode: 'always',
     mutationFn: () => answerOf(leaveWaitlist({ client: api, path: { id } })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['waitlist'] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['waitlist'] }),
   });
 
   return (

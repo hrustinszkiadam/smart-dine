@@ -1,7 +1,7 @@
 import { isDepositReturned, type Reservation } from '@smartdine/contracts';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { formatMoney } from '@/lib/money';
+import { useNow } from '@/lib/use-now';
 
 export function DepositStatus({ deposit }: Pick<Reservation, 'deposit'>) {
   const t = useTranslations('Payments.status');
@@ -19,7 +19,7 @@ export function useDepositRule({
 }: Pick<Reservation, 'deposit' | 'startsAt'>) {
   const t = useTranslations('Payments.cancel');
   const locale = useLocale();
-  const [now] = useState(() => new Date());
+  const now = useNow();
   if (deposit?.status !== 'paid') return '';
   return t(isDepositReturned(new Date(startsAt), now) ? 'returned' : 'kept', {
     amount: formatMoney(deposit.amount, locale),

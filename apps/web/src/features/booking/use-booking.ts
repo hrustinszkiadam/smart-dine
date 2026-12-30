@@ -191,6 +191,7 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
   });
 
   const paying = useMutation({
+    networkMode: 'always',
     mutationFn: ({ reservationId }: Hold) =>
       answerOf(
         payDeposit({
@@ -200,7 +201,11 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
         }),
       ),
     onMutate: () => setProblem(undefined),
-    onSuccess: ({ url }) => window.location.assign(url),
+    onSuccess: ({ url }) => {
+      // The next reservation in this tab starts from the beginning
+      changeDraft({ step: 'party' });
+      window.location.assign(url);
+    },
     onError: (error, held) => handleFailure(error, lostOf(held)),
   });
 

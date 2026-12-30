@@ -691,9 +691,9 @@
       "title": "Milyen szolgáltatásokat használunk",
       "vercel": "Itt fut a weboldal és az API. Mint minden tárhelyszolgáltató, látja az IP-címedet és azt, melyik oldalt kérted le, és korlátozott ideig naplózza is.",
       "neon": "Itt van az adatbázis a fent leírt foglalásokkal és fiókokkal.",
-      "upstash": "Egy Redis-tárat futtat. Néhány percig számolja az egy IP-címről érkező kéréseket, hogy senki ne tudja elárasztani az oldalt.",
+      "upstash": "Egy Redis-tárat futtat. Néhány percig számolja az egy IP-címről érkező kéréseket, hogy senki ne tudja elárasztani az oldalt, egy napig pedig azt, hogy egy címzett hány e-mailt kapott. Magát a címet itt nem tároljuk.",
       "google": "A Google csak akkor tudja meg, hogy a SmartDine-t használod, ha Google-fiókkal lépsz be.",
-      "stripe": "Teszt módban ez a fizetési oldal. Megkapja az összeget, az étterem nevét és amit ott beírsz.",
+      "stripe": "Teszt módban ez a fizetési oldal. Megkapja az összeget, az étterem nevét, számlánál az asztal számát, amit ott beírsz, és a linket, amely visszahoz a foglalásodhoz vagy az asztalodhoz.",
       "resend": "Ez küldi ki az e-mailjeinket, ezért megkapja az e-mail-címedet és a levél szövegét."
     },
     "links": {

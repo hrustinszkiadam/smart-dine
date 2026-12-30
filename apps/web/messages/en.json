@@ -691,9 +691,9 @@
       "title": "Services we use",
       "vercel": "Hosts the website and the API. Like any host, it sees your IP address and the pages you ask for, and keeps logs for a limited time.",
       "neon": "Hosts the database, with the reservations and accounts described above.",
-      "upstash": "Runs a Redis store. It counts requests per IP address for a few minutes, so that nobody can flood the site.",
+      "upstash": "Runs a Redis store. It counts requests per IP address for a few minutes, so that nobody can flood the site, and emails per recipient for a day. The address itself is not stored there.",
       "google": "Google learns that you use SmartDine only if you sign in with it.",
-      "stripe": "Runs the payment page in test mode. It gets the amount, the name of the restaurant and what you type there.",
+      "stripe": "Runs the payment page in test mode. It gets the amount, the name of the restaurant, the number of the table for a bill, what you type there, and the link that brings you back to your reservation or table.",
       "resend": "Sends our emails, so it gets your email address and the text of the email."
     },
     "links": {

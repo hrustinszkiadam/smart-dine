@@ -38,7 +38,7 @@
     },
     "demo": {
       "title": "Nézz be egy működő étterembe",
-      "lead": "Nézz körül a demóétteremben ({name}): a vendégek és a rendelések kitaláltak. Regisztráció nem kell, és valódi pénz sem mozog.",
+      "lead": "Nézz körül egy demóétteremben ({name}), kitalált vendégekkel és rendelésekkel. Regisztráció nem kell, és valódi pénz sem mozog.",
       "open": "Megnyitom a demót",
       "cashier": "A pénztáros",
       "cashierText": "Minden asztal állapota az alaprajzon",
@@ -52,9 +52,7 @@
       "ticketTable": "{table}. asztal",
       "round": "{round}. kör",
       "minutes": "{count} perc",
-      "guests": "{count, plural, one {# vendég} other {# vendég}}",
-      "illustrationTitle": "Egy rendelés, három képernyő",
-      "illustrationLead": "Ez az ábra azt mutatja, hogyan dolgozik majd egy étterem a SmartDine-nal. A vendégek és a rendelések kitaláltak, a képernyők pedig még nem élnek."
+      "guests": "{count, plural, one {# vendég} other {# vendég}}"
     },
     "welcome": {
       "tables": "{count, plural, one {# asztal} other {# asztal}}, a legnagyobb {max} személyes",
@@ -833,6 +831,80 @@
       "itemUnavailable": "A rendelésedből valami épp elfogyott. Vedd ki, és küldd el a többit.",
       "rateLimited": "Túl sok kérés érkezett. Próbáld újra egy perc múlva.",
       "failed": "Lehet, hogy nem ment át a rendelésed. Nézd meg a kapcsolatot, és küldd el újra: nem készül el kétszer."
+    }
+  },
+  "Demo": {
+    "title": "Demó",
+    "description": "Nyiss egy saját éttermet kitalált vendégekkel, és kövess végig egy rendelést a vendég telefonján, az alaprajzon és a konyhában. Regisztráció nélkül.",
+    "home": "A SmartDine főoldala",
+    "close": "Bezárás",
+    "start": {
+      "title": "Nézz be egy működő étterembe",
+      "lead": "Saját példányt kapsz a Füstös Kanálból, egy este közepén, három élő képernyőn. Foglalj asztalt és rendelj vendégként, aztán készítsd el a rendelést a konyhában.",
+      "open": "Megnyitom a demót",
+      "opening": "Terítjük az asztalokat…",
+      "private": "Regisztráció nem kell. Az éttermedet csak te látod, és 24 óra múlva töröljük."
+    },
+    "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra.",
+    "tooMany": "Rövid idő alatt több demót is nyitottál. Próbáld újra egy óra múlva.",
+    "busy": {
+      "text": "Most minden demóétterem foglalt. Próbáld újra néhány perc múlva, vagy nézd meg felvételről, hogyan működik.",
+      "retry": "Újra",
+      "recording": "Felvétel a demóról, hang nélkül"
+    },
+    "panel": {
+      "guest": "Vendég",
+      "floor": "Személyzet",
+      "kitchen": "Konyha"
+    },
+    "about": {
+      "guest": "Az alaprajzon foglal asztalt, aztán telefonról rendel.",
+      "floor": "Látja az összes asztal állapotát, felveszi a rendeléseket és lezárja a számlákat.",
+      "kitchen": "Azonnal megkapja a rendelést, és jelzi a vendégnek, ha elkészült."
+    },
+    "guest": {
+      "label": "Mit csinál a vendég",
+      "book": "Foglalás",
+      "table": "{label}. asztal"
+    },
+    "pins": "PIN-kódok a váltáshoz: {list}",
+    "kitchenHint": "A rendelések maguktól megjelennek",
+    "phone": {
+      "open": "Saját telefonnal",
+      "title": "Rendelj a saját telefonodról",
+      "text": "Olvasd be a kódot, és máris a(z) {label}. asztalnál ülsz. Amit elküldesz, megjelenik ezeken a képernyőkön."
+    },
+    "reset": {
+      "open": "Újrakezdés",
+      "title": "Újrakezded az estét?",
+      "text": "Friss éttermet kapsz, a mostani foglalásaidat és rendeléseidet pedig töröljük.",
+      "confirm": "Újrakezdem",
+      "keep": "Marad a mostani"
+    },
+    "guide": {
+      "label": "Útmutató",
+      "show": "Útmutató",
+      "hide": "Útmutató elrejtése",
+      "done": "Kész",
+      "about": "Hogyan épül",
+      "finished": "Ez volt egy rendelés útja az asztaltól a konyháig és vissza. Nézz körül: ültess le vendégeket, vegyél fel új rendelést, vagy zárj le egy számlát.",
+      "steps": {
+        "booked": {
+          "title": "Foglalj asztalt",
+          "text": "Vendégként foglalj asztalt mára, a legkorábbi időpontra. A személyzet képernyőjén azonnal megjelenik.",
+          "go": "A foglaláshoz"
+        },
+        "ordered": {
+          "title": "Küldj el egy rendelést",
+          "text": "Megérkeztél, a(z) {table}. asztalnál ülsz. Válassz valamit az étlapról, és küldd el a konyhának.",
+          "go": "Az asztalhoz ({table}.)"
+        },
+        "cooked": {
+          "title": "Készítsd el",
+          "text": "A konyhában a lista végén van a(z) {table}. asztal rendelése. Kezdd el, aztán jelöld késznek, és figyeld a vendég telefonját.",
+          "go": "A konyhába"
+        }
+      }
     }
   }
 }

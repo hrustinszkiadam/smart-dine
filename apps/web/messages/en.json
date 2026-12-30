@@ -52,9 +52,7 @@
       "ticketTable": "Table {table}",
       "round": "Round {round}",
       "minutes": "{count} min",
-      "guests": "{count, plural, one {# guest} other {# guests}}",
-      "illustrationTitle": "One order, three screens",
-      "illustrationLead": "This picture shows how a restaurant will work with SmartDine. The guests and orders are made up, and these screens aren’t live yet."
+      "guests": "{count, plural, one {# guest} other {# guests}}"
     },
     "welcome": {
       "tables": "{count, plural, one {# table} other {# tables}}, the largest for {max} people",
@@ -833,6 +831,80 @@
       "itemUnavailable": "Something in your order has just run out. Remove it and send the rest.",
       "rateLimited": "Too many requests. Try again in a minute.",
       "failed": "Your order may not have arrived. Check the connection and send it again: it won’t be cooked twice."
+    }
+  },
+  "Demo": {
+    "title": "Demo",
+    "description": "Open a private restaurant with made-up guests, and see one order on the guest’s phone, the floor plan and the kitchen screen. No sign-up.",
+    "home": "SmartDine home page",
+    "close": "Close",
+    "start": {
+      "title": "Step inside a working restaurant",
+      "lead": "You get your own copy of Füstös Kanál in the middle of an evening, on three live screens. Book a table and order as a guest, then cook the order as the kitchen.",
+      "open": "Open the demo",
+      "opening": "Setting the tables…",
+      "private": "No sign-up. Only you can see your restaurant, and it’s deleted after 24 hours."
+    },
+    "failed": "That didn’t work. Check the connection and try again.",
+    "tooMany": "You’ve opened several demos in a short time. Try again in an hour.",
+    "busy": {
+      "text": "Every demo restaurant is in use right now. Try again in a few minutes, or watch how it works.",
+      "retry": "Try again",
+      "recording": "Recording of the demo, without sound"
+    },
+    "panel": {
+      "guest": "Guest",
+      "floor": "Staff",
+      "kitchen": "Kitchen"
+    },
+    "about": {
+      "guest": "Reserves a table on the floor plan, then orders from it by phone.",
+      "floor": "See every table’s state, take orders and close bills.",
+      "kitchen": "Gets each order at once, and tells the guest when it’s ready."
+    },
+    "guest": {
+      "label": "What the guest does",
+      "book": "Reserve",
+      "table": "At table {label}"
+    },
+    "pins": "PINs to switch employee: {list}",
+    "kitchenHint": "Orders arrive here by themselves",
+    "phone": {
+      "open": "Use your phone",
+      "title": "Order from your own phone",
+      "text": "Scan the code to sit down at table {label}. What you send appears on these screens."
+    },
+    "reset": {
+      "open": "Start over",
+      "title": "Start the evening over?",
+      "text": "You get a fresh restaurant. The reservations and orders you’ve made are deleted.",
+      "confirm": "Start over",
+      "keep": "Keep this one"
+    },
+    "guide": {
+      "label": "Guide",
+      "show": "Show the guide",
+      "hide": "Hide the guide",
+      "done": "Done",
+      "about": "How it’s built",
+      "finished": "That’s one order from the table to the kitchen and back. Look around: seat guests, take another order or close a bill.",
+      "steps": {
+        "booked": {
+          "title": "Reserve a table",
+          "text": "As the guest, reserve a table for today, at the earliest time. The staff’s screen shows it at once.",
+          "go": "To the reservation"
+        },
+        "ordered": {
+          "title": "Send an order",
+          "text": "You’ve arrived and sit at table {table}. Choose something from the menu and send it to the kitchen.",
+          "go": "To table {table}"
+        },
+        "cooked": {
+          "title": "Cook it",
+          "text": "Table {table} is at the end of the kitchen’s list. Start preparing it, then mark it ready, and watch the guest’s phone.",
+          "go": "To the kitchen"
+        }
+      }
     }
   }
 }

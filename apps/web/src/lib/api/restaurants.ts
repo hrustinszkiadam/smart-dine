@@ -9,6 +9,7 @@ import type {
   RestaurantSummary,
 } from '@smartdine/contracts';
 import { cacheLife, cacheTag } from 'next/cache';
+import { cookies } from 'next/headers';
 import {
   getMenu as requestMenu,
   getRestaurant as requestRestaurant,
@@ -88,6 +89,19 @@ async function loadRestaurant(slug: string): Promise<Restaurant | null> {
   }
   cacheLife('hours');
   return dataOf(result);
+}
+
+/** Also finds the visitor's private demo, so it is never cached. */
+export async function getOwnRestaurant(
+  slug: string,
+): Promise<Restaurant | null> {
+  if (!slugPattern.test(slug)) return null;
+  const result = await requestRestaurant({
+    ...connect(),
+    path: { slug },
+    headers: { cookie: (await cookies()).toString() },
+  });
+  return result.response?.status === 404 ? null : dataOf(result);
 }
 
 export async function getMenu(id: string, slug: string): Promise<Menu> {

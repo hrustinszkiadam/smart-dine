@@ -100,6 +100,7 @@ const expectedTypes: Record<string, string[]> = {
   '/restaurants/in/budapest': ['BreadcrumbList', 'ItemList'],
   '/restaurants/cuisine/italian': ['BreadcrumbList', 'ItemList'],
   '/r/fustos-kanal': ['BreadcrumbList', 'Restaurant'],
+  '/demo': [],
   '/about': ['BreadcrumbList'],
   '/privacy': ['BreadcrumbList'],
 };

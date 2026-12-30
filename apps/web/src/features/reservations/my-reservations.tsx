@@ -46,7 +46,8 @@ export function MyReservations() {
     );
   }
 
-  const { user, providers, memberships } = me.data;
+  const { user, providers } = me.data;
+  const memberships = me.data.memberships.filter(({ isDemo }) => !isDemo);
   return (
     <div className="mt-6 flex flex-col gap-10 md:mt-8">
       {hasSignInFailed && (

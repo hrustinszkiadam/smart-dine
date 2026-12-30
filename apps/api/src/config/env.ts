@@ -9,39 +9,44 @@ const url = (protocol: RegExp, expected: string) =>
 
 const optionalSecret = z.string().min(1).optional();
 
-const envSchema = z.object({
-  DATABASE_URL: url(/^postgres(ql)?$/, 'a PostgreSQL URL'),
-  REDIS_URL: url(/^rediss?$/, 'a Redis URL'),
-  APP_URL: url(/^https?$/, 'an HTTP URL'),
-  BETTER_AUTH_SECRET: z
-    .string('is missing')
-    .min(32, 'must have at least 32 characters'),
-  GOOGLE_CLIENT_ID: optionalSecret,
-  GOOGLE_CLIENT_SECRET: optionalSecret,
-  GITHUB_CLIENT_ID: optionalSecret,
-  GITHUB_CLIENT_SECRET: optionalSecret,
-  CRON_SECRET: optionalSecret,
-  PORT: z.coerce
-    .number('must be a port number')
-    .int('must be a port number')
-    .min(1, 'must be a port number')
-    .max(65535, 'must be a port number')
-    .default(4000),
-  VERCEL_ENV: z
-    .enum(['production', 'preview', 'development'], {
-      error: 'must be production, preview or development',
-    })
-    .optional(),
-  VERCEL_GIT_COMMIT_REF: z.string().optional(),
-  VERCEL_URL: z.string().optional(),
-  VERCEL_BRANCH_URL: z.string().optional(),
-  STRIPE_SECRET_KEY: z
-    .string()
-    .refine((key) => !key.startsWith('sk_live_'), {
-      error: 'must be a test mode key, not a live one',
-    })
-    .optional(),
-});
+const envSchema = z
+  .object({
+    DATABASE_URL: url(/^postgres(ql)?$/, 'a PostgreSQL URL'),
+    REDIS_URL: url(/^rediss?$/, 'a Redis URL'),
+    APP_URL: url(/^https?$/, 'an HTTP URL'),
+    BETTER_AUTH_SECRET: z
+      .string('is missing')
+      .min(32, 'must have at least 32 characters'),
+    GOOGLE_CLIENT_ID: optionalSecret,
+    GOOGLE_CLIENT_SECRET: optionalSecret,
+    GITHUB_CLIENT_ID: optionalSecret,
+    GITHUB_CLIENT_SECRET: optionalSecret,
+    CRON_SECRET: optionalSecret,
+    PORT: z.coerce
+      .number('must be a port number')
+      .int('must be a port number')
+      .min(1, 'must be a port number')
+      .max(65535, 'must be a port number')
+      .default(4000),
+    VERCEL_ENV: z
+      .enum(['production', 'preview', 'development'], {
+        error: 'must be production, preview or development',
+      })
+      .optional(),
+    VERCEL_GIT_COMMIT_REF: z.string().optional(),
+    VERCEL_URL: z.string().optional(),
+    VERCEL_BRANCH_URL: z.string().optional(),
+    STRIPE_SECRET_KEY: z
+      .string()
+      .refine((key) => !key.startsWith('sk_live_'), {
+        error: 'must be a test mode key, not a live one',
+      })
+      .optional(),
+  })
+  .refine((env) => env.CRON_SECRET || env.VERCEL_ENV !== 'production', {
+    path: ['CRON_SECRET'],
+    error: 'is missing, so personal details would never be removed',
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

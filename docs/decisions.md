@@ -111,6 +111,7 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 - A bill is `paying` once the guests ask for it, not only during an online payment. Nothing can be ordered or cancelled meanwhile, and staff can reopen it.
 - Closing a bill sends the total that the cashier saw. If it has changed, the API answers `OUTDATED`.
 - The kitchen moves whole tickets, and one step back is allowed, which is how its undo works. Each move sends the ticket's `version`, so a press on an outdated ticket changes nothing.
+- Closing a bill leaves its unfinished orders in the kitchen, because guests may pay before their food is ready.
 - The floor view has no undo. Actions that can't be taken back ask first.
 
 ## Live updates

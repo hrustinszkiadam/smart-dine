@@ -19,7 +19,11 @@ function messageFor(source: Record<string, string>): string {
 
 describe('parseEnv', () => {
   it('accepts a minimal environment and defaults the port', () => {
-    expect(parseEnv(valid)).toEqual({ ...valid, PORT: 4000 });
+    expect(parseEnv(valid)).toEqual({
+      ...valid,
+      PORT: 4000,
+      RESEND_API_URL: 'https://api.resend.com',
+    });
   });
 
   it('names every missing variable', () => {
@@ -52,11 +56,8 @@ describe('parseEnv', () => {
     );
   });
 
-  it('refuses a live Stripe key', () => {
-    const message = messageFor({
-      ...valid,
-      STRIPE_SECRET_KEY: 'sk_live_abc123',
-    });
+  it.each(['sk_live_abc123', 'rk_live_abc123'])('refuses %s', (key) => {
+    const message = messageFor({ ...valid, STRIPE_SECRET_KEY: key });
     expect(message).toContain('STRIPE_SECRET_KEY');
     expect(message).not.toContain('abc123');
   });

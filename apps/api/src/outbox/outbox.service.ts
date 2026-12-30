@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { type LiveEvent, liveEvents } from '@smartdine/contracts';
+import { liveEvents } from '@smartdine/contracts';
 import {
   type Database,
   schema,
@@ -18,33 +18,68 @@ const { outbox } = schema;
 const maxAttempts = 8;
 const batchSize = 20;
 
+export const eventTypes = [
+  ...liveEvents,
+  'reservation.confirmed',
+  'reservation.cancelled',
+  'reservation.reminder',
+  'reservation.lost',
+  'payment.returned',
+  'waitlist.check',
+  'waitlist.offered',
+] as const;
+
+/** Ids only: names and addresses are read when the event is handled. */
+// An interface would not fit the column's record type
+export type EventData = { reservationId?: string; paymentId?: string };
+
 type Event = typeof outbox.$inferSelect;
-/** Saves an event that is handled once the transaction has succeeded. */
-export type Tell = (restaurantId: string, event: LiveEvent) => Promise<void>;
+export type EventType = (typeof eventTypes)[number];
+
+/** Saves an event that is handled once the transaction has succeeded, or at a later moment. */
+export type Tell = (
+  restaurantId: string,
+  event: EventType,
+  data?: EventData,
+  availableAt?: Date,
+) => Promise<void>;
+
+/** May run more than once for the same event. */
+type Handler = (event: {
+  id: string;
+  restaurantId: string;
+  data: EventData;
+}) => Promise<void>;
 
 /** Handles events with the connection's own role, because requests may only add them. */
 @Injectable()
 export class OutboxService {
   private readonly logger = new Logger(OutboxService.name);
+  private readonly handlers = new Map<string, Handler>();
 
   constructor(
     @Inject(DATABASE) private readonly db: Database,
-    private readonly live: LiveGateway,
-  ) {}
+    live: LiveGateway,
+  ) {
+    for (const type of liveEvents) {
+      this.on(type, ({ restaurantId }) => live.send(restaurantId, type));
+    }
+  }
+
+  /** Other modules bring their own handlers, because they also add events. */
+  on(type: EventType, handler: Handler) {
+    this.handlers.set(type, handler);
+  }
 
   /** Saves a change together with its events, and handles those without delaying the answer. */
   async change<T>(
     tenant: Tenant,
     work: (tx: Transaction, tell: Tell) => Promise<T>,
   ): Promise<T> {
-    let hasEvents = false;
     const result = await withTenant(this.db, tenant, (tx) =>
-      work(tx, async (restaurantId, type) => {
-        await tx.insert(outbox).values({ restaurantId, type });
-        hasEvents = true;
-      }),
+      work(tx, tellIn(tx)),
     );
-    if (hasEvents) this.processSoon();
+    this.processSoon();
     return result;
   }
 
@@ -107,9 +142,15 @@ export class OutboxService {
     }
   }
 
-  private async deliver({ restaurantId, type }: Event) {
-    const event = liveEvents.find((name) => name === type);
-    if (!event) throw new Error(`Nothing handles ${type}`);
-    await this.live.send(restaurantId, event);
+  private async deliver({ type, ...event }: Event) {
+    const handler = this.handlers.get(type);
+    if (!handler) throw new Error(`Nothing handles ${type}`);
+    await handler(event);
   }
 }
+
+export const tellIn =
+  (tx: Transaction): Tell =>
+  async (restaurantId, type, data = {}, availableAt) => {
+    await tx.insert(outbox).values({ restaurantId, type, data, availableAt });
+  };

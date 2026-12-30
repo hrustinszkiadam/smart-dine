@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { isSame, sign } from '../common/signature.js';
 
 /** Four digits are guessed in no time without the key. The same PIN always gives the same hash, which keeps them unique. */
 export const hashPin = (secret: string, restaurantId: string, pin: string) =>
@@ -37,17 +37,9 @@ export function readKioskToken(
   { restaurantId, sessionId }: Omit<Unlocked, 'employeeId'>,
 ): string | null {
   const [employeeId = '', expiresAt = '', signature = ''] = token.split('.');
-  const expected = Buffer.from(
+  const isGenuine = isSame(
+    signature,
     sign(secret, 'kiosk', restaurantId, sessionId, employeeId, expiresAt),
   );
-  const given = Buffer.from(signature);
-  const isGenuine =
-    given.length === expected.length && timingSafeEqual(given, expected);
   return isGenuine && Number(expiresAt) > Date.now() ? employeeId : null;
-}
-
-function sign(secret: string, ...parts: string[]) {
-  return createHmac('sha256', secret)
-    .update(parts.join('\n'))
-    .digest('base64url');
 }

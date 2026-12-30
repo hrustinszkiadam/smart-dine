@@ -58,9 +58,17 @@ describe('with the database and Redis up', () => {
       'getAvailability',
       'holdTable',
       'confirmReservation',
+      'payDeposit',
       'cancelReservation',
       'listMyReservations',
       'listDayReservations',
+      'getLinkedReservation',
+      'acceptOffer',
+      'payLinkedDeposit',
+      'cancelLinkedReservation',
+      'payBill',
+      'stopPayingBill',
+      'cancelCheckout',
       'getKiosk',
       'unlockKiosk',
       'lockKiosk',
@@ -79,6 +87,9 @@ describe('with the database and Redis up', () => {
       'getTableSession',
       'getTableMenu',
       'orderFromTable',
+      'joinWaitlist',
+      'listMyWaitlist',
+      'leaveWaitlist',
     ]);
   });
 

@@ -18,13 +18,16 @@ import { DATABASE } from '../common/database.module.js';
 const {
   idempotencyKeys,
   outbox,
+  payments,
   reservations,
   sessions,
+  stripeEvents,
   tabs,
   ticketItems,
   tickets,
   users,
   verifications,
+  waitlistEntries,
 } = schema;
 
 const daysAgo = (days: number) => sql`now() - make_interval(days => ${days})`;
@@ -50,6 +53,18 @@ export class CleanupService {
       .update(reservations)
       .set({ status: 'expired', holdExpiresAt: null })
       .where(inArray(reservations.id, outdated));
+    // Until then, a payment that was given up here may still go through at Stripe
+    await this.db
+      .delete(payments)
+      .where(
+        and(
+          eq(payments.status, 'canceled'),
+          lt(payments.createdAt, daysAgo(2)),
+        ),
+      );
+    await this.db
+      .delete(waitlistEntries)
+      .where(lt(waitlistEntries.startsUntil, daysAgo(1)));
     await this.db
       .delete(reservations)
       .where(
@@ -57,6 +72,18 @@ export class CleanupService {
           inArray(reservations.status, ['expired', 'cancelled']),
           isNull(reservations.confirmedAt),
           lt(reservations.createdAt, daysAgo(1)),
+          notExists(
+            this.db
+              .select({ id: payments.id })
+              .from(payments)
+              .where(eq(payments.reservationId, reservations.id)),
+          ),
+          notExists(
+            this.db
+              .select({ id: waitlistEntries.id })
+              .from(waitlistEntries)
+              .where(eq(waitlistEntries.offeredReservationId, reservations.id)),
+          ),
         ),
       );
     // The privacy page promises these 30 days
@@ -89,6 +116,10 @@ export class CleanupService {
     await this.db
       .delete(idempotencyKeys)
       .where(lt(idempotencyKeys.createdAt, daysAgo(1)));
+    // Stripe gives up repeating an event after a few days
+    await this.db
+      .delete(stripeEvents)
+      .where(lt(stripeEvents.createdAt, daysAgo(30)));
     await this.db.delete(outbox).where(lt(outbox.processedAt, daysAgo(1)));
     await this.db.delete(sessions).where(lt(sessions.expiresAt, sql`now()`));
     await this.db
@@ -119,6 +150,17 @@ export class CleanupService {
                 eq(reservations.userId, users.id),
                 inArray(reservations.status, ['held', 'confirmed', 'seated']),
                 gt(reservations.endsAt, sql`now()`),
+              ),
+            ),
+        ),
+        notExists(
+          this.db
+            .select({ id: waitlistEntries.id })
+            .from(waitlistEntries)
+            .where(
+              and(
+                eq(waitlistEntries.userId, users.id),
+                inArray(waitlistEntries.status, ['waiting', 'offered']),
               ),
             ),
         ),

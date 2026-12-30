@@ -13,6 +13,7 @@ const env: Env = {
   APP_URL: 'http://localhost:3000',
   BETTER_AUTH_SECRET: 'only-used-to-write-the-api-document',
   PORT: 4000,
+  RESEND_API_URL: 'http://localhost',
 };
 const app = await NestFactory.create(AppModule.forRoot(env));
 configureApp(app, env);

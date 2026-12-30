@@ -19,6 +19,8 @@ import {
   type AvailabilityQuery,
   availabilityQuerySchema,
   availabilitySchema,
+  type Checkout,
+  checkoutSchema,
   type DayReservations,
   dayReservationsSchema,
   type GuestDetails,
@@ -96,6 +98,23 @@ export class BookingsController {
     @Body({ schema: guestDetailsSchema }) details: GuestDetails,
   ): Promise<Reservation> {
     return this.bookings.confirm(tenant, reservationId, details);
+  }
+
+  @Post('reservations/:id/checkout')
+  @HttpCode(200)
+  @Limit({ max: 40, seconds: 60 * 60 })
+  @ApiOperation({
+    summary:
+      "Open Stripe's page for the deposit that turns a hold into a reservation",
+  })
+  @ApiOkResponse({ standardSchema: checkoutSchema })
+  @SerializeOptions({ schema: checkoutSchema })
+  payDeposit(
+    @CurrentTenant() tenant: UserTenant,
+    @Param('id', id) reservationId: string,
+    @Body({ schema: guestDetailsSchema }) details: GuestDetails,
+  ): Promise<Checkout> {
+    return this.bookings.payDeposit(tenant, reservationId, details);
   }
 
   @Post('reservations/:id/cancel')

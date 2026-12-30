@@ -451,7 +451,10 @@ describe('the kiosk', () => {
   it('keeps the PIN away from everyone', async () => {
     const response = await device.addEmployee('Bela', '9876');
     expect(Object.keys(response.body).toSorted()).toEqual(['id', 'name']);
-    const rows = await database.db.select().from(employees);
+    // Random ids can contain any four digits
+    const rows = await database.db
+      .select({ name: employees.name, pinHash: employees.pinHash })
+      .from(employees);
     expect(JSON.stringify(rows)).not.toContain('9876');
   });
 

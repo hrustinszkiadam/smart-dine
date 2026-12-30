@@ -8,7 +8,7 @@ export type Problem = {
     type: string;
     title: string;
     status: number;
-    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'TABLE_CLOSED' | 'INTERNAL' | 'NOT_READY';
+    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'TABLE_CLOSED' | 'DEPOSIT_REQUIRED' | 'NOT_PAYABLE' | 'PAYING_ONLINE' | 'ALREADY_PAID' | 'ALREADY_WAITING' | 'INTERNAL' | 'NOT_READY';
     instance?: string;
     errors?: Array<{
         path: string;
@@ -411,6 +411,13 @@ export type HoldTableResponses = {
             };
         };
         holdExpiresAt: string | null;
+        deposit: {
+            amount: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            };
+            status: 'due' | 'paid' | 'returned';
+        } | null;
     };
 };
 
@@ -463,10 +470,45 @@ export type ConfirmReservationResponses = {
             };
         };
         holdExpiresAt: string | null;
+        deposit: {
+            amount: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            };
+            status: 'due' | 'paid' | 'returned';
+        } | null;
     };
 };
 
 export type ConfirmReservationResponse = ConfirmReservationResponses[keyof ConfirmReservationResponses];
+
+export type PayDepositData = {
+    body: {
+        name: string;
+        email: string;
+        phone: string;
+        note?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/reservations/{id}/checkout';
+};
+
+export type PayDepositErrors = {
+    default: Problem;
+};
+
+export type PayDepositError = PayDepositErrors[keyof PayDepositErrors];
+
+export type PayDepositResponses = {
+    200: {
+        url: string;
+    };
+};
+
+export type PayDepositResponse = PayDepositResponses[keyof PayDepositResponses];
 
 export type CancelReservationData = {
     body?: never;
@@ -510,6 +552,13 @@ export type CancelReservationResponses = {
             };
         };
         holdExpiresAt: string | null;
+        deposit: {
+            amount: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            };
+            status: 'due' | 'paid' | 'returned';
+        } | null;
     };
 };
 
@@ -560,6 +609,13 @@ export type ListMyReservationsResponses = {
                 };
             };
             holdExpiresAt: string | null;
+            deposit: {
+                amount: {
+                    amount: number;
+                    currency: 'HUF' | 'EUR';
+                };
+                status: 'due' | 'paid' | 'returned';
+            } | null;
         }>;
         nextCursor: string | null;
     };
@@ -608,6 +664,283 @@ export type ListDayReservationsResponses = {
 };
 
 export type ListDayReservationsResponse = ListDayReservationsResponses[keyof ListDayReservationsResponses];
+
+export type GetLinkedReservationData = {
+    body?: never;
+    headers: {
+        /**
+         * The token from the link
+         */
+        'x-reservation-token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/linked-reservation';
+};
+
+export type GetLinkedReservationErrors = {
+    default: Problem;
+};
+
+export type GetLinkedReservationError = GetLinkedReservationErrors[keyof GetLinkedReservationErrors];
+
+export type GetLinkedReservationResponses = {
+    200: {
+        id: string;
+        status: 'held' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | 'expired';
+        startsAt: string;
+        endsAt: string;
+        partySize: number;
+        table: {
+            id: string;
+            label: string;
+        };
+        restaurant: {
+            slug: string;
+            name: string;
+            city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+            address: string;
+            postalCode: string;
+            timeZone: string;
+            photo: {
+                src: string;
+                alt: {
+                    en?: string;
+                    hu?: string;
+                };
+            };
+        };
+        holdExpiresAt: string | null;
+        deposit: {
+            amount: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            };
+            status: 'due' | 'paid' | 'returned';
+        } | null;
+    };
+};
+
+export type GetLinkedReservationResponse = GetLinkedReservationResponses[keyof GetLinkedReservationResponses];
+
+export type AcceptOfferData = {
+    body?: never;
+    headers: {
+        /**
+         * The token from the link
+         */
+        'x-reservation-token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/linked-reservation/accept';
+};
+
+export type AcceptOfferErrors = {
+    default: Problem;
+};
+
+export type AcceptOfferError = AcceptOfferErrors[keyof AcceptOfferErrors];
+
+export type AcceptOfferResponses = {
+    200: {
+        id: string;
+        status: 'held' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | 'expired';
+        startsAt: string;
+        endsAt: string;
+        partySize: number;
+        table: {
+            id: string;
+            label: string;
+        };
+        restaurant: {
+            slug: string;
+            name: string;
+            city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+            address: string;
+            postalCode: string;
+            timeZone: string;
+            photo: {
+                src: string;
+                alt: {
+                    en?: string;
+                    hu?: string;
+                };
+            };
+        };
+        holdExpiresAt: string | null;
+        deposit: {
+            amount: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            };
+            status: 'due' | 'paid' | 'returned';
+        } | null;
+    };
+};
+
+export type AcceptOfferResponse = AcceptOfferResponses[keyof AcceptOfferResponses];
+
+export type PayLinkedDepositData = {
+    body?: never;
+    headers: {
+        /**
+         * The token from the link
+         */
+        'x-reservation-token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/linked-reservation/checkout';
+};
+
+export type PayLinkedDepositErrors = {
+    default: Problem;
+};
+
+export type PayLinkedDepositError = PayLinkedDepositErrors[keyof PayLinkedDepositErrors];
+
+export type PayLinkedDepositResponses = {
+    200: {
+        url: string;
+    };
+};
+
+export type PayLinkedDepositResponse = PayLinkedDepositResponses[keyof PayLinkedDepositResponses];
+
+export type CancelLinkedReservationData = {
+    body?: never;
+    headers: {
+        /**
+         * The token from the link
+         */
+        'x-reservation-token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/linked-reservation/cancel';
+};
+
+export type CancelLinkedReservationErrors = {
+    default: Problem;
+};
+
+export type CancelLinkedReservationError = CancelLinkedReservationErrors[keyof CancelLinkedReservationErrors];
+
+export type CancelLinkedReservationResponses = {
+    200: {
+        id: string;
+        status: 'held' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | 'expired';
+        startsAt: string;
+        endsAt: string;
+        partySize: number;
+        table: {
+            id: string;
+            label: string;
+        };
+        restaurant: {
+            slug: string;
+            name: string;
+            city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+            address: string;
+            postalCode: string;
+            timeZone: string;
+            photo: {
+                src: string;
+                alt: {
+                    en?: string;
+                    hu?: string;
+                };
+            };
+        };
+        holdExpiresAt: string | null;
+        deposit: {
+            amount: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            };
+            status: 'due' | 'paid' | 'returned';
+        } | null;
+    };
+};
+
+export type CancelLinkedReservationResponse = CancelLinkedReservationResponses[keyof CancelLinkedReservationResponses];
+
+export type PayBillData = {
+    body: {
+        locale: 'en' | 'hu';
+    };
+    headers: {
+        /**
+         * The token from the QR code
+         */
+        'x-table-token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/table-session/checkout';
+};
+
+export type PayBillErrors = {
+    default: Problem;
+};
+
+export type PayBillError = PayBillErrors[keyof PayBillErrors];
+
+export type PayBillResponses = {
+    200: {
+        url: string;
+    };
+};
+
+export type PayBillResponse = PayBillResponses[keyof PayBillResponses];
+
+export type StopPayingBillData = {
+    body?: never;
+    headers: {
+        /**
+         * The token from the QR code
+         */
+        'x-table-token': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/table-session/checkout/cancel';
+};
+
+export type StopPayingBillErrors = {
+    default: Problem;
+};
+
+export type StopPayingBillError = StopPayingBillErrors[keyof StopPayingBillErrors];
+
+export type StopPayingBillResponses = {
+    204: void;
+};
+
+export type StopPayingBillResponse = StopPayingBillResponses[keyof StopPayingBillResponses];
+
+export type CancelCheckoutData = {
+    body?: never;
+    path: {
+        tabId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/tabs/{tabId}/cancel-checkout';
+};
+
+export type CancelCheckoutErrors = {
+    default: Problem;
+};
+
+export type CancelCheckoutError = CancelCheckoutErrors[keyof CancelCheckoutErrors];
+
+export type CancelCheckoutResponses = {
+    204: void;
+};
+
+export type CancelCheckoutResponse = CancelCheckoutResponses[keyof CancelCheckoutResponses];
 
 export type GetKioskData = {
     body?: never;
@@ -791,6 +1124,15 @@ export type GetFloorResponses = {
                     amount: number;
                     currency: 'HUF' | 'EUR';
                 };
+                deposit: {
+                    amount: number;
+                    currency: 'HUF' | 'EUR';
+                } | null;
+                due: {
+                    amount: number;
+                    currency: 'HUF' | 'EUR';
+                };
+                isPayingOnline: boolean;
             };
         }>;
         arrivals: Array<{
@@ -1138,7 +1480,17 @@ export type GetTableSessionResponses = {
                 amount: number;
                 currency: 'HUF' | 'EUR';
             };
+            deposit: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            } | null;
+            due: {
+                amount: number;
+                currency: 'HUF' | 'EUR';
+            };
+            isPayingOnline: boolean;
         };
+        canPayOnline: boolean;
     };
 };
 
@@ -1239,3 +1591,102 @@ export type OrderFromTableResponses = {
 };
 
 export type OrderFromTableResponse = OrderFromTableResponses[keyof OrderFromTableResponses];
+
+export type JoinWaitlistData = {
+    body: {
+        date: string;
+        from: string;
+        until: string;
+        partySize: number;
+        locale: 'en' | 'hu';
+        details: {
+            name: string;
+            email: string;
+            phone: string;
+            note?: string;
+        };
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{id}/waitlist';
+};
+
+export type JoinWaitlistErrors = {
+    default: Problem;
+};
+
+export type JoinWaitlistError = JoinWaitlistErrors[keyof JoinWaitlistErrors];
+
+export type JoinWaitlistResponses = {
+    201: {
+        id: string;
+        status: 'waiting' | 'offered' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+        from: string;
+        until: string;
+        partySize: number;
+        restaurant: {
+            slug: string;
+            name: string;
+            timeZone: string;
+        };
+        offerToken: string | null;
+    };
+};
+
+export type JoinWaitlistResponse = JoinWaitlistResponses[keyof JoinWaitlistResponses];
+
+export type ListMyWaitlistData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/waitlist';
+};
+
+export type ListMyWaitlistErrors = {
+    default: Problem;
+};
+
+export type ListMyWaitlistError = ListMyWaitlistErrors[keyof ListMyWaitlistErrors];
+
+export type ListMyWaitlistResponses = {
+    200: {
+        items: Array<{
+            id: string;
+            status: 'waiting' | 'offered' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            from: string;
+            until: string;
+            partySize: number;
+            restaurant: {
+                slug: string;
+                name: string;
+                timeZone: string;
+            };
+            offerToken: string | null;
+        }>;
+    };
+};
+
+export type ListMyWaitlistResponse = ListMyWaitlistResponses[keyof ListMyWaitlistResponses];
+
+export type LeaveWaitlistData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/waitlist/{id}/cancel';
+};
+
+export type LeaveWaitlistErrors = {
+    default: Problem;
+};
+
+export type LeaveWaitlistError = LeaveWaitlistErrors[keyof LeaveWaitlistErrors];
+
+export type LeaveWaitlistResponses = {
+    204: void;
+};
+
+export type LeaveWaitlistResponse = LeaveWaitlistResponses[keyof LeaveWaitlistResponses];

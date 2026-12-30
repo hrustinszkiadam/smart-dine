@@ -1,3 +1,4 @@
+import type { Locale } from '@smartdine/contracts';
 import { z } from 'zod';
 
 const url = (protocol: RegExp, expected: string) =>
@@ -36,10 +37,14 @@ const envSchema = z
     VERCEL_BRANCH_URL: z.string().optional(),
     STRIPE_SECRET_KEY: z
       .string()
-      .refine((key) => !key.startsWith('sk_live_'), {
-        error: 'must be a test mode key, not a live one',
-      })
+      .regex(/^[sr]k_test_/, 'must be a test mode key, not a live one')
       .optional(),
+    STRIPE_WEBHOOK_SECRET: optionalSecret,
+    STRIPE_API_URL: url(/^https?$/, 'an HTTP URL').optional(),
+    RESEND_API_KEY: optionalSecret,
+    RESEND_API_URL: url(/^https?$/, 'an HTTP URL').default(
+      'https://api.resend.com',
+    ),
   })
   .refine((env) => env.CRON_SECRET || env.VERCEL_ENV !== 'production', {
     path: ['CRON_SECRET'],
@@ -59,6 +64,10 @@ export function siteOrigins(env: Env): [string, ...string[]] {
   );
   return first ? [first, ...rest] : [origin];
 }
+
+/** An address for emails and for the way back from Stripe. English has no prefix. */
+export const pageUrl = (env: Env, locale: Locale, path: string) =>
+  `${siteOrigins(env)[0]}${locale === 'en' ? '' : `/${locale}`}${path}`;
 
 /** Previews share one Redis with production, so every key and channel starts with this. */
 export function redisPrefix(env: Env): string {

@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useStaff } from '@/features/staff/staff-context';
-import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
+import { LoadingFailed, StaffLoading } from '@/features/staff/member-gate';
 import type { Connection } from '@/features/staff/use-live';
 import {
   outdatedSince,

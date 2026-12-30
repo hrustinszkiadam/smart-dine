@@ -299,7 +299,8 @@
       "payingOnline": "A vendégek a telefonjukon fizetnek. Előbb állítsd le, vagy várj.",
       "alreadyPaid": "A vendégek éppen most fizettek a telefonjukon."
     },
-    "connecting": "Csatlakozás…"
+    "connecting": "Csatlakozás…",
+    "settings": "Az étterem beállításai"
   },
   "Floor": {
     "title": "Terem",
@@ -781,7 +782,11 @@
     },
     "work": {
       "title": "Az éttermeid",
-      "open": "{name} megnyitása"
+      "open": "{name}: terem megnyitása",
+      "manage": "Kezelés",
+      "manageName": "{name} kezelése",
+      "floor": "Terem",
+      "admin": "Minden étterem"
     },
     "waitlist": {
       "title": "Várólista",
@@ -992,5 +997,308 @@
       "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra."
     },
     "again": "Másik asztalt választok"
+  },
+  "Owner": {
+    "pages": {
+      "menu": "Étlap",
+      "tables": "Asztalok",
+      "hours": "Nyitvatartás",
+      "staff": "Személyzet",
+      "reports": "Kimutatások",
+      "history": "Előzmények"
+    },
+    "navigation": "Az étterem beállításai",
+    "publicPage": "Nyilvános oldal",
+    "toFloor": "Terem",
+    "oldPage": "A módosítást elmentettük, de a vendégek még legfeljebb egy óráig a régit láthatják.",
+    "gate": {
+      "title": "Az étterem tulajdonosainak",
+      "text": "A fiókoddal a termet, a pénztárat és a konyhát használhatod. Ha az éttermen szeretnél változtatni, szólj egy tulajdonosnak.",
+      "floor": "Terem megnyitása"
+    },
+    "loading": "Betöltés…",
+    "loadingFailed": "Nem sikerült betölteni. Nézd meg a kapcsolatot, és próbáld újra.",
+    "retry": "Újra",
+    "save": "Mentés",
+    "saved": "Elmentve",
+    "unsaved": "Még nincs elmentve",
+    "close": "Bezárás",
+    "keep": "Maradjon",
+    "required": "Ezt töltsd ki.",
+    "alsoMainLanguage": "Ezt is töltsd ki, mert ez az étterem fő nyelve.",
+    "languages": {
+      "en": "{field} angolul",
+      "hu": "{field} magyarul",
+      "enOptional": "{field} angolul (nem kötelező)",
+      "huOptional": "{field} magyarul (nem kötelező)"
+    },
+    "problems": {
+      "outdated": "Ezt közben valaki más módosította. Nézd meg, és próbáld újra.",
+      "pinTaken": "Ez a PIN-kód már valaki másé. Válassz másikat.",
+      "tableInUse": "Az egyik törölt asztalnál vendégek ülnek, foglalás van rá, vagy nyitott a számlája. Vond vissza a törlését, és mentsd el a többit.",
+      "accountNotFound": "Ezzel a címmel még senki sem lépett be a SmartDine-ba. Kérd meg, hogy lépjen be egyszer, aztán próbáld újra.",
+      "invalid": "Valami nincs jól kitöltve. Nézd át, és próbáld újra.",
+      "rateLimited": "Túl sok próbálkozás. Próbáld újra később.",
+      "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra."
+    },
+    "menu": {
+      "title": "Étlap",
+      "text": "A vendégek mentés után azonnal látják a változást. A már leadott rendelések ára nem változik.",
+      "empty": "Az étlap még üres. Először adj hozzá egy kategóriát, például: „Levesek”.",
+      "addCategory": "Új kategória",
+      "categoryTitle": "Kategória szerkesztése",
+      "editCategory": "{name} kategória szerkesztése",
+      "addItem": "Új étel",
+      "addItemTo": "Új étel ide: {name}",
+      "itemTitle": "Étel szerkesztése",
+      "editItem": "{name} szerkesztése",
+      "up": "{name} feljebb",
+      "down": "{name} lejjebb",
+      "soldOut": "Elfogyott",
+      "available": "Rendelhető",
+      "name": "Név",
+      "description": "Leírás",
+      "price": "Ár ({currency})",
+      "priceWrong": {
+        "HUF": "Egész számot adj meg, például: 3490.",
+        "EUR": "Adj meg egy árat, például: 12,50."
+      },
+      "allergens": "Allergének",
+      "photo": "Fotó",
+      "photoHint": "Válassz a mellékelt fotók közül.",
+      "noPhoto": "Nincs fotó",
+      "removeItem": "Étel törlése",
+      "removeItemTitle": "Törlöd ezt az ételt?",
+      "removeItemText": "Lekerül az étlapról, a számlákon megmarad. Ha csak ma fogyott el, inkább azt állítsd be.",
+      "removeCategory": "Kategória törlése",
+      "removeCategoryTitle": "Törlöd ezt a kategóriát?",
+      "removeCategoryText": "{count, plural, =0 {Nincs benne étel.} one {A benne lévő étel is törlődik.} other {A benne lévő # étel is törlődik.}}"
+    },
+    "hours": {
+      "title": "Nyitvatartás",
+      "text": "A vendégek csak ezekben az időkben foglalhatnak. A meglévő foglalások megmaradnak.",
+      "week": "Minden héten",
+      "closed": "Zárva",
+      "opens": "{day}, {number}. nyitás",
+      "closes": "{day}, {number}. zárás",
+      "add": "{day}: új időszak",
+      "remove": "{day}: {number}. időszak törlése",
+      "copy": "{day}: ugyanez minden napra",
+      "nightHint": "Ha éjfél után zártok, a nyitás napjánál add meg: 18:00 és 02:00.",
+      "overlap": "Két időszak átfedi egymást.",
+      "incomplete": "Minden időpontot tölts ki.",
+      "save": "Nyitvatartás mentése",
+      "closures": "Zárva tartott napok",
+      "noClosures": "Nincs ilyen nap.",
+      "date": "Dátum",
+      "dateWrong": "Válaszd a mai vagy egy későbbi napot.",
+      "reason": "Indok",
+      "close": "Nap hozzáadása",
+      "reopen": "{day}: mégis nyitva",
+      "closureAdded": "{count, plural, =0 {Hozzáadva. Aznapra nincs foglalás.} one {Hozzáadva. Aznapra # foglalás megmaradt, hívd fel a vendéget.} other {Hozzáadva. Aznapra # foglalás megmaradt, hívd fel a vendégeket.}}"
+    },
+    "staff": {
+      "title": "Személyzet",
+      "employees": "Akiknek PIN-kódjuk van",
+      "employeesText": "Aki a termet, a pénztárat vagy a konyhát használja, a saját PIN-kódjával nyitja meg. Az előzmények így tudják, ki mit csinált.",
+      "noEmployees": "Még senkinek sincs PIN-kódja, ezért a termet senki sem tudja megnyitni.",
+      "addEmployee": "Új személy",
+      "edit": "{name} szerkesztése",
+      "name": "Név",
+      "nameWrong": "Legalább két betűt írj be.",
+      "pin": "PIN-kód",
+      "pinHint": "Négy számjegy, amely itt senki másé. Később már nem tudod megnézni.",
+      "newPin": "Új PIN-kód",
+      "newPinHint": "Hagyd üresen, ha marad a mostani.",
+      "pinWrong": "Négy számjegyet adj meg.",
+      "deactivate": "PIN-kód elvétele",
+      "deactivateTitle": "Elveszed a PIN-kódot? ({name})",
+      "deactivateText": "Nem tudja többé megnyitni a termet, a pénztárat és a konyhát. A neve az előzményekben megmarad.",
+      "accounts": "Fiókok",
+      "accountsText": "Egy eszközön akkor nyílik meg az étterem, ha valaki belép rajta az egyik ilyen fiókkal. A közös tableteken személyzeti fiókot használj, mert a tulajdonosi fiók ezeket a beállításokat PIN-kód nélkül megnyitja.",
+      "you": "(te)",
+      "accountLine": "{role}, {email}",
+      "roles": {
+        "staff": "Személyzet",
+        "owner": "Tulajdonos"
+      },
+      "role": "Szerep",
+      "email": "E-mail-cím",
+      "emailHint": "Olyasvalakié, aki már belépett a SmartDine-ba.",
+      "emailWrong": "Teljes e-mail-címet adj meg.",
+      "addAccount": "Fiók hozzáadása",
+      "removeAccount": "{name} fiókjának eltávolítása",
+      "removeAccountTitle": "Eltávolítod a fiókot? ({name})",
+      "removeAccountText": "Az ezzel belépett eszközök elvesztik a hozzáférést az étteremhez. Maga a fiók megmarad.",
+      "removeAccess": "Hozzáférés elvétele"
+    },
+    "tables": {
+      "title": "Asztalok",
+      "text": "Húzd az asztalokat a helyükre. A vendégek ezen az alaprajzon választanak asztalt. A falakat itt nem lehet módosítani.",
+      "add": "Új asztal",
+      "undo": "Visszavonás",
+      "redo": "Mégis",
+      "choose": "Válassz egy asztalt a szerkesztéshez.",
+      "keys": "Billentyűzettel: a Tab kiválaszt egy asztalt, a nyilak 10 cm-rel mozgatják, Shifttel 50 cm-rel, az R elforgatja, a Delete törli.",
+      "outdated": "Közben valaki más módosította az asztalokat, ezért a te változtatásaidat már nem lehet elmenteni.",
+      "startOver": "Mostani alaprajz betöltése",
+      "labelMissing": "Minden asztalnak kell név vagy szám.",
+      "labelTwice": "Több asztalnak is ez a neve: {labels}.",
+      "crowded": "{count, plural, one {Ez az asztal egy másikhoz vagy a falhoz ér: {labels}.} other {Ezek az asztalok egymáshoz vagy a falhoz érnek: {labels}.}}",
+      "describe": "{table}, {seats}{isCrowded, select, true {, hozzáér valamihez} other {}}",
+      "position": "{table}: balról {x} cm, fentről {y} cm",
+      "label": "Név vagy szám",
+      "labelHint": "Legfeljebb 8 karakter.",
+      "seats": "Férőhely",
+      "fewerSeats": "Eggyel kevesebb férőhely",
+      "moreSeats": "Eggyel több férőhely",
+      "shape": "Forma",
+      "shapes": {
+        "round": "Kerek",
+        "square": "Négyzet",
+        "rectangle": "Hosszú"
+      },
+      "size": "Méret (cm)",
+      "width": "Hossz (cm)",
+      "height": "Szélesség (cm)",
+      "centimeters": "{count} cm",
+      "smaller": "{side}: 10-zel kevesebb",
+      "larger": "{side}: 10-zel több",
+      "rotation": "Forgatás",
+      "rotateLeft": "Forgatás balra",
+      "rotateRight": "Forgatás jobbra",
+      "move": "Mozgatás",
+      "moves": {
+        "left": "Balra",
+        "up": "Fel",
+        "down": "Le",
+        "right": "Jobbra"
+      },
+      "remove": "Asztal törlése"
+    },
+    "reports": {
+      "title": "Kimutatások",
+      "period": "Időszak",
+      "lastDays": "{count} nap",
+      "guests": "Vendégek",
+      "visits": "{count, plural, =0 {Egy asztalnál sem ültek} one {# asztaltársaság} other {# asztaltársaság}}",
+      "revenue": "Bevétel",
+      "perBill": "{count, plural, one {# számla} other {# számla}}, átlagosan {average}",
+      "noBills": "Még nincs számla",
+      "noShows": "Meg nem jelent vendégek",
+      "noShowsOf": "{due, plural, one {# foglalásból} other {# foglalásból}} {count}",
+      "bar": "{label}: {value}",
+      "peak": "A legtöbb: {value}, {label}",
+      "table": "{title} táblázatban",
+      "when": "Mikor",
+      "weekday": "Nap",
+      "busyHours": "Legforgalmasabb órák",
+      "busyHoursText": "A vendégek száma az érkezésük órája szerint.",
+      "note": "A bevétel a lezárt számlák összege azon a napon, amikor a vendégek leültek. A meg nem jelent vendégek foglalója nincs benne."
+    },
+    "history": {
+      "title": "Előzmények",
+      "text": "Ki mit módosított, a legújabbal kezdve.",
+      "about": "Mutasd",
+      "filters": {
+        "all": "Mind",
+        "settings": "Beállítások",
+        "service": "Felszolgálás"
+      },
+      "empty": "Még nem történt semmi.",
+      "more": "Régebbiek",
+      "formerAccount": "Olyan fiók, amely már nem tartozik az étteremhez",
+      "price": "{before} → {after}",
+      "formerName": "Korábbi név: „{name}”",
+      "soldOut": "Elfogyottnak jelölve",
+      "availableAgain": "Újra rendelhető",
+      "fields": {
+        "description": "Új leírás",
+        "allergens": "Új allergének",
+        "photo": "Új fotó"
+      },
+      "tablesAdded": "Új: {labels}",
+      "tablesChanged": "Módosítva: {labels}",
+      "tablesRemoved": "Törölve: {labels}",
+      "actions": {
+        "kiosk": {
+          "unlocked": "Megadta a PIN-kódját"
+        },
+        "reservation": {
+          "seated": "Leültette a foglalás vendégeit ({table}. asztal)",
+          "no_show": "Meg nem jelentnek jelölte a foglalást ({table}. asztal)"
+        },
+        "walk_in": {
+          "seated": "Leültetett {count, plural, one {# vendéget} other {# vendéget}} foglalás nélkül ({table}. asztal)"
+        },
+        "table_code": {
+          "created": "Megmutatta a QR-kódot ({table}. asztal)"
+        },
+        "order": {
+          "placed": "Rendelést vett fel ({table}. asztal)"
+        },
+        "ticket": {
+          "moved": "{status, select, preparing {Elkezdett elkészíteni egy rendelést} ready {Késznek jelölt egy rendelést} served {Kiszolgáltnak jelölt egy rendelést} other {Visszaléptetett egy rendelést}} ({table}. asztal)"
+        },
+        "item": {
+          "voided": "Sztornózott egy tételt ({table}. asztal)"
+        },
+        "tab": {
+          "changed": "{status, select, paying {Kérte a számlát} other {Újranyitotta a számlát}} ({table}. asztal)",
+          "closed": "Lezárta a számlát ({table}. asztal): {total}{paidWith, select, cash {, készpénz} card {, kártya} online {, telefonról fizetve} other {}}"
+        },
+        "payment": {
+          "canceled": "Leállította a vendégek fizetését ({table}. asztal)"
+        },
+        "employee": {
+          "added": "PIN-kódot adott neki: {name}",
+          "renamed": "Átnevezte: {previousName} → {name}",
+          "pin_replaced": "Lecserélte a PIN-kódját: {name}",
+          "deactivated": "Elvette a PIN-kódját: {name}"
+        },
+        "account": {
+          "added": "Hozzáférést adott egy fióknak ({role, select, owner {tulajdonos} other {személyzet}})",
+          "removed": "Eltávolított egy fiókot"
+        },
+        "menu": {
+          "category_added": "Új kategória: {name}",
+          "category_renamed": "Kategória átnevezve: {previousName} → {name}",
+          "category_removed": "Kategória törölve: {name}",
+          "item_added": "Új étel: {name}",
+          "item_changed": "Étel módosítva: {name}",
+          "item_removed": "Étel törölve: {name}",
+          "reordered": "Átrendezte az étlapot"
+        },
+        "hours": {
+          "changed": "Módosította a nyitvatartást"
+        },
+        "closure": {
+          "added": "Zárva tartott nap: {date}",
+          "removed": "Mégis nyitva: {date}"
+        },
+        "floor_plan": {
+          "changed": "Módosította az asztalokat"
+        },
+        "restaurant": {
+          "published": "Közzétette az éttermet",
+          "hidden": "Elrejtette az éttermet"
+        }
+      }
+    }
+  },
+  "Admin": {
+    "title": "Éttermek a SmartDine-on",
+    "text": "Az elrejtett étterem eltűnik az oldalról. A személyzete tovább dolgozhat, és a vendégei foglalásai megmaradnak.",
+    "loading": "Betöltés…",
+    "failed": "Nem sikerült betölteni a listát. Nézd meg a kapcsolatot, és töltsd újra az oldalt.",
+    "refused": "Ez az oldal csak a SmartDine üzemeltetőinek szól.",
+    "oldPage": "A módosítást elmentettük, de a vendégek még legfeljebb egy óráig a régit láthatják.",
+    "published": "Nyilvános",
+    "hidden": "Elrejtve",
+    "publish": "Közzététel",
+    "hide": "Elrejtés",
+    "publishName": "{name} közzététele",
+    "hideName": "{name} elrejtése",
+    "changeFailed": "Ez nem sikerült. Próbáld újra."
   }
 }

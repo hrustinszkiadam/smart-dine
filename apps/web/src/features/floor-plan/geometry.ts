@@ -1,4 +1,4 @@
-import type { FloorTable, Room } from '@smartdine/contracts';
+import { type FloorTable, isInsideRoom, type Room } from '@smartdine/contracts';
 
 export interface Point {
   x: number;
@@ -216,19 +216,6 @@ export function revealBox(view: View, box: Box, screen: Size): View {
   };
 }
 
-function contains(polygon: Room['outline'], { x, y }: Point) {
-  let inside = false;
-  polygon.forEach((a, index) => {
-    const b = polygon[(index + 1) % polygon.length]!;
-    if (
-      a.y > y !== b.y > y &&
-      x < a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x)
-    )
-      inside = !inside;
-  });
-  return inside;
-}
-
 /** The unit vector from a wall opening into the room. */
 export function inwardNormal(
   outline: Room['outline'],
@@ -241,7 +228,9 @@ export function inwardNormal(
     x: (from.x + to.x) / 2 + normal.x * 5,
     y: (from.y + to.y) / 2 + normal.y * 5,
   };
-  return contains(outline, probe) ? normal : { x: -normal.x, y: -normal.y };
+  return isInsideRoom({ outline }, probe)
+    ? normal
+    : { x: -normal.x, y: -normal.y };
 }
 
 /** The sides of `box` that do not lie within `reach` of the outline, as point pairs. */

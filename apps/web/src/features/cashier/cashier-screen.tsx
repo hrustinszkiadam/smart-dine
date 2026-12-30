@@ -11,7 +11,7 @@ import { minutesSince } from '@/features/floor/floor-state';
 import { Bill, isUnused, PaymentButtons } from '@/features/orders/bill';
 import { BillTotal } from '@/features/orders/bill-total';
 import { ManageBar } from '@/features/staff/manage-bar';
-import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
+import { LoadingFailed, StaffLoading } from '@/features/staff/member-gate';
 import { useLockWhenIdle } from '@/features/staff/use-lock-when-idle';
 import { outdatedSince, useFloor } from '@/features/staff/use-service-action';
 import { cn } from '@/lib/cn';

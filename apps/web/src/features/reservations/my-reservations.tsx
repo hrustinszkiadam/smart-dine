@@ -47,7 +47,7 @@ export function MyReservations() {
     );
   }
 
-  const { user, providers, memberships } = me.data;
+  const { user, providers, memberships, isAdmin } = me.data;
   return (
     <div className="mt-6 flex flex-col gap-10 md:mt-8">
       {hasSignInFailed && (
@@ -62,18 +62,40 @@ export function MyReservations() {
               <h2 id="work" className="type-heading">
                 {t('work.title')}
               </h2>
-              <ul className="flex flex-wrap gap-3">
-                {memberships.map(({ restaurantId, slug, name }) => (
-                  <li key={restaurantId}>
+              <ul className="divide-y divide-line border-y border-line">
+                {memberships.map(({ restaurantId, slug, name, role }) => (
+                  <li
+                    key={restaurantId}
+                    className="flex flex-wrap items-center gap-3 py-3"
+                  >
+                    <span className="min-w-48 flex-1 type-title">{name}</span>
+                    {role === 'owner' && (
+                      <Button asChild variant="quiet">
+                        <Link
+                          href={`/manage/${slug}/menu`}
+                          aria-label={t('work.manageName', { name })}
+                        >
+                          {t('work.manage')}
+                        </Link>
+                      </Button>
+                    )}
                     <Button asChild variant="secondary">
-                      <Link href={`/manage/${slug}/floor`}>
-                        {t('work.open', { name })}
+                      <Link
+                        href={`/manage/${slug}/floor`}
+                        aria-label={t('work.open', { name })}
+                      >
+                        {t('work.floor')}
                       </Link>
                     </Button>
                   </li>
                 ))}
               </ul>
             </section>
+          )}
+          {isAdmin && (
+            <Button asChild variant="secondary" className="self-start">
+              <Link href="/admin">{t('work.admin')}</Link>
+            </Button>
           )}
           <WaitlistSection />
           <ReservationList when="upcoming" />

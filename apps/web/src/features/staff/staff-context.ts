@@ -7,6 +7,7 @@ export interface Staff {
   restaurantId: string;
   slug: string;
   restaurantName: string;
+  isOwner: boolean;
   employee: Employee;
   connection: Connection;
   resume: () => void;

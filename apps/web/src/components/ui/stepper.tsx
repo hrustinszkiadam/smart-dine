@@ -10,6 +10,8 @@ interface StepperProps {
   onValueChange: (value: number) => void;
   min: number;
   max: number;
+  /** 1 unless set. */
+  step?: number;
   /** What screen readers announce, for example "4 guests". */
   valueText: string;
   decreaseLabel: string;
@@ -24,13 +26,14 @@ export function Stepper({
   onValueChange,
   min,
   max,
+  step = 1,
   valueText,
   decreaseLabel,
   increaseLabel,
   disabled,
   className,
 }: StepperProps) {
-  const step = (by: number) => {
+  const change = (by: number) => {
     const next = value + by;
     if (next >= min && next <= max) onValueChange(next);
   };
@@ -49,7 +52,7 @@ export function Stepper({
         className="size-11 focus-visible:-outline-offset-3"
         disabled={disabled}
         aria-disabled={value <= min || undefined}
-        onClick={() => step(-1)}
+        onClick={() => change(-step)}
       >
         <Minus aria-hidden size={20} strokeWidth={1.75} />
       </IconButton>
@@ -68,7 +71,7 @@ export function Stepper({
         className="size-11 focus-visible:-outline-offset-3"
         disabled={disabled}
         aria-disabled={value >= max || undefined}
-        onClick={() => step(1)}
+        onClick={() => change(step)}
       >
         <Plus aria-hidden size={20} strokeWidth={1.75} />
       </IconButton>

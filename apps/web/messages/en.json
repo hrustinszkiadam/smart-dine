@@ -299,7 +299,8 @@
       "payingOnline": "The guests are paying on their phone. Stop that first, or wait.",
       "alreadyPaid": "The guests have just paid on their phone."
     },
-    "connecting": "Connecting…"
+    "connecting": "Connecting…",
+    "settings": "Restaurant settings"
   },
   "Floor": {
     "title": "Floor",
@@ -781,7 +782,11 @@
     },
     "work": {
       "title": "Your restaurants",
-      "open": "Open {name}"
+      "open": "Open the floor of {name}",
+      "manage": "Manage",
+      "manageName": "Manage {name}",
+      "floor": "Open floor",
+      "admin": "All restaurants"
     },
     "waitlist": {
       "title": "Waitlist",
@@ -992,5 +997,308 @@
       "failed": "That didn’t work. Check your connection and try again."
     },
     "again": "Choose another table"
+  },
+  "Owner": {
+    "pages": {
+      "menu": "Menu",
+      "tables": "Tables",
+      "hours": "Opening hours",
+      "staff": "Staff",
+      "reports": "Reports",
+      "history": "History"
+    },
+    "navigation": "Restaurant settings",
+    "publicPage": "Public page",
+    "toFloor": "Floor",
+    "oldPage": "Your change is saved, but guests may see the old version for up to an hour.",
+    "gate": {
+      "title": "For the restaurant’s owners",
+      "text": "Your account can use the floor, the cashier and the kitchen. Ask an owner if you need to change the restaurant.",
+      "floor": "Open the floor"
+    },
+    "loading": "Loading…",
+    "loadingFailed": "This couldn’t be loaded. Check the connection and try again.",
+    "retry": "Try again",
+    "save": "Save",
+    "saved": "Saved",
+    "unsaved": "Not saved yet",
+    "close": "Close",
+    "keep": "Keep it",
+    "required": "Fill this in.",
+    "alsoMainLanguage": "Fill this in too, because it’s the restaurant’s main language.",
+    "languages": {
+      "en": "{field} in English",
+      "hu": "{field} in Hungarian",
+      "enOptional": "{field} in English (optional)",
+      "huOptional": "{field} in Hungarian (optional)"
+    },
+    "problems": {
+      "outdated": "Someone else has changed this in the meantime. Check it and try again.",
+      "pinTaken": "Someone else already has this PIN. Choose another one.",
+      "tableInUse": "A table you removed still has guests, a reservation or an open bill. Undo that, then save the rest.",
+      "accountNotFound": "Nobody has signed in to SmartDine with this address yet. Ask them to sign in once, then try again.",
+      "invalid": "Something isn’t filled in correctly. Check it and try again.",
+      "rateLimited": "Too many attempts. Try again later.",
+      "failed": "That didn’t work. Check the connection and try again."
+    },
+    "menu": {
+      "title": "Menu",
+      "text": "Guests see a change as soon as you save it. Orders that were already placed keep their price.",
+      "empty": "The menu is empty. Add a category first, for example “Soups”.",
+      "addCategory": "Add a category",
+      "categoryTitle": "Edit category",
+      "editCategory": "Edit the category {name}",
+      "addItem": "Add a dish",
+      "addItemTo": "Add a dish to {name}",
+      "itemTitle": "Edit dish",
+      "editItem": "Edit {name}",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "soldOut": "Sold out",
+      "available": "Guests can order it",
+      "name": "Name",
+      "description": "Description",
+      "price": "Price ({currency})",
+      "priceWrong": {
+        "HUF": "Enter a whole number, for example 3490.",
+        "EUR": "Enter a price, for example 12.50."
+      },
+      "allergens": "Allergens",
+      "photo": "Photo",
+      "photoHint": "Choose one of the included photos.",
+      "noPhoto": "No photo",
+      "removeItem": "Remove dish",
+      "removeItemTitle": "Remove this dish?",
+      "removeItemText": "It disappears from the menu. Bills keep it. If it’s only sold out today, mark that instead.",
+      "removeCategory": "Remove category",
+      "removeCategoryTitle": "Remove this category?",
+      "removeCategoryText": "{count, plural, =0 {It has no dishes.} one {Its dish is removed too.} other {Its # dishes are removed too.}}"
+    },
+    "hours": {
+      "title": "Opening hours",
+      "text": "Guests can only reserve within these hours. Reservations they already have stay.",
+      "week": "Every week",
+      "closed": "Closed",
+      "opens": "{day}, opening time {number}",
+      "closes": "{day}, closing time {number}",
+      "add": "Add hours on {day}",
+      "remove": "Remove the hours {number} on {day}",
+      "copy": "Use the hours of {day} for every day",
+      "nightHint": "If you close after midnight, enter that time on the day you open: 18:00 to 02:00.",
+      "overlap": "Two of these periods overlap.",
+      "incomplete": "Fill in every time.",
+      "save": "Save hours",
+      "closures": "Days you are closed",
+      "noClosures": "None planned.",
+      "date": "Date",
+      "dateWrong": "Choose today or a later day.",
+      "reason": "Reason",
+      "close": "Add this day",
+      "reopen": "Open on {day} after all",
+      "closureAdded": "{count, plural, =0 {Added. Nobody has a reservation that day.} one {Added. # reservation on that day stays, so call the guest.} other {Added. # reservations on that day stay, so call the guests.}}"
+    },
+    "staff": {
+      "title": "Staff",
+      "employees": "People with a PIN",
+      "employeesText": "Everyone who works with the floor, the cashier or the kitchen opens it with their own PIN. That’s how the history knows who did what.",
+      "noEmployees": "Nobody has a PIN yet, so nobody can open the floor.",
+      "addEmployee": "Add a person",
+      "edit": "Edit {name}",
+      "name": "Name",
+      "nameWrong": "Enter at least two letters.",
+      "pin": "PIN",
+      "pinHint": "Four digits that nobody else here has. You can’t see it again later.",
+      "newPin": "New PIN",
+      "newPinHint": "Leave it empty to keep the current one.",
+      "pinWrong": "Enter four digits.",
+      "deactivate": "Take the PIN away",
+      "deactivateTitle": "Take the PIN of {name} away?",
+      "deactivateText": "They can’t open the floor, the cashier or the kitchen anymore. The history keeps their name.",
+      "accounts": "Accounts",
+      "accountsText": "A device opens the restaurant once someone signs in to it with one of these accounts. Use a staff account on shared tablets, because an owner’s account opens these settings without a PIN.",
+      "you": "(you)",
+      "accountLine": "{role}, {email}",
+      "roles": {
+        "staff": "Staff",
+        "owner": "Owner"
+      },
+      "role": "Role",
+      "email": "Email address",
+      "emailHint": "Of someone who has already signed in to SmartDine.",
+      "emailWrong": "Enter a full email address.",
+      "addAccount": "Add account",
+      "removeAccount": "Remove the account of {name}",
+      "removeAccountTitle": "Remove the account of {name}?",
+      "removeAccountText": "Devices signed in with it lose access to the restaurant. The account itself stays.",
+      "removeAccess": "Remove access"
+    },
+    "tables": {
+      "title": "Tables",
+      "text": "Drag the tables to where they stand. Guests choose their table on this plan. The walls can’t be changed here.",
+      "add": "Add a table",
+      "undo": "Undo",
+      "redo": "Redo",
+      "choose": "Choose a table to change it.",
+      "keys": "With a keyboard: Tab chooses a table, the arrows move it by 10 cm, or 50 cm with Shift, R turns it, and Delete removes it.",
+      "outdated": "Someone else has changed the tables in the meantime. Your changes can’t be saved on top of that.",
+      "startOver": "Load the current plan",
+      "labelMissing": "Every table needs a name or number.",
+      "labelTwice": "More than one table is called {labels}.",
+      "crowded": "{count, plural, one {Table {labels} touches another table or a wall.} other {These tables touch each other or a wall: {labels}.}}",
+      "describe": "{table}, {seats}{isCrowded, select, true {, touches something} other {}}",
+      "position": "{table}: {x} cm from the left, {y} cm from the top",
+      "label": "Name or number",
+      "labelHint": "Up to 8 characters.",
+      "seats": "Seats",
+      "fewerSeats": "One seat less",
+      "moreSeats": "One seat more",
+      "shape": "Shape",
+      "shapes": {
+        "round": "Round",
+        "square": "Square",
+        "rectangle": "Long"
+      },
+      "size": "Size in cm",
+      "width": "Length in cm",
+      "height": "Width in cm",
+      "centimeters": "{count} cm",
+      "smaller": "{side}: 10 less",
+      "larger": "{side}: 10 more",
+      "rotation": "Turn",
+      "rotateLeft": "Turn left",
+      "rotateRight": "Turn right",
+      "move": "Move",
+      "moves": {
+        "left": "Move left",
+        "up": "Move up",
+        "down": "Move down",
+        "right": "Move right"
+      },
+      "remove": "Remove table"
+    },
+    "reports": {
+      "title": "Reports",
+      "period": "Period",
+      "lastDays": "{count} days",
+      "guests": "Guests",
+      "visits": "{count, plural, =0 {No tables seated} one {# table seated} other {# tables seated}}",
+      "revenue": "Revenue",
+      "perBill": "{count, plural, one {# bill} other {# bills}}, {average} on average",
+      "noBills": "No bills yet",
+      "noShows": "No-shows",
+      "noShowsOf": "{count} of {due, plural, one {# reservation} other {# reservations}}",
+      "bar": "{label}: {value}",
+      "peak": "Most: {value}, {label}",
+      "table": "{title} as a table",
+      "when": "When",
+      "weekday": "Day",
+      "busyHours": "Busiest hours",
+      "busyHoursText": "Guests by the hour they arrived.",
+      "note": "Revenue is what closed bills add up to, on the day the guests sat down. Deposits kept from no-shows aren’t part of it."
+    },
+    "history": {
+      "title": "History",
+      "text": "Who changed what, the latest first.",
+      "about": "Show",
+      "filters": {
+        "all": "Everything",
+        "settings": "Settings",
+        "service": "Service"
+      },
+      "empty": "Nothing has happened yet.",
+      "more": "Show older",
+      "formerAccount": "An account that no longer belongs to the restaurant",
+      "price": "{before} → {after}",
+      "formerName": "Used to be “{name}”",
+      "soldOut": "Marked as sold out",
+      "availableAgain": "Available again",
+      "fields": {
+        "description": "New description",
+        "allergens": "New allergens",
+        "photo": "New photo"
+      },
+      "tablesAdded": "Added: {labels}",
+      "tablesChanged": "Changed: {labels}",
+      "tablesRemoved": "Removed: {labels}",
+      "actions": {
+        "kiosk": {
+          "unlocked": "Entered their PIN"
+        },
+        "reservation": {
+          "seated": "Seated the reservation at table {table}",
+          "no_show": "Marked the reservation at table {table} as a no-show"
+        },
+        "walk_in": {
+          "seated": "Seated {count, plural, one {# guest} other {# guests}} without a reservation at table {table}"
+        },
+        "table_code": {
+          "created": "Showed the QR code of table {table}"
+        },
+        "order": {
+          "placed": "Took an order at table {table}"
+        },
+        "ticket": {
+          "moved": "{status, select, preparing {Started preparing an order} ready {Marked an order as ready} served {Marked an order as served} other {Moved an order back}} for table {table}"
+        },
+        "item": {
+          "voided": "Canceled an item at table {table}"
+        },
+        "tab": {
+          "changed": "{status, select, paying {Asked for the bill} other {Reopened the bill}} of table {table}",
+          "closed": "Closed the bill of table {table}: {total}{paidWith, select, cash {, cash} card {, card} online {, paid by phone} other {}}"
+        },
+        "payment": {
+          "canceled": "Stopped the guests’ payment at table {table}"
+        },
+        "employee": {
+          "added": "Gave {name} a PIN",
+          "renamed": "Renamed {previousName} to {name}",
+          "pin_replaced": "Replaced the PIN of {name}",
+          "deactivated": "Took the PIN of {name} away"
+        },
+        "account": {
+          "added": "Gave an account access as {role, select, owner {an owner} other {staff}}",
+          "removed": "Removed an account"
+        },
+        "menu": {
+          "category_added": "Added the category {name}",
+          "category_renamed": "Renamed the category {previousName} to {name}",
+          "category_removed": "Removed the category {name}",
+          "item_added": "Added {name} to the menu",
+          "item_changed": "Changed {name}",
+          "item_removed": "Removed {name} from the menu",
+          "reordered": "Changed the order of the menu"
+        },
+        "hours": {
+          "changed": "Changed the opening hours"
+        },
+        "closure": {
+          "added": "Closed the restaurant on {date}",
+          "removed": "Opened the restaurant on {date} after all"
+        },
+        "floor_plan": {
+          "changed": "Changed the tables"
+        },
+        "restaurant": {
+          "published": "Published the restaurant",
+          "hidden": "Hid the restaurant"
+        }
+      }
+    }
+  },
+  "Admin": {
+    "title": "Restaurants on SmartDine",
+    "text": "A hidden restaurant disappears from the site. Its staff can still work, and its guests keep their reservations.",
+    "loading": "Loading…",
+    "failed": "The list couldn’t be loaded. Check the connection and reload the page.",
+    "refused": "This page is only for the people who run SmartDine.",
+    "oldPage": "Your change is saved, but guests may see the old version for up to an hour.",
+    "published": "Published",
+    "hidden": "Hidden",
+    "publish": "Publish",
+    "hide": "Hide",
+    "publishName": "Publish {name}",
+    "hideName": "Hide {name}",
+    "changeFailed": "That didn’t work. Try again."
   }
 }

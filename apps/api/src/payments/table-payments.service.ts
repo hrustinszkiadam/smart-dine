@@ -42,21 +42,25 @@ export class TablePaymentsService {
   ) {}
 
   async pay(phone: Tenant, token: string, locale: Locale): Promise<Checkout> {
-    const place = await withTenant(this.db, phone, async (tx) => {
+    const { tabId, ...place } = await withTenant(this.db, phone, async (tx) => {
       const tab = await ownTab(tx);
       const [found] = await tx
         .select({ restaurant: restaurants.name, table: tables.label })
         .from(tables)
         .innerJoin(restaurants, eq(restaurants.id, tables.restaurantId))
         .where(eq(tables.id, tab.tableId));
-      return found!;
+      return { ...found!, tabId: tab.id };
     });
     const page = pageUrl(this.env, locale, `/t/${token}`);
-    return this.checkout.open(phone, () => this.start(phone), {
-      title: titles[locale](place.restaurant, place.table),
-      locale,
-      successUrl: `${page}?paid`,
-      cancelUrl: page,
+    return this.checkout.open(phone, {
+      start: () => this.start(phone),
+      stop: (paymentId) => this.stop(phone, tabId, paymentId, reopen),
+      page: {
+        title: titles[locale](place.restaurant, place.table),
+        locale,
+        successUrl: `${page}?paid`,
+        cancelUrl: page,
+      },
     });
   }
 
@@ -65,7 +69,7 @@ export class TablePaymentsService {
     return this.outbox.change(phone, async (tx, tell) => {
       const tab = await ownTab(tx, { isLocked: true });
       const { due } = await readBill(tx, tab);
-      if (!this.stripe.canTake(due)) {
+      if (tab.paysCashier || !this.stripe.canTake(due)) {
         throw new CodedException(409, 'NOT_PAYABLE');
       }
       const payment = await openPayment(tx, {
@@ -89,25 +93,27 @@ export class TablePaymentsService {
   /** The guests want to order more, or pay the staff. */
   async giveUp(phone: Tenant) {
     const tab = await withTenant(this.db, phone, (tx) => ownTab(tx));
-    await this.cancel(phone, tab.id, async (tx) => {
-      await tx
-        .update(tabs)
-        .set({ status: 'open', payingSince: null })
-        .where(eq(tabs.id, tab.id));
-    });
+    await this.cancel(phone, tab.id, reopen);
   }
 
-  /** The bill stays `paying`, because the guests are about to pay the cashier. */
+  /**
+   * The bill stays `paying`, and no phone can pay it until the staff open it again. Otherwise the
+   * guests could pay twice.
+   */
   async cancelForCashier(actor: Actor, tabId: string) {
-    await this.cancel(actor, tabId, (tx) =>
-      record(tx, actor, 'payment.canceled', tabId),
-    );
+    await this.cancel(actor, tabId, async (tx) => {
+      await tx
+        .update(tabs)
+        .set({ paysCashier: true })
+        .where(eq(tabs.id, tabId));
+      await record(tx, actor, 'payment.canceled', tabId);
+    });
   }
 
   private async cancel(
     tenant: Tenant,
     tabId: string,
-    then: (tx: Transaction) => Promise<void>,
+    then: (tx: Transaction, tabId: string) => Promise<void>,
   ) {
     const payment = await withTenant(this.db, tenant, async (tx) => {
       const inRestaurant = tenant.restaurantId
@@ -134,15 +140,31 @@ export class TablePaymentsService {
     ) {
       throw new CodedException(409, 'ALREADY_PAID');
     }
-    await this.outbox.change(tenant, async (tx, tell) => {
-      await tx
-        .select({ id: tabs.id })
+    await this.stop(tenant, tabId, payment.id, then);
+  }
+
+  private stop(
+    tenant: Tenant,
+    tabId: string,
+    paymentId: string,
+    then: (tx: Transaction, tabId: string) => Promise<void>,
+  ) {
+    return this.outbox.change(tenant, async (tx, tell) => {
+      const [tab] = await tx
+        .select({ restaurantId: tabs.restaurantId })
         .from(tabs)
         .where(eq(tabs.id, tabId))
         .for('update');
-      if (!(await cancelPayment(tx, payment.id))) return;
-      await then(tx);
-      await tell(payment.restaurantId, 'tables.changed');
+      if (!(await cancelPayment(tx, paymentId))) return;
+      await then(tx, tabId);
+      await tell(tab!.restaurantId, 'tables.changed');
     });
   }
+}
+
+async function reopen(tx: Transaction, tabId: string) {
+  await tx
+    .update(tabs)
+    .set({ status: 'open', payingSince: null })
+    .where(eq(tabs.id, tabId));
 }

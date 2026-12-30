@@ -63,7 +63,7 @@ export class TableSessionsService {
       return {
         ...place!,
         tab: bill,
-        canPayOnline: this.stripe.canTake(bill.due),
+        canPayOnline: !tab.paysCashier && this.stripe.canTake(bill.due),
       };
     });
   }

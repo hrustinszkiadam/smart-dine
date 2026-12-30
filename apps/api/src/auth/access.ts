@@ -3,6 +3,7 @@ import {
   type ExecutionContext,
   SetMetadata,
 } from '@nestjs/common';
+import type { Employee } from '@smartdine/contracts';
 import type { Tenant } from '@smartdine/db';
 import type { Request } from 'express';
 import type { RateLimit } from '../common/rate-limiter.js';
@@ -11,8 +12,10 @@ import type { RateLimit } from '../common/rate-limiter.js';
  * Who may call a route. Without this decorator a session is required.
  * `public` never looks at the session. `visitor` uses it when there is one.
  * `staff` and `owner` need that role at the restaurant in the route's `:restaurantId`.
+ * `kiosk` is `staff` with an employee who has entered their PIN.
  */
-export type AccessLevel = 'public' | 'visitor' | 'user' | 'staff' | 'owner';
+export type AccessLevel =
+  'public' | 'visitor' | 'user' | 'staff' | 'kiosk' | 'owner';
 export const ACCESS = 'access';
 export const Access = (level: AccessLevel) => SetMetadata(ACCESS, level);
 
@@ -29,9 +32,20 @@ export interface SessionUser {
 
 export type UserTenant = Tenant & { userId: string };
 
+/** Who acts for a restaurant: the account on the device, and the employee using it. */
+export interface Actor {
+  userId: string;
+  restaurantId: string;
+  sessionId: string;
+  /** Null while the kiosk is locked. */
+  employee: Employee | null;
+}
+
 export interface AppRequest extends Request {
   sessionUser: SessionUser | null;
   tenant: Tenant;
+  /** Only on routes for members of a restaurant. */
+  actor?: Actor;
 }
 
 const requestOf = (context: ExecutionContext) =>
@@ -45,4 +59,8 @@ export const CurrentUser = createParamDecorator(
 /** Who the database should treat the request as. */
 export const CurrentTenant = createParamDecorator(
   (_data: unknown, context: ExecutionContext) => requestOf(context).tenant,
+);
+
+export const CurrentActor = createParamDecorator(
+  (_data: unknown, context: ExecutionContext) => requestOf(context).actor,
 );

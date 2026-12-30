@@ -37,7 +37,7 @@ CREATE FUNCTION restaurant_members()
     WHERE m.restaurant_id = public.app_owned_restaurant_id()
   $$;--> statement-breakpoint
 -- Returns nothing when nobody has signed in with this address. Owners can't change their own role,
--- so a restaurant never loses its last owner.
+-- so removing members never takes the last owner. Deleting an account still can.
 CREATE FUNCTION add_member(wanted_email text, wanted_role text) RETURNS SETOF uuid
   LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = ''
   AS $$

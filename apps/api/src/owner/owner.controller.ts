@@ -197,7 +197,7 @@ export class OwnerController {
 
   @Post('members')
   @HttpCode(204)
-  // An owner could otherwise find out which addresses have an account
+  // The list of members shows the name behind an address, so nobody may try many
   @Limit({ max: 20, seconds: 3600 })
   @ApiOperation({ summary: 'Let an account work at the restaurant' })
   @ApiNoContentResponse()

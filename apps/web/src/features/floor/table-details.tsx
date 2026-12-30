@@ -1,6 +1,3 @@
-'use client';
-
-import type { FloorTable } from '@smartdine/contracts';
 import { ArrowLeft } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import {
@@ -12,13 +9,22 @@ import {
   useState,
 } from 'react';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatusTag } from '@/components/ui/status-tag';
 import { Stepper } from '@/components/ui/stepper';
-import { clockTime } from '@/lib/clock-time';
-import { type FloorAction, minutesBetween } from './floor-state';
-import { Localized } from './localized';
-import { OrderLines, OrderTotal } from './order-lines';
-import type { Arrival, OrderLine, TableVisit } from './types';
+import {
+  Bill,
+  BillTotal,
+  isUnused,
+  PaymentButtons,
+} from '@/features/orders/bill';
+import {
+  type ServiceAction,
+  serviceProblem,
+  useServiceAction,
+} from '@/features/staff/use-service-action';
+import { localTime } from '@/lib/local-time';
+import { minutesSince, type TableState } from './floor-state';
 
 /** A second tap this soon was meant for the button that was there before. */
 const REPEAT_GUARD_MS = 600;
@@ -29,33 +35,34 @@ const ignoreRepeat = (event: KeyboardEvent) => {
 };
 
 interface TableDetailsProps {
-  table: FloorTable;
-  visit: TableVisit;
-  arrival?: Arrival;
-  order?: readonly OrderLine[];
-  now: string;
-  onAction: (action: FloorAction) => void;
+  state: TableState;
+  now: Date;
+  timeZone: string;
+  isBusy: boolean;
+  onAction: (action: ServiceAction) => void;
+  onOrder: () => void;
   onBack: () => void;
   /** Shown above the actions, where it stays in view. */
   notice?: ReactNode;
 }
 
 export function TableDetails({
-  table,
-  visit,
-  arrival,
-  order,
+  state: { table, status, visit, arrival, lateMinutes },
   now,
+  timeZone,
+  isBusy,
   onAction,
+  onOrder,
   onBack,
   notice,
 }: TableDetailsProps) {
   const t = useTranslations('Floor');
+  const problems = useTranslations('Manage.problems');
   const format = useFormatter();
   const heading = useRef<HTMLHeadingElement>(null);
   const [walkIns, setWalkIns] = useState(Math.min(2, table.seats));
-  const { status, guests, time, orderTakenAt } = visit;
-  const hasOrder = Boolean(order ?? orderTakenAt);
+  const missing = useServiceAction();
+  const tab = visit?.tab;
 
   // What opened the details or was just pressed may be gone, which leaves the focus nowhere
   useEffect(() => {
@@ -63,80 +70,170 @@ export function TableDetails({
   });
 
   const pressedAt = useRef(-Infinity);
-  const press = (action: FloorAction) => (event: MouseEvent) => {
-    if (event.timeStamp - pressedAt.current < REPEAT_GUARD_MS) return;
-    pressedAt.current = event.timeStamp;
-    onAction(action);
-  };
+  const button = (
+    label: string,
+    run: () => void,
+    variant: 'primary' | 'quiet' = 'primary',
+  ) => (
+    <Button
+      variant={variant}
+      size={variant === 'primary' ? 'lg' : 'md'}
+      className={variant === 'primary' ? 'w-full px-4' : 'px-4'}
+      isLoading={isBusy}
+      onClick={(event: MouseEvent) => {
+        if (event.timeStamp - pressedAt.current < REPEAT_GUARD_MS) return;
+        pressedAt.current = event.timeStamp;
+        run();
+      }}
+      onKeyDown={ignoreRepeat}
+    >
+      {label}
+    </Button>
+  );
 
-  const at = (value: string) => clockTime(format, value);
-  const since = (value: string) =>
-    t('duration', { time: at(value), count: minutesBetween(value, now) });
+  const at = (moment: string) => localTime(format, moment, timeZone);
+  const since = (moment: string) =>
+    t('duration', { time: at(moment), count: minutesSince(moment, now) });
+  const nameOf = (name: string | null) => name ?? t('unnamed');
 
   const facts: [string, ReactNode][] = [];
-  if (status === 'reserved') {
+  if (visit) {
+    if (visit.guestName) facts.push([t('fields.guestName'), visit.guestName]);
     facts.push(
-      [t('fields.guestName'), visit.guestName],
-      [t('fields.guests'), guests],
-      [t('fields.reservedFor'), time && at(time)],
+      [t('fields.guests'), visit.guests],
+      [t('fields.seatedSince'), since(visit.tab.openedAt)],
     );
-  } else if (status === 'free') {
+    if (visit.tab.payingSince) {
+      facts.push([t('fields.billAsked'), since(visit.tab.payingSince)]);
+    }
+  }
+  if (status === 'reserved' && arrival) {
+    facts.push(
+      [t('fields.guestName'), nameOf(arrival.name)],
+      [t('fields.guests'), arrival.guests],
+      [t('fields.reservedFor'), at(arrival.startsAt)],
+    );
+    if (arrival.note) facts.push([t('fields.note'), arrival.note]);
+  } else {
     facts.push([
       t('fields.nextBooking'),
       arrival ? (
         <>
           <span className="block">
-            {at(arrival.time)}, {arrival.name}
+            {at(arrival.startsAt)}, {nameOf(arrival.name)}
           </span>
           <span className="block font-normal text-muted">
             {t('guests', { count: arrival.guests })}
           </span>
         </>
-      ) : time ? (
-        at(time)
       ) : (
         t('noBooking')
       ),
     ]);
-  } else {
-    facts.push(
-      [t('fields.guests'), guests],
-      [
-        t(status === 'paying' ? 'fields.billAsked' : 'fields.seatedSince'),
-        time && since(time),
-      ],
+  }
+
+  const seat = (variant?: 'quiet') =>
+    arrival &&
+    button(
+      variant
+        ? t('actions.seatEarly', { name: nameOf(arrival.name) })
+        : t('actions.seatParty', { count: arrival.guests }),
+      () => onAction({ type: 'seat', reservationId: arrival.reservationId }),
+      variant,
     );
-  }
-  if (status === 'reserved' && arrival?.note) {
-    facts.push([
-      t('fields.note'),
-      <Localized key="note" text={arrival.note} />,
-    ]);
-  }
 
-  const primary: [string, FloorAction] = {
-    free: [
-      t('actions.seatWalkIn', { count: walkIns }),
-      { type: 'seated', guests: walkIns },
-    ],
-    reserved: [
-      t('actions.seatParty', { count: guests ?? table.seats }),
-      { type: 'seated', guests: guests ?? table.seats },
-    ],
-    seated: hasOrder
-      ? [t('actions.closeBill'), { type: 'billClosed' }]
-      : [t('actions.takeOrder'), { type: 'orderTaken' }],
-    paying: [t('actions.paid'), { type: 'paid' }],
-    unavailable: [t('actions.clear'), { type: 'cleared' }],
-  }[status] as [string, FloorAction];
-
-  const quiet: Partial<Record<TableVisit['status'], [string, FloorAction]>> = {
-    reserved: [t('actions.noShow'), { type: 'noShow' }],
-    // An open order leaves only through the bill
-    seated: hasOrder ? undefined : [t('actions.clear'), { type: 'cleared' }],
-    paying: [t('actions.reopen'), { type: 'reopened' }],
+  const actions = () => {
+    if (!tab) {
+      if (status === 'reserved' && arrival) {
+        return (
+          <>
+            {seat()}
+            {Date.parse(arrival.startsAt) <= now.getTime() && (
+              <ConfirmDialog
+                trigger={
+                  <Button variant="quiet" className="px-4">
+                    {t('actions.noShow')}
+                  </Button>
+                }
+                title={t('noShow.title')}
+                description={t('noShow.text', {
+                  name: nameOf(arrival.name),
+                  label: table.label,
+                })}
+                confirmLabel={t('actions.noShow')}
+                keepLabel={t('noShow.keep')}
+                failedText={(error) => problems(serviceProblem(error))}
+                onConfirm={() =>
+                  missing.mutateAsync({
+                    type: 'noShow',
+                    reservationId: arrival.reservationId,
+                  })
+                }
+              />
+            )}
+          </>
+        );
+      }
+      return (
+        <>
+          <div className="flex w-full items-center justify-between gap-4">
+            <span className="font-semibold">{t('walkIn')}</span>
+            <Stepper
+              label={t('walkIn')}
+              value={walkIns}
+              onValueChange={setWalkIns}
+              min={1}
+              max={table.seats}
+              valueText={t('guests', { count: walkIns })}
+              decreaseLabel={t('fewer')}
+              increaseLabel={t('more')}
+            />
+          </div>
+          {button(t('actions.seatWalkIn', { count: walkIns }), () =>
+            onAction({
+              type: 'seatWalkIn',
+              tableId: table.id,
+              partySize: walkIns,
+            }),
+          )}
+          {seat('quiet')}
+        </>
+      );
+    }
+    const tabId = tab.id;
+    if (isUnused(tab)) {
+      return (
+        <>
+          {button(t('actions.takeOrder'), onOrder)}
+          {button(
+            t('actions.clear'),
+            () => onAction({ type: 'close', tabId, total: 0 }),
+            'quiet',
+          )}
+        </>
+      );
+    }
+    if (tab.status === 'paying') {
+      return (
+        <>
+          <PaymentButtons tab={tab} table={table.label} />
+          {button(
+            t('actions.reopen'),
+            () => onAction({ type: 'reopen', tabId }),
+            'quiet',
+          )}
+        </>
+      );
+    }
+    return (
+      <>
+        {button(t('actions.askBill'), () =>
+          onAction({ type: 'askBill', tabId }),
+        )}
+        {button(t('actions.orderMore'), onOrder, 'quiet')}
+      </>
+    );
   };
-  const secondary = quiet[status];
 
   return (
     <>
@@ -171,9 +268,9 @@ export function TableDetails({
             </p>
           </div>
         </div>
-        {Boolean(visit.lateMinutes) && (
+        {lateMinutes > 0 && (
           <p className="mt-2 font-semibold text-danger">
-            {t('late', { count: visit.lateMinutes! })}
+            {t('late', { count: lateMinutes })}
           </p>
         )}
 
@@ -191,20 +288,10 @@ export function TableDetails({
               </div>
             ))}
           </dl>
-
-          {/* A bill that is waiting to be paid never says that there is no order */}
-          {(status === 'seated' || (status === 'paying' && hasOrder)) && (
+          {tab && (
             <section className="mt-6 @xl:mt-4">
               <h3 className="type-title">{t('order')}</h3>
-              {order ? (
-                <OrderLines lines={order} />
-              ) : (
-                <p className="mt-1 text-muted tabular-nums">
-                  {orderTakenAt
-                    ? t('orderTaken', { time: at(orderTakenAt) })
-                    : t('noOrder')}
-                </p>
-              )}
+              <Bill tab={tab} />
             </section>
           )}
         </div>
@@ -212,43 +299,8 @@ export function TableDetails({
 
       <div className="sticky bottom-0 flex shrink-0 flex-col gap-2 border-t border-line bg-surface p-4">
         {notice}
-        {order && (status === 'seated' || status === 'paying') && (
-          <OrderTotal lines={order} />
-        )}
-        {status === 'free' && (
-          <div className="flex items-center justify-between gap-4">
-            <span className="font-semibold">{t('walkIn')}</span>
-            <Stepper
-              label={t('walkIn')}
-              value={walkIns}
-              onValueChange={setWalkIns}
-              min={1}
-              max={table.seats}
-              valueText={t('guests', { count: walkIns })}
-              decreaseLabel={t('fewer')}
-              increaseLabel={t('more')}
-            />
-          </div>
-        )}
-        <div className="flex flex-col gap-1 @xl:flex-row-reverse @xl:gap-3">
-          <Button
-            size="lg"
-            className="w-full px-4 @xl:flex-1"
-            onClick={press(primary[1])}
-            onKeyDown={ignoreRepeat}
-          >
-            {primary[0]}
-          </Button>
-          {secondary && (
-            <Button
-              variant="quiet"
-              onClick={press(secondary[1])}
-              onKeyDown={ignoreRepeat}
-            >
-              {secondary[0]}
-            </Button>
-          )}
-        </div>
+        {tab && !isUnused(tab) && <BillTotal tab={tab} />}
+        {actions()}
       </div>
     </>
   );

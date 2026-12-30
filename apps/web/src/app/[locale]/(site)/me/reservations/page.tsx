@@ -21,7 +21,10 @@ export default async function MyReservationsPage() {
     <main className={cn(sitePage, 'flex-1 py-6 md:py-12')}>
       <h1 className="type-display">{t('title')}</h1>
       <NextIntlClientProvider
-        messages={{ MyReservations: messages.MyReservations }}
+        messages={{
+          MyReservations: messages.MyReservations,
+          SignIn: messages.SignIn,
+        }}
       >
         <QueryProvider>
           <Suspense fallback={<ReservationsSkeleton />}>

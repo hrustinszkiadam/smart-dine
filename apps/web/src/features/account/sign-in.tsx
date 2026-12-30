@@ -10,12 +10,19 @@ const names: Record<SignInProvider, string> = {
   google: 'Google',
 };
 
-export function SignIn({ providers }: { providers: SignInProvider[] }) {
-  const t = useTranslations('MyReservations.signIn');
+export function SignIn({
+  providers,
+  returnTo,
+}: {
+  providers: SignInProvider[];
+  /** A path without its language. */
+  returnTo: string;
+}) {
+  const t = useTranslations('SignIn');
   const locale = useLocale();
   const signIn = useMutation({
     mutationFn: (provider: SignInProvider) =>
-      signInWith(provider, getPathname({ href: '/me/reservations', locale })),
+      signInWith(provider, getPathname({ href: returnTo, locale })),
   });
 
   return (

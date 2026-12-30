@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { answerOf, api } from '@/lib/api/browser';
 import { cancelReservation } from '@/lib/api/generated';
-import { ConfirmDialog } from './confirm-dialog';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 export function ReservationCard({
   reservation,

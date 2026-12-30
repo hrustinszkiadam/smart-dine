@@ -259,7 +259,11 @@
     "lastOrder": "Utolsó rendelés: {time}",
     "older": "{count, number} régebbi",
     "showOlder": "{count, number} régebbi {count, plural, one {rendelés} other {rendelés}} mutatása",
-    "showMore": "Még {count, number} {count, plural, one {rendelés} other {rendelés}} mutatása"
+    "showMore": "Még {count, number} {count, plural, one {rendelés} other {rendelés}} mutatása",
+    "voided": "Törölve",
+    "lock": "Zárolás, most {name} dolgozik",
+    "paused": "Szünetel. Az új rendelések nem jelennek meg. Utolsó frissítés: {time}.",
+    "resume": "Folytatás"
   },
   "Manage": {
     "views": "Nézetek",
@@ -267,7 +271,34 @@
     "cashier": "Pénztár",
     "kitchen": "Konyha",
     "connected": "Kapcsolódva",
-    "reconnecting": "Nincs kapcsolat {time} óta, újracsatlakozás…"
+    "lost": "Nincs kapcsolat {time} óta, újracsatlakozás…",
+    "paused": "Szünetel {time} óta",
+    "resume": "Folytatás",
+    "lock": "Zárolás, most {name} dolgozik",
+    "pin": {
+      "title": "Add meg a PIN-kódodat",
+      "entered": "{count, plural, one {# számjegy} other {# számjegy}} megadva a 4-ből",
+      "delete": "Utolsó számjegy törlése",
+      "wrong": "Ez a PIN-kód nem jó. Próbáld újra.",
+      "tooMany": "Túl sok hibás PIN-kód. Próbáld újra 10 perc múlva.",
+      "failed": "Nem sikerült ellenőrizni a PIN-kódot. Nézd meg a kapcsolatot, és próbáld újra.",
+      "lockFailed": "A szerver nem tudja, hogy ez az eszköz zárolva van, ezért az oldal újratöltése újra megnyitná. Add meg a PIN-kódodat, majd zárold újra."
+    },
+    "gate": {
+      "loading": "Betöltés…",
+      "failed": "Nem sikerült betölteni az oldalt. Nézd meg a kapcsolatot, és próbáld újra.",
+      "retry": "Újra",
+      "title": "Az étterem dolgozóinak",
+      "signIn": "Jelentkezz be egy olyan fiókkal, amely ehhez az étteremhez tartozik.",
+      "noAccess": "{email} nem tartozik ehhez az étteremhez. Jelentkezz be egy másik fiókkal."
+    },
+    "problems": {
+      "outdated": "Ez időközben megváltozott. Nézd meg, és próbáld újra.",
+      "tableTaken": "Ez az asztal már foglalt.",
+      "itemUnavailable": "A rendelésből valami épp elfogyott. Vedd ki, és küldd el a többit.",
+      "rateLimited": "Túl sok kérés érkezett. Próbáld újra egy perc múlva.",
+      "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra."
+    }
   },
   "Floor": {
     "title": "Terem",
@@ -280,17 +311,12 @@
       "free": "Szabad",
       "reserved": "Lefoglalva",
       "seated": "Van vendég",
-      "paying": "Fizetésre vár",
-      "unavailable": "Nem elérhető"
+      "paying": "Fizetésre vár"
     },
     "arrivals": "Érkezők",
     "arrivalsHint": "Következő 2 óra",
     "noArrivals": "A következő 2 órában nem érkezik több vendég.",
-    "waitlist": "Várólista",
-    "noWaitlist": "Senki sem vár.",
-    "waiting": "{count} perce vár",
     "guests": "{count, plural, one {# vendég} other {# vendég}}",
-    "guestCount": "{count} vendég",
     "tableShort": "{label}. asztal",
     "late": "{count} perc késés",
     "minutes": "{count, plural, =0 {most} other {# perc}}",
@@ -307,13 +333,9 @@
       "nextBooking": "Következő foglalás",
       "note": "Megjegyzés"
     },
-    "noBooking": "Ma estére nincs",
+    "noBooking": "A következő 12 órában nincs",
     "duration": "{time}, {count, plural, =0 {most} other {# perce}}",
     "order": "Nyitott rendelés",
-    "noOrder": "Még nincs rendelés.",
-    "orderTaken": "Rendelés felvéve: {time}.",
-    "each": "{price} / db",
-    "total": "Összesen",
     "walkIn": "Foglalás nélkül érkezők",
     "fewer": "Kevesebb vendég",
     "more": "Több vendég",
@@ -322,24 +344,22 @@
       "seatParty": "{count} vendég leültetése",
       "noShow": "Foglalás törlése: nem jöttek el",
       "takeOrder": "Rendelés felvétele",
-      "closeBill": "Számla lezárása",
       "clear": "Asztal felszabadítása",
-      "paid": "Fizetés rögzítése",
-      "reopen": "Még rendelnek"
+      "reopen": "Még rendelnek",
+      "askBill": "Fizetnének",
+      "orderMore": "Újabb rendelés",
+      "seatEarly": "{name} leültetése korábban"
     },
-    "done": {
-      "seated": "{label}. asztal: leültek a vendégek.",
-      "noShow": "{label}. asztal: nem jöttek el.",
-      "orderTaken": "{label}. asztal: rendelés felvéve.",
-      "billClosed": "{label}. asztal fizetésre vár.",
-      "cleared": "{label}. asztal szabad.",
-      "paid": "{label}. asztal: fizettek, az asztal szabad.",
-      "reopened": "{label}. asztalnál újra rendelnek."
-    },
-    "undo": "Visszavonás",
     "minutesShort": "{count, plural, =0 {most} other {{count}′}}",
-    "pendingSync": "Elküldjük, amint újra van kapcsolat.",
-    "lastUpdated": "Utoljára frissítve: {time}"
+    "unnamed": "Név nélküli vendég",
+    "seatedFor": "{count, plural, =0 {Most ültek le} other {# perce ültek le}}",
+    "seatedAt": "leültek: {time}",
+    "orderSent": "A(z) {round, number}. kör a konyhán van.",
+    "noShow": {
+      "title": "Nem jöttek el?",
+      "text": "{name} foglalása meg nem jelentként zárul, és a(z) {label}. asztal felszabadul. Nem vonható vissza.",
+      "keep": "Várjunk még"
+    }
   },
   "Site": {
     "navigation": "Fő menü",
@@ -680,7 +700,6 @@
     "signIn": {
       "title": "Fiókkal foglaltál?",
       "text": "Lépj be, és itt lesznek a más eszközön készült foglalásaid is.",
-      "with": "Folytatás ezzel: {provider}",
       "failed": "Nem sikerült a belépés. Próbáld újra."
     },
     "account": {
@@ -701,5 +720,65 @@
         "deleteTitle": "Törlöd a fiókodat?"
       }
     }
+  },
+  "Cashier": {
+    "title": "Nyitott számlák",
+    "none": "Nincs nyitott számla.",
+    "choose": "Válassz egy számlát a részletekhez.",
+    "back": "Összes számla"
+  },
+  "Orders": {
+    "none": "Még nincs rendelés.",
+    "allergy": "Allergia",
+    "each": "{price} / db",
+    "total": "Összesen",
+    "status": {
+      "queued": "Vár",
+      "preparing": "Készül",
+      "ready": "Kész",
+      "served": "Kiadva",
+      "voided": "Törölve"
+    },
+    "void": {
+      "open": "{name} törlése",
+      "title": "Törlöd ezt a tételt?",
+      "text": "{quantity} × {name} lekerül a számláról, a konyha pedig áthúzva látja.",
+      "confirm": "Tétel törlése",
+      "keep": "Maradjon"
+    },
+    "pay": {
+      "card": "Kártyával fizettek",
+      "cash": "Készpénzzel fizettek",
+      "cardTitle": "{total}, kártyával?",
+      "cashTitle": "{total}, készpénzzel?",
+      "text": "Ez lezárja a(z) {label}. asztal számláját, és felszabadítja az asztalt. Nem vonható vissza.",
+      "confirm": "Számla lezárása",
+      "keep": "Még nem"
+    },
+    "pad": {
+      "title": "Rendelés: {label}. asztal",
+      "close": "Bezárás",
+      "order": "Új rendelés",
+      "backToMenu": "Vissza az étlaphoz",
+      "empty": "Válassz az étlapról.",
+      "count": "{count, plural, one {# tétel} other {# tétel}}",
+      "review": "Rendelés áttekintése",
+      "send": "Küldés a konyhára",
+      "loading": "Az étlap betöltése…",
+      "menuFailed": "Nem sikerült betölteni az étlapot.",
+      "retry": "Újra",
+      "soldOut": "Elfogyott",
+      "inOrder": "a rendelésben",
+      "quantity": "{name} mennyisége",
+      "less": "Eggyel kevesebb",
+      "more": "Eggyel több",
+      "remove": "{name} eltávolítása",
+      "note": "Megjegyzés a konyhának",
+      "allergy": "A vendég allergiás"
+    }
+  },
+  "SignIn": {
+    "with": "Folytatás ezzel: {provider}",
+    "failed": "Nem sikerült a belépés. Próbáld újra."
   }
 }

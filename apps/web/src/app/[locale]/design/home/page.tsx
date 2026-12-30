@@ -90,7 +90,6 @@ export default function HomeMockupPage() {
         <SampleDemo
           title={t('demo.title')}
           lead={t('demo.lead', { name: sampleVenue.name })}
-          demoHref={designLinks.demo}
         />
       </main>
       <SiteFooter links={designLinks} />

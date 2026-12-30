@@ -1,158 +1,84 @@
 'use client';
 
-import type { FloorTable, Room, TableStatus } from '@smartdine/contracts';
-import { useFormatter, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import type { Floor } from '@smartdine/contracts';
+import { useTranslations } from 'next-intl';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ManageBar } from '@/components/manage/manage-bar';
-import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/tabs';
 import { FloorPlan } from '@/features/floor-plan/floor-plan';
 import { TableList } from '@/features/floor-plan/table-list';
-import type { PlanTable } from '@/features/floor-plan/types';
-import { clockTime } from '@/lib/clock-time';
-import { cn } from '@/lib/cn';
-import { FloorQueue } from './floor-queue';
+import { type DraftLine, OrderPad } from '@/features/orders/order-pad';
+import { ManageBar } from '@/features/staff/manage-bar';
+import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
+import { useLockWhenIdle } from '@/features/staff/use-lock-when-idle';
 import {
-  applyAction,
-  arrivalFor,
-  type FloorAction,
-  type FloorState,
-  minutesBetween,
-} from './floor-state';
+  serviceProblem,
+  useFloor,
+  useServiceAction,
+} from '@/features/staff/use-service-action';
+import { cn } from '@/lib/cn';
+import { useNow } from '@/lib/use-now';
+import { ArrivalList } from './arrival-list';
+import { type TableState, tableStates } from './floor-state';
 import { StatusFilters } from './status-filters';
 import { TableDetails } from './table-details';
-import type { Arrival, OrderLine, TableVisit, WaitingParty } from './types';
-
-const NOTICE_MS = 10_000;
+import { usePlanTables } from './use-plan-tables';
 
 /** Where the details were opened from, and so where the focus returns. */
 type Source = 'plan' | 'list' | 'arrival';
 
-interface FloorScreenProps {
-  restaurant: { name: string; lang?: string };
-  /** The restaurant's local time, "HH:mm". */
-  now: string;
-  room: Room;
-  tables: readonly FloorTable[];
-  visits: readonly TableVisit[];
-  arrivals: readonly Arrival[];
-  waitlist: readonly WaitingParty[];
-  /** Open orders by table label. */
-  orders: Partial<Record<string, readonly OrderLine[]>>;
-  initialTable?: string;
-  offlineSince?: string;
+export function FloorScreen() {
+  useLockWhenIdle();
+  const floor = useFloor();
+
+  if (floor.isPending) return <StaffLoading />;
+  if (!floor.data) {
+    return (
+      <LoadingFailed isRetrying={floor.isFetching} onRetry={floor.refetch} />
+    );
+  }
+  return <OpenFloor floor={floor.data} />;
 }
 
-export function FloorScreen({
-  restaurant,
-  now,
-  room,
-  tables,
-  visits,
-  arrivals,
-  waitlist,
-  orders,
-  initialTable,
-  offlineSince,
-}: FloorScreenProps) {
+function OpenFloor({ floor }: { floor: Floor }) {
   const t = useTranslations('Floor');
-  const format = useFormatter();
-  const [floor, setFloor] = useState<FloorState>({ visits, arrivals });
-  // The order of a table leaves with its guests
-  const [openOrders, setOpenOrders] = useState(orders);
-  const [selected, setSelected] = useState(() =>
-    tables.find((table) => table.label === initialTable),
-  );
-  const [filter, setFilter] = useState<TableStatus>();
-  const [tab, setTab] = useState('plan');
-  const [last, setLast] = useState<{
-    done: FloorAction['type'];
-    label: string;
-    floor: FloorState;
-    orders: typeof orders;
-  }>();
+  const problems = useTranslations('Manage.problems');
+  const now = useNow();
+  const { timeZone } = floor.restaurant;
+  const states = tableStates(floor, now);
+  const action = useServiceAction();
+  const [selectedId, setSelectedId] = useState<string>();
+  const [filter, setFilter] = useState<TableState['status']>();
+  const [view, setView] = useState('plan');
+  const [done, setDone] = useState<string>();
+  const [isOrdering, setOrdering] = useState(false);
+  // By bill, so that closing the order pad loses nothing
+  const [drafts, setDrafts] = useState<Record<string, DraftLine[]>>({});
   const root = useRef<HTMLDivElement>(null);
   const opener = useRef<{ source: Source; scrollY: number }>({
     source: 'plan',
     scrollY: 0,
   });
 
-  // The notice stays while the mouse or the focus is on it
-  useEffect(() => {
-    if (!last) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const expire = () => {
-      if (
-        root.current?.querySelector(
-          'output[data-undo]:is(:hover, :focus-within)',
-        )
-      ) {
-        timer = setTimeout(expire, NOTICE_MS);
-      } else {
-        setLast(undefined);
-      }
-    };
-    timer = setTimeout(expire, NOTICE_MS);
-    return () => clearTimeout(timer);
-  }, [last]);
+  const selected = states.find(({ table }) => table.id === selectedId);
+  const tab = selected?.visit?.tab;
+  const planTables = usePlanTables(states, now, timeZone).map((item) => ({
+    ...item,
+    // With the details open the filters are gone, so nothing would explain the fading
+    dimmed: Boolean(filter) && !selected && item.status !== filter,
+  }));
 
-  const visitOf = (label: string) =>
-    floor.visits.find((visit) => visit.label === label) ?? {
-      label,
-      status: 'free' as const,
-    };
-
-  const planTables: PlanTable[] = tables.map((table) => {
-    const { status, guests, time, lateMinutes } = visitOf(table.label);
-    const item: PlanTable = {
-      table,
-      status,
-      // With the details open the filters are gone, so nothing would explain the fading
-      dimmed: Boolean(filter) && !selected && status !== filter,
-    };
-    if (lateMinutes) {
-      item.lateText = t('late', { count: lateMinutes });
-      item.lateShort = t('minutes', { count: lateMinutes });
-    }
-    if (status === 'seated' && guests) {
-      item.detail = String(guests);
-      item.longDetail = t('guests', { count: guests });
-    } else if (status === 'paying' && time) {
-      const count = minutesBetween(time, now);
-      item.detail = t('minutes', { count });
-      item.shortDetail = t('minutesShort', { count });
-      item.longDetail = t('billSince', { count });
-    } else if (time) {
-      item.detail = clockTime(format, time);
-      if (status === 'free') {
-        item.longDetail = t('nextAt', { time: item.detail });
-      }
-    }
-    item.headline =
-      status === 'paying' && time
-        ? item.longDetail
-        : [t(`status.${status}`), item.longDetail ?? item.detail]
-            .filter(Boolean)
-            .join(' · ');
-    return item;
-  });
-
-  const toggleFilter = (status: TableStatus) =>
-    setFilter((current) => (current === status ? undefined : status));
-
-  const open = (table: FloorTable | undefined, source: Source) => {
-    if (!table) return;
-    opener.current = { source, scrollY: window.scrollY };
-    if (last && last.label !== table.label) setLast(undefined);
-    setSelected(table);
+  const forget = () => {
+    setDone(undefined);
+    action.reset();
   };
-  const openById = (id: string, source: Source) =>
-    open(
-      tables.find((table) => table.id === id),
-      source,
-    );
+
+  const open = (id: string, source: Source) => {
+    opener.current = { source, scrollY: window.scrollY };
+    if (id !== selectedId) forget();
+    setSelectedId(id);
+  };
 
   // Focuses the first of these that is on screen
   const focusFirst = (...selectors: string[]) => {
@@ -162,79 +88,50 @@ export function FloorScreen({
       if (element && document.activeElement === element) return;
     }
   };
-  const openersOf = ({ id, label }: FloorTable, source: Source) => [
-    ...(source === 'arrival' ? [`[data-arrival-table="${label}"]`] : []),
-    ...(source === 'list' ? [`[data-list-table="${id}"]`] : []),
-    `[data-table="${id}"]`,
-    `[data-list-table="${id}"]`,
-  ];
 
   const close = () => {
-    if (!selected) return;
+    if (!selectedId) return;
     const { source, scrollY } = opener.current;
     flushSync(() => {
-      setSelected(undefined);
+      setSelectedId(undefined);
     });
     window.scrollTo(0, scrollY);
-    focusFirst(...openersOf(selected, source));
+    focusFirst(
+      ...(source === 'arrival' ? [`[data-arrival-table="${selectedId}"]`] : []),
+      ...(source === 'list' ? [`[data-list-table="${selectedId}"]`] : []),
+      `[data-table="${selectedId}"]`,
+      `[data-list-table="${selectedId}"]`,
+    );
   };
 
-  const closeOnEscape = useRef(close);
-  useEffect(() => {
-    closeOnEscape.current = close;
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !event.defaultPrevented) close();
   });
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) {
-        closeOnEscape.current();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    const listen = (event: KeyboardEvent) => onKeyDown(event);
+    window.addEventListener('keydown', listen);
+    return () => window.removeEventListener('keydown', listen);
   }, []);
 
-  const act = (label: string, action: FloorAction) => {
-    setLast({ done: action.type, label, floor, orders: openOrders });
-    setFloor(applyAction(floor, label, action, now));
-    if (['seated', 'cleared', 'paid'].includes(action.type)) {
-      setOpenOrders({ ...openOrders, [label]: undefined });
-    }
-  };
-
-  const undo = () => {
-    if (!last) return;
-    flushSync(() => {
-      setFloor(last.floor);
-      setOpenOrders(last.orders);
-      setLast(undefined);
-    });
-    const table = tables.find((item) => item.label === last.label)!;
-    focusFirst('[data-table-heading]', ...openersOf(table, 'arrival'));
-  };
-
-  const notice = last && (
-    <output data-undo className="block">
-      <Notice
-        // Nothing has been saved anywhere else yet, so no success mark while offline
-        tone={offlineSince ? 'info' : 'success'}
-        className="py-1 pr-1"
-        action={
-          <Button variant="quiet" className="px-3 underline" onClick={undo}>
-            {t('undo')}
-          </Button>
-        }
-      >
-        {t(`done.${last.done}`, { label: last.label })}
-        {offlineSince && ` ${t('pendingSync')}`}
-      </Notice>
-    </output>
+  const notice = action.isError ? (
+    <Notice tone="danger" role="alert">
+      {problems(serviceProblem(action.error))}
+    </Notice>
+  ) : (
+    done && (
+      <output className="block">
+        <Notice tone="success">{done}</Notice>
+      </output>
+    )
   );
 
   const filters = (
     <StatusFilters
-      visits={floor.visits}
+      tables={states}
       active={filter}
-      onToggle={toggleFilter}
+      onToggle={(status) =>
+        setFilter((current) => (current === status ? undefined : status))
+      }
     />
   );
 
@@ -243,17 +140,12 @@ export function FloorScreen({
       ref={root}
       className="flex min-h-dvh flex-col md:h-dvh md:min-h-0 md:overflow-hidden"
     >
-      <ManageBar
-        restaurant={restaurant}
-        time={now}
-        view="floor"
-        offlineSince={offlineSince}
-      />
+      <ManageBar view="floor" now={now} timeZone={timeZone} />
       <main className="flex min-h-0 flex-1 flex-col md:landscape:flex-row">
         <h1 className="sr-only">{t('title')}</h1>
         <Tabs
-          value={tab}
-          onValueChange={setTab}
+          value={view}
+          onValueChange={setView}
           className="flex min-w-0 flex-col md:min-h-0 md:portrait:h-[calc(65vw+1.5rem)] md:portrait:max-h-[65%] md:portrait:shrink-0 md:landscape:flex-1"
         >
           {/* Looks like a switch, so that it isn't taken for more of the bar's views */}
@@ -279,10 +171,10 @@ export function FloorScreen({
               fill
               align="top"
               overlayControls="left"
-              room={room}
+              room={floor.room}
               tables={planTables}
-              selectedId={selected?.id}
-              onSelect={(id) => openById(id, 'plan')}
+              selectedId={selectedId}
+              onSelect={(id) => open(id, 'plan')}
               isSelectable={selectAll}
               label={t('planLabel')}
               className="min-h-0 flex-1"
@@ -300,8 +192,8 @@ export function FloorScreen({
             <div className="mt-2">
               <TableList
                 tables={planTables.filter((item) => !item.dimmed)}
-                selectedId={selected?.id}
-                onSelect={(id) => openById(id, 'list')}
+                selectedId={selectedId}
+                onSelect={(id) => open(id, 'list')}
                 isSelectable={selectAll}
                 label={t('tablesLabel')}
               />
@@ -312,53 +204,55 @@ export function FloorScreen({
         <aside
           className={cn(
             '@container flex flex-1 flex-col border-t border-line bg-surface text-ink md:min-h-0 md:landscape:w-80 md:landscape:flex-none md:landscape:border-t-0 md:landscape:border-l xl:landscape:w-[380px]',
-            tab === 'tables' && !selected && 'max-md:hidden',
+            view === 'tables' && !selected && 'max-md:hidden',
           )}
         >
-          {offlineSince && (
-            <p className="shrink-0 px-4 pt-3 type-small font-semibold text-muted tabular-nums">
-              {t('lastUpdated', { time: clockTime(format, offlineSince) })}
-            </p>
-          )}
           {selected ? (
             <TableDetails
-              key={selected.id}
-              table={selected}
-              visit={visitOf(selected.label)}
-              arrival={arrivalFor(floor.arrivals, selected.label)}
-              order={openOrders[selected.label]}
+              key={selected.table.id}
+              state={selected}
               now={now}
-              onAction={(action) => act(selected.label, action)}
+              timeZone={timeZone}
+              isBusy={action.isPending}
+              onAction={(next) => {
+                setDone(undefined);
+                action.mutate(next);
+              }}
+              onOrder={() => {
+                forget();
+                setOrdering(true);
+              }}
               onBack={close}
               notice={notice}
             />
           ) : (
-            <>
-              <div className="min-h-0 flex-1 p-4 md:overflow-y-auto">
-                {filters}
-                <div className="mt-4 border-t border-line pt-4">
-                  <FloorQueue
-                    arrivals={floor.arrivals}
-                    waitlist={waitlist}
-                    now={now}
-                    onSelectTable={(label) =>
-                      open(
-                        tables.find((table) => table.label === label),
-                        'arrival',
-                      )
-                    }
-                  />
-                </div>
+            <div className="min-h-0 flex-1 p-4 md:overflow-y-auto">
+              {filters}
+              <div className="mt-4 border-t border-line pt-4">
+                <ArrivalList
+                  arrivals={floor.arrivals}
+                  tables={floor.tables}
+                  now={now}
+                  timeZone={timeZone}
+                  onSelectTable={(id) => open(id, 'arrival')}
+                />
               </div>
-              {notice && (
-                <div className="sticky bottom-0 shrink-0 border-t border-line bg-surface p-4">
-                  {notice}
-                </div>
-              )}
-            </>
+            </div>
           )}
         </aside>
       </main>
+      {selected && tab && (
+        <OrderPad
+          open={isOrdering && tab.status === 'open'}
+          onOpenChange={setOrdering}
+          tabId={tab.id}
+          table={selected.table.label}
+          currency={tab.total.currency}
+          lines={drafts[tab.id] ?? []}
+          onChange={(lines) => setDrafts({ ...drafts, [tab.id]: lines })}
+          onSent={(round) => setDone(t('orderSent', { round }))}
+        />
+      )}
     </div>
   );
 }

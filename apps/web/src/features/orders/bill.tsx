@@ -8,6 +8,7 @@ import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button, IconButton } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Notice } from '@/components/ui/notice';
 import {
   serviceProblem,
   useServiceAction,
@@ -96,9 +97,57 @@ const methods = ['card', 'cash'] as const;
 export function PaymentButtons({ tab, table }: { tab: Tab; table: string }) {
   const t = useTranslations('Orders');
   const problems = useTranslations('Manage.problems');
-  const total = formatMoney(tab.total, useLocale());
+  const total = formatMoney(tab.due, useLocale());
   const action = useServiceAction();
+  const failedText = (error: Error) => problems(serviceProblem(error));
 
+  if (tab.isPayingOnline) {
+    return (
+      <Notice tone="info" className="p-3">
+        <p>{t('online.text')}</p>
+        <ConfirmDialog
+          trigger={
+            <Button variant="quiet" className="-ml-3 px-3 underline">
+              {t('online.cancel')}
+            </Button>
+          }
+          variant="primary"
+          title={t('online.title')}
+          description={t('online.description')}
+          confirmLabel={t('online.confirm')}
+          keepLabel={t('online.keep')}
+          failedText={failedText}
+          onConfirm={() =>
+            action.mutateAsync({ type: 'cancelCheckout', tabId: tab.id })
+          }
+        />
+      </Notice>
+    );
+  }
+  if (tab.due.amount === 0) {
+    return (
+      <ConfirmDialog
+        variant="primary"
+        trigger={
+          <Button size="lg" className="w-full">
+            {t('covered.button')}
+          </Button>
+        }
+        title={t('covered.title')}
+        description={t('covered.text', { label: table })}
+        confirmLabel={t('pay.confirm')}
+        keepLabel={t('pay.keep')}
+        failedText={failedText}
+        onConfirm={() =>
+          action.mutateAsync({
+            type: 'close',
+            tabId: tab.id,
+            total: tab.total.amount,
+          })
+        }
+      />
+    );
+  }
   return (
     <div className="grid grid-cols-2 gap-3">
       {methods.map((paidWith) => (
@@ -114,7 +163,7 @@ export function PaymentButtons({ tab, table }: { tab: Tab; table: string }) {
           description={t('pay.text', { label: table })}
           confirmLabel={t('pay.confirm')}
           keepLabel={t('pay.keep')}
-          failedText={(error) => problems(serviceProblem(error))}
+          failedText={failedText}
           onConfirm={() =>
             action.mutateAsync({
               type: 'close',

@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 import { ApiError, api } from '@/lib/api/browser';
 import {
+  cancelCheckout,
   changeTab,
   closeTab,
   getFloor,
@@ -21,7 +22,7 @@ import { useStaff } from './staff-context';
 export type ServiceAction =
   | { type: 'seatWalkIn'; tableId: string; partySize: number }
   | { type: 'seat' | 'noShow'; reservationId: string }
-  | { type: 'askBill' | 'reopen'; tabId: string }
+  | { type: 'askBill' | 'reopen' | 'cancelCheckout'; tabId: string }
   | ({ type: 'close'; tabId: string } & TabClose)
   | { type: 'void'; itemId: string };
 
@@ -44,6 +45,10 @@ function send(restaurantId: string, action: ServiceAction) {
       const status = action.type === 'askBill' ? 'paying' : 'open';
       const path = { restaurantId, tabId: action.tabId };
       return changeTab({ client, path, body: { status } });
+    }
+    case 'cancelCheckout': {
+      const path = { restaurantId, tabId: action.tabId };
+      return cancelCheckout({ client, path });
     }
     case 'close': {
       const { tabId, paidWith, total } = action;
@@ -103,6 +108,10 @@ export function serviceProblem(error: Error) {
       return 'tableTaken';
     case 'ITEM_UNAVAILABLE':
       return 'itemUnavailable';
+    case 'PAYING_ONLINE':
+      return 'payingOnline';
+    case 'ALREADY_PAID':
+      return 'alreadyPaid';
     case 'RATE_LIMITED':
       return 'rateLimited';
     default:

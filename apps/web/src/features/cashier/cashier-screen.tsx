@@ -134,7 +134,7 @@ function Bills({
                       {service('tableShort', { label: labelOf(visit) })}
                     </span>
                     <span className="type-title">
-                      {formatMoney(tab.total, locale)}
+                      {formatMoney(tab.due, locale)}
                     </span>
                     <span className="flex w-full items-center justify-between gap-4 type-small text-muted">
                       {service('guests', { count: guests })}

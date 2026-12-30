@@ -54,6 +54,8 @@ export type Slot = z.infer<typeof slotSchema>;
 
 /** Only times that can still be booked. Empty when the restaurant is closed. */
 export const availabilitySchema = z.object({
+  /** Whether guests can wait for a table, which needs emails. */
+  hasWaitlist: z.boolean(),
   date: z.iso.date(),
   slots: z.array(slotSchema),
 });

@@ -7,7 +7,7 @@ import {
 } from '@smartdine/contracts';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { List, Map } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { PreferencesMenu } from '@/components/site/preferences-menu';
@@ -21,8 +21,10 @@ import { FloorPlan } from '@/features/floor-plan/floor-plan';
 import { boundsOf } from '@/features/floor-plan/geometry';
 import { TableList } from '@/features/floor-plan/table-list';
 import { isAvailable, type PlanTable } from '@/features/floor-plan/types';
+import { DepositNotice } from '@/features/payments/deposit-notice';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
+import { formatMoney } from '@/lib/money';
 import { alternativesTo } from './alternatives';
 import { Confirmation } from './confirmation';
 import { DetailsForm } from './details-form';
@@ -35,6 +37,7 @@ import {
   type BookingVenue,
 } from './types';
 import { useBooking } from './use-booking';
+import { Waitlist } from './waitlist';
 import { useBookingFormat } from './use-booking-format';
 import { maxPartySize } from './use-choices';
 
@@ -48,6 +51,7 @@ interface BookingProps {
 export function Booking({ venue, today, days }: BookingProps) {
   const t = useTranslations('Booking');
   const format = useBookingFormat(today);
+  const locale = useLocale();
   const formId = useId();
   const bookedId = useSearchParams().get('booked');
   const booking = useBooking(venue, days);
@@ -163,22 +167,38 @@ export function Booking({ venue, today, days }: BookingProps) {
       </div>
     ),
     time: (
-      <Times
-        availability={availability}
-        isEmpty={!slots.some(({ isFree }) => isFree)}
-      >
-        <ChoiceChips
-          label={t('steps.time')}
-          value={time}
-          onValueChange={(value) => choose({ time: value })}
-          className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3"
-          options={slots.map((option) => ({
-            value: option.time,
-            label: format.time(option.time),
-            disabled: !option.isFree,
-          }))}
-        />
-      </Times>
+      <>
+        <Times
+          availability={availability}
+          isEmpty={!slots.some(({ isFree }) => isFree)}
+        >
+          <ChoiceChips
+            label={t('steps.time')}
+            value={time}
+            onValueChange={(value) => choose({ time: value })}
+            className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3"
+            options={slots.map((option) => ({
+              value: option.time,
+              label: format.time(option.time),
+              disabled: !option.isFree,
+            }))}
+          />
+        </Times>
+        {availability.data?.hasWaitlist &&
+          slots.some(({ isFree }) => !isFree) && (
+            <Waitlist
+              key={date}
+              restaurantId={venue.id}
+              date={date}
+              partySize={partySize}
+              slots={slots}
+              details={draft.details}
+              onDetailsChange={(details) => changeDraft({ details })}
+              day={format.longDay(date)}
+              formatTime={format.time}
+            />
+          )}
+      </>
     ),
     table: (
       <div className="min-h-20">
@@ -210,6 +230,11 @@ export function Booking({ venue, today, days }: BookingProps) {
           onChange={(details) => changeDraft({ details })}
           onSubmit={booking.confirm}
         />
+        {hold.deposit && (
+          <DepositNotice>
+            {t('deposit', { amount: formatMoney(hold.deposit, locale) })}
+          </DepositNotice>
+        )}
       </div>
     ),
   };
@@ -251,7 +276,9 @@ export function Booking({ venue, today, days }: BookingProps) {
             isLoading={booking.isConfirming}
             className="w-full tabular-nums"
           >
-            {t('reserve', { label: table.label, time: format.time(time) })}
+            {hold?.deposit
+              ? t('payDeposit', { amount: formatMoney(hold.deposit, locale) })
+              : t('reserve', { label: table.label, time: format.time(time) })}
           </Button>
         )
       ) : (

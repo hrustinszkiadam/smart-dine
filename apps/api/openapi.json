@@ -1276,6 +1276,9 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "hasWaitlist": {
+                      "type": "boolean"
+                    },
                     "date": {
                       "type": "string",
                       "format": "date",
@@ -1314,6 +1317,7 @@
                     }
                   },
                   "required": [
+                    "hasWaitlist",
                     "date",
                     "slots"
                   ],

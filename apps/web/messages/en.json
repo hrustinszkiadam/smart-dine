@@ -295,7 +295,9 @@
       "tableTaken": "That table is already taken.",
       "itemUnavailable": "Something in the order has just run out. Remove it and send the rest.",
       "rateLimited": "Too many requests. Try again in a minute.",
-      "failed": "That didn’t work. Check the connection and try again."
+      "failed": "That didn’t work. Check the connection and try again.",
+      "payingOnline": "The guests are paying on their phone. Stop that first, or wait.",
+      "alreadyPaid": "The guests have just paid on their phone."
     },
     "connecting": "Connecting…"
   },
@@ -473,6 +475,28 @@
       "ended": "We no longer hold this table for you. Choose a table again.",
       "rateLimited": "Too many tries in a short time. Wait a little, then try again.",
       "failed": "That didn’t work. Check your connection and try again."
+    },
+    "payDeposit": "Pay the {amount} deposit",
+    "deposit": "This restaurant asks for a deposit of {amount}.",
+    "waitlist": {
+      "open": "Join the waitlist",
+      "title": "Join the waitlist",
+      "text": "We email you when a table for {count, plural, one {# person} other {# people}} becomes free on {day}, and hold it for you for 15 minutes.",
+      "hint": "Is the time you want taken?",
+      "from": "From",
+      "until": "Until",
+      "join": "Join the waitlist",
+      "close": "Close",
+      "joined": {
+        "title": "You’re on the waitlist",
+        "text": "We email {email} when a table becomes free. You can leave the waitlist under My reservations."
+      },
+      "problem": {
+        "already": "You’re already on the waitlist here for that day.",
+        "notBookable": "These times can no longer be reserved. Choose others.",
+        "rateLimited": "Too many attempts. Wait a moment, then try again.",
+        "failed": "That didn’t work. Check your connection and try again."
+      }
     }
   },
   "Restaurants": {
@@ -587,7 +611,9 @@
     "planLabel": "Floor plan of {name}",
     "dayPair": "{from} and {to}",
     "shareImageAlt": "{name} and its floor plan",
-    "reserve": "Reserve a table"
+    "reserve": "Reserve a table",
+    "deposit": "{amount} per person, paid online when you reserve. It comes off your bill.",
+    "depositTitle": "Deposit"
   },
   "Allergens": {
     "celery": "celery",
@@ -667,7 +693,9 @@
       "vercel": "Hosts the website and the API. Like any host, it sees your IP address and the pages you ask for, and keeps logs for a limited time.",
       "neon": "Hosts the database, with the reservations and accounts described above.",
       "upstash": "Runs a Redis store. It counts requests per IP address for a few minutes, so that nobody can flood the site.",
-      "google": "Google learns that you use SmartDine only if you sign in with it."
+      "google": "Google learns that you use SmartDine only if you sign in with it.",
+      "stripe": "Runs the payment page in test mode. It gets the amount, the name of the restaurant and what you type there.",
+      "resend": "Sends our emails, so it gets your email address and the text of the email."
     },
     "links": {
       "title": "Links to other sites",
@@ -679,9 +707,10 @@
     },
     "bookings": {
       "title": "Reservations",
-      "text": "When you reserve a table, we store your name, email address, phone number and note with the reservation. They are there for the restaurant you reserve at. The restaurants here are made up, so nobody will call or write to you.",
+      "text": "When you reserve a table or join a waitlist, we store your name, email address, phone number and note. They are there for the restaurant you reserve at. The restaurants here are made up, so nobody will call you.",
       "retention": "Your name and contact details are removed from a reservation 30 days after it. The table, the time and the number of guests stay. If you signed in with an account, they stay in your list of past reservations until you delete it. When you order at the restaurant, the staff can add a note or mark an allergy. We delete both 30 days after the visit too, or together with your account.",
-      "draft": "While you fill in the form, your browser keeps what you typed until you close the tab. It reaches us only when you reserve."
+      "draft": "While you fill in the form, your browser keeps what you typed until you close the tab. It reaches us only when you reserve.",
+      "emails": "We email you only about your own reservations: a confirmation, a reminder the day before, a cancellation, a refund, or a free table if you are on a waitlist. Entries on a waitlist are deleted a day after the time you asked for."
     },
     "accounts": {
       "title": "Accounts",
@@ -695,6 +724,10 @@
     "phone": {
       "title": "Ordering by phone",
       "text": "When you order with a QR code, you need no account and we set no cookie. The address of the page holds a key to your table’s bill, so anyone you send it to can order too. It stops working when the bill is closed. Until you send it, your order stays in your browser’s tab."
+    },
+    "payments": {
+      "title": "Payments",
+      "text": "Deposits and online bills are paid on a page run by Stripe, in test mode. We never see the card number. We keep the amount, the time, whether it was returned, and Stripe’s id of the payment, together with the reservation or the bill."
     }
   },
   "MyReservations": {
@@ -750,6 +783,17 @@
     "work": {
       "title": "Your restaurants",
       "open": "Open {name}"
+    },
+    "waitlist": {
+      "title": "Waitlist",
+      "when": "{day}, {from}–{until}",
+      "guests": "{count, plural, one {# person} other {# people}}",
+      "waiting": "We email you when a table becomes free.",
+      "offered": "A table is free, and we hold it for you.",
+      "see": "See the table",
+      "leave": "Leave the waitlist",
+      "leaveLabel": "Leave the waitlist at {name}",
+      "failed": "That didn’t work. Try again in a minute."
     }
   },
   "Cashier": {
@@ -808,6 +852,21 @@
       "allergy": "The guest has an allergy",
       "contains": "Contains: {list}",
       "ownAllergy": "I have an allergy"
+    },
+    "deposit": "Deposit",
+    "due": "To pay",
+    "online": {
+      "text": "The guests are paying on their phone.",
+      "cancel": "Take cash or card instead",
+      "title": "Stop the online payment?",
+      "description": "The guests can then only pay here.",
+      "confirm": "Stop it",
+      "keep": "Let them pay"
+    },
+    "covered": {
+      "button": "Close the bill",
+      "title": "Close the bill?",
+      "text": "The deposit covers the bill of table {label}, and the guests get the rest of it back. This can’t be undone."
     }
   },
   "SignIn": {
@@ -853,6 +912,85 @@
       "itemUnavailable": "Something in your order has just run out. Remove it and send the rest.",
       "rateLimited": "Too many requests. Try again in a minute.",
       "failed": "Your order may not have arrived. Check the connection and send it again: it won’t be cooked twice."
+    },
+    "pay": {
+      "title": "Pay here",
+      "start": "Pay {amount}",
+      "covered": "Your deposit covers this bill. Tell the staff when you want to leave.",
+      "open": "Someone at your table is paying online, so the kitchen takes no new orders.",
+      "continue": "Continue to payment",
+      "stop": "Don’t pay yet",
+      "checking": "Checking your payment…",
+      "failed": "The payment page could not be opened. Try again, or pay the staff.",
+      "stopFailed": "That didn’t work. Your payment may already have gone through."
+    },
+    "paid": {
+      "title": "Paid. Thank you!",
+      "text": "Your bill is closed, and there is nothing else to do."
     }
+  },
+  "Payments": {
+    "title": "Deposit",
+    "rule": "It comes off your bill. If you cancel at least 24 hours before, you get it back.",
+    "test": "Payments run in test mode, so no real money moves. Pay with this card number, any future date and any code:",
+    "copy": "Copy card number",
+    "copied": "Copied",
+    "status": {
+      "paid": "Deposit of {amount} paid",
+      "returned": "Deposit of {amount} returned"
+    },
+    "cancel": {
+      "returned": "You get your deposit of {amount} back.",
+      "kept": "Less than 24 hours are left, so the restaurant keeps your deposit of {amount}."
+    }
+  },
+  "LinkedReservation": {
+    "pageTitle": "Your reservation",
+    "loading": "Loading your reservation…",
+    "invalid": {
+      "title": "This link opens no reservation",
+      "text": "The link may be incomplete, or the reservation was deleted."
+    },
+    "failed": {
+      "title": "Your reservation could not be loaded",
+      "text": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "title": {
+      "checking": "Checking your payment…",
+      "held": "This table is held for you",
+      "expired": "We no longer hold this table",
+      "returned": "Someone else has this table now",
+      "confirmed": "Your reservation is confirmed",
+      "cancelled": "This reservation is canceled",
+      "over": "This reservation is over"
+    },
+    "text": {
+      "checking": "This usually takes a few seconds. You can close this page: the reservation is confirmed as soon as the payment arrives.",
+      "held": "We hold it until {until}. Reserve it before then.",
+      "expired": "You can still reserve it if nobody else has.",
+      "returned": "Your payment arrived too late, so we are sending your deposit of {amount} back.",
+      "confirmed": "SmartDine is a portfolio project, so the restaurant isn’t real."
+    },
+    "fields": {
+      "when": "When",
+      "guests": "Guests",
+      "table": "Table",
+      "address": "Address"
+    },
+    "accept": "Reserve this table",
+    "decline": "I don’t need it",
+    "pay": "Pay the {amount} deposit",
+    "cancel": {
+      "open": "Cancel the reservation",
+      "title": "Cancel this reservation?",
+      "text": "Someone else can then reserve the table.",
+      "keep": "Keep it"
+    },
+    "problem": {
+      "taken": "Someone else has reserved this table meanwhile.",
+      "failed": "That didn’t work. Check your connection and try again."
+    },
+    "again": "Choose another table"
   }
 }

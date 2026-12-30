@@ -347,6 +347,7 @@ export type GetAvailabilityError = GetAvailabilityErrors[keyof GetAvailabilityEr
 
 export type GetAvailabilityResponses = {
     200: {
+        hasWaitlist: boolean;
         date: string;
         slots: Array<{
             startsAt: string;

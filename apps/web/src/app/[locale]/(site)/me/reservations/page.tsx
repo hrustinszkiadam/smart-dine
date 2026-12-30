@@ -23,6 +23,7 @@ export default async function MyReservationsPage() {
       <NextIntlClientProvider
         messages={{
           MyReservations: messages.MyReservations,
+          Payments: messages.Payments,
           SignIn: messages.SignIn,
         }}
       >

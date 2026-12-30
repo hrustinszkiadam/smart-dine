@@ -20,6 +20,8 @@ export const meSchema = z.object({
     .nullable(),
   /** The providers this deployment has keys for. */
   providers: z.array(z.enum(signInProviders)),
+  /** May publish and hide restaurants. */
+  isAdmin: z.boolean(),
   memberships: z.array(
     z.object({
       restaurantId: z.uuid(),

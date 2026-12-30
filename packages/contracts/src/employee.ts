@@ -11,6 +11,14 @@ export const newEmployeeSchema = z.object({
 });
 export type NewEmployee = z.infer<typeof newEmployeeSchema>;
 
+export const employeeChangeSchema = newEmployeeSchema
+  .partial()
+  .refine(({ name, pin }) => name !== undefined || pin !== undefined);
+export type EmployeeChange = z.infer<typeof employeeChangeSchema>;
+
+export const employeeListSchema = z.object({ items: z.array(employeeSchema) });
+export type EmployeeList = z.infer<typeof employeeListSchema>;
+
 export const unlockSchema = z.object({ pin: pinSchema });
 export type Unlock = z.infer<typeof unlockSchema>;
 
@@ -19,19 +27,3 @@ export const kioskSchema = z.object({
   employee: employeeSchema.nullable(),
 });
 export type Kiosk = z.infer<typeof kioskSchema>;
-
-export const auditActions = [
-  'employee.added',
-  'kiosk.unlocked',
-  'reservation.seated',
-  'reservation.no_show',
-  'walk_in.seated',
-  'table_code.created',
-  'order.placed',
-  'ticket.moved',
-  'item.voided',
-  'tab.changed',
-  'tab.closed',
-  'payment.canceled',
-] as const;
-export type AuditAction = (typeof auditActions)[number];

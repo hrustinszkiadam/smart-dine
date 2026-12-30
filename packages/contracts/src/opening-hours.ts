@@ -7,6 +7,29 @@ export interface Schedule {
   closures: readonly Pick<Closure, 'date'>[];
 }
 
+const toMinutes = (time: string) => {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours! * 60 + minutes!;
+};
+const dayMinutes = 24 * 60;
+const weekMinutes = 7 * dayMinutes;
+
+/** Whether two periods share a minute, also over midnight and from Sunday to Monday. */
+export function haveOverlap(periods: readonly OpeningPeriod[]): boolean {
+  const spans = periods
+    .map(({ weekday, opens, closes }) => {
+      const start = (weekday - 1) * dayMinutes + toMinutes(opens);
+      const end = (weekday - 1) * dayMinutes + toMinutes(closes);
+      return { start, end: closes <= opens ? end + dayMinutes : end };
+    })
+    .toSorted((a, b) => a.start - b.start);
+  return spans.some(({ end }, index) => {
+    const next = spans[index + 1];
+    const nextStart = next ? next.start : spans[0]!.start + weekMinutes;
+    return end > nextStart;
+  });
+}
+
 export type OpenState =
   | { isOpen: true; closesAt: Temporal.ZonedDateTime }
   | { isOpen: false; opensAt: Temporal.ZonedDateTime | null };

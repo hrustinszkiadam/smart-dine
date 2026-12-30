@@ -43,6 +43,13 @@
       "when": 1798592314244,
       "tag": "0005_orders_and_kiosk",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798594765498,
+      "tag": "0006_forget_order_notes",
+      "breakpoints": true
     }
   ]
 }

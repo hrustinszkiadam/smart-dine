@@ -178,6 +178,24 @@ describe('live screens', () => {
     await expect.poll(() => screen.events).toHaveLength(2);
   });
 
+  it('hear that a guest who deleted their account is not coming', async () => {
+    const guest = createClient(first.app);
+    const userId = await guest.signIn();
+    await database.db.insert(schema.reservations).values({
+      restaurantId: restaurant.id,
+      tableId: restaurant.forTwo,
+      userId,
+      status: 'confirmed',
+      startsAt: sql`now() + interval '1 hour'`,
+      endsAt: sql`now() + interval '3 hours'`,
+      partySize: 2,
+      locale: 'en',
+    });
+    const screen = await connect(second);
+    await guest.post('/api/auth/delete-user').expect(200);
+    await expect.poll(() => screen.events).toEqual(['tables.changed']);
+  });
+
   it('hear nothing from other restaurants or previews', async () => {
     const other = await addRestaurant(database, randomUUID());
     const preview = await startInstance({
@@ -262,6 +280,20 @@ describe('the outbox', () => {
     await handleEvents(first);
     await expect.poll(() => screen.events).toHaveLength(1);
   });
+
+  it('keeps an event that Redis did not take', async () => {
+    const id = await addEvent();
+    const { app } = await startInstance({ REDIS_URL: 'redis://127.0.0.1:1' });
+    try {
+      await app.get(OutboxService).process();
+      expect(await readEvent(id)).toMatchObject({
+        processedAt: null,
+        lastError: expect.stringContaining('Redis did not answer'),
+      });
+    } finally {
+      await app.close();
+    }
+  }, 20_000);
 
   it('waits longer after every failure and gives up after eight', async () => {
     const id = await addEvent({ type: 'unknown' });

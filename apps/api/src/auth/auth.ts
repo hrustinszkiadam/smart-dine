@@ -51,7 +51,12 @@ export function logSafely(
   );
 }
 
-export function createAuth(env: Env, db: Database, rateLimiter: RateLimiter) {
+export function createAuth(
+  env: Env,
+  db: Database,
+  rateLimiter: RateLimiter,
+  onUserDeleted: () => void,
+) {
   const origins = siteOrigins(env);
 
   return betterAuth({
@@ -71,7 +76,13 @@ export function createAuth(env: Env, db: Database, rateLimiter: RateLimiter) {
       // Deleting an account must work without signing in again
       freshAge: 0,
     },
-    user: { deleteUser: { enabled: true } },
+    user: {
+      deleteUser: {
+        enabled: true,
+        // oxlint-disable-next-line require-await
+        afterDelete: async () => onUserDeleted(),
+      },
+    },
     account: { updateAccountOnSignIn: false },
     databaseHooks: {
       session: {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { floorTableSchema } from './floor.js';
 import { locales } from './locale.js';
+import { depositSchema } from './payment.js';
 import { restaurantSchema } from './restaurant.js';
 import type { Transitions } from './transitions.js';
 
@@ -8,6 +9,9 @@ import type { Transitions } from './transitions.js';
 export const holdMinutes = 10;
 export const stayMinutes = 120;
 export const slotStepMinutes = 30;
+/** The header with the token from a link that opens one reservation without a session. */
+export const reservationTokenHeader = 'x-reservation-token';
+
 /** Today and the days after it. */
 export const bookableDays = 14;
 
@@ -30,8 +34,8 @@ export const reservationTransitions: Transitions<ReservationStatus> = {
   completed: [],
   cancelled: [],
   no_show: [],
-  // Nobody else may have wanted the table
-  expired: ['confirmed'],
+  // Nobody else may have wanted the table. Paying a deposit holds it once more
+  expired: ['confirmed', 'held'],
 };
 
 const moment = z.iso.datetime();
@@ -93,6 +97,8 @@ export const reservationSchema = z.object({
   }),
   /** Only while the status is `held`. */
   holdExpiresAt: moment.nullable(),
+  /** Null when the restaurant asks for none. */
+  deposit: depositSchema.nullable(),
 });
 export type Reservation = z.infer<typeof reservationSchema>;
 
@@ -112,7 +118,7 @@ export type ReservationList = z.infer<typeof reservationListSchema>;
 
 /** What the restaurant itself sees. */
 export const guestReservationSchema = reservationSchema
-  .omit({ restaurant: true })
+  .omit({ restaurant: true, deposit: true })
   .extend({
     guest: z
       .object({

@@ -32,5 +32,6 @@ export const auditActions = [
   'item.voided',
   'tab.changed',
   'tab.closed',
+  'payment.canceled',
 ] as const;
 export type AuditAction = (typeof auditActions)[number];

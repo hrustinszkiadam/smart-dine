@@ -27,6 +27,16 @@ export const errorCodes = [
   'PIN_TAKEN',
   /** The QR code is wrong, or its bill has been closed. */
   'TABLE_CLOSED',
+  /** The reservation is confirmed only once its deposit is paid. */
+  'DEPOSIT_REQUIRED',
+  /** Payments are off, or the amount is too small or already covered. */
+  'NOT_PAYABLE',
+  /** Another payment for the same bill has been started. */
+  'PAYING_ONLINE',
+  /** The payment went through before it could be canceled. */
+  'ALREADY_PAID',
+  /** The guest is already on this restaurant's waitlist for that day. */
+  'ALREADY_WAITING',
   'INTERNAL',
   'NOT_READY',
 ] as const;

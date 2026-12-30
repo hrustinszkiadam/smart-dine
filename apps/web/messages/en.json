@@ -617,7 +617,7 @@
     },
     "today": {
       "title": "What works today",
-      "text": "You can browse restaurants by city and cuisine, read their menus, look at their floor plans and reserve a table on them, in English and Hungarian. Staff seat guests, take orders and close bills on a live floor plan, and the kitchen follows along on its own screen. Ordering by phone comes next."
+      "text": "You can browse restaurants by city and cuisine, read their menus, look at their floor plans and reserve a table on them, in English and Hungarian. Guests order from their own phones with a QR code. Staff seat guests, take orders and close bills on a live floor plan, and the kitchen follows along on its own screen. Paying online comes next."
     },
     "built": {
       "title": "How it is built",
@@ -626,7 +626,28 @@
       "data": "<b>The data</b> is in PostgreSQL. Row-level security in the database keeps restaurants away from each other’s rows.",
       "plan": "<b>The floor plans</b> are drawn as SVG from coordinates in centimeters, so the tables are to scale."
     },
-    "code": "See the code on GitHub"
+    "code": "See the code on GitHub",
+    "demo": "Try it in the demo",
+    "hard": {
+      "title": "The hardest parts",
+      "tables": "<b>Two guests never get the same table.</b> Requests for one table wait for each other, and a rule in the database rejects overlapping reservations even if the code is wrong.",
+      "orders": "<b>The kitchen never misses an order.</b> The news of an order is saved together with the order and is sent until it gets through. After a lost connection, each screen loads the current state again.",
+      "privacy": "<b>Restaurants can’t see each other’s data.</b> The database itself checks each row. A phone that opened a QR code can reach only its own table’s bill, and only until the bill is closed.",
+      "code": {
+        "tables": "Reservation code",
+        "orders": "Order delivery code",
+        "privacy": "Data separation code"
+      },
+      "test": {
+        "tables": "Reservation tests",
+        "orders": "Order delivery tests",
+        "privacy": "Data separation tests"
+      }
+    },
+    "history": {
+      "title": "Where it comes from",
+      "text": "SmartDine began as a school team project. This version was rebuilt from scratch by Adam Hrustinszki."
+    }
   },
   "Privacy": {
     "title": "Privacy",
@@ -634,7 +655,7 @@
     "lead": "In short: we store what a reservation needs, delete it soon after, and show no ads or analytics.",
     "cookies": {
       "title": "Four cookies",
-      "text": "The first two are set only when you choose something in the menu, and last a year. The third is set when you reserve or sign in, and lasts 30 days. The fourth is only for restaurant staff, and lasts 12 hours. The site needs all of them to do what you asked for, so there is no consent banner. You can delete them in your browser at any time.",
+      "text": "The first two are set only when you choose something in the menu, and last a year. The third is set when you reserve, sign in or open the demo, and lasts 30 days. The fourth is for the staff screens, also in the demo, and lasts 12 hours. The site needs all of them to do what you asked for, so there is no consent banner. You can delete them in your browser at any time.",
       "locale": "The language you chose: English or Hungarian.",
       "theme": "The theme you chose: light, dark or the same as your device.",
       "session": "Shows that the reservations are yours. Its full name starts with “smartdine” or “__Secure-smartdine”. While you sign in with Google, a second one with the same start is set for a few minutes.",
@@ -673,6 +694,11 @@
     "staff": {
       "title": "Restaurant staff",
       "text": "For the people who work at a restaurant, we store their name and a scrambled form of their 4-digit PIN, which can’t be read without the server’s secret key. Next to every change on the staff screens, such as seating guests, sending an order or closing a bill, we record who made it, from which account, and when. We also record when someone opens a screen with their PIN. The restaurant’s owner is responsible for this record, and it stays as long as the restaurant is on SmartDine."
+    },
+    "demo": {
+      "title": "The demo and ordering by phone",
+      "text": "The demo creates a private restaurant that belongs to an account only your browser can open. The guest’s details in it are made up, so you don’t need to enter your own. After 24 hours it is deleted with everything in it.",
+      "phone": "When you order with a QR code, you need no account and we set no cookie. The address of the page holds a key to your table’s bill, so anyone you send it to can order too. It stops working when the bill is closed. Until you send it, your order stays in your browser’s tab."
     }
   },
   "MyReservations": {
@@ -846,7 +872,7 @@
       "private": "No sign-up. Only you can see your restaurant, and it’s deleted after 24 hours."
     },
     "failed": "That didn’t work. Check the connection and try again.",
-    "tooMany": "You’ve opened several demos in a short time. Try again in an hour.",
+    "tooMany": "Many demos have been opened from your network in the last hour. Try again later.",
     "busy": {
       "text": "Every demo restaurant is in use right now. Try again in a few minutes, or watch how it works.",
       "retry": "Try again",

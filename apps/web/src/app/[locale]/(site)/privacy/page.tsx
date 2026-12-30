@@ -35,6 +35,10 @@ export default function PrivacyPage() {
           })}
         </p>
       </TextSection>
+      <TextSection title={t('demo.title')}>
+        <p>{t('demo.text')}</p>
+        <p>{t('demo.phone')}</p>
+      </TextSection>
       <TextSection title={t('staff.title')}>
         <p>{t('staff.text')}</p>
       </TextSection>

@@ -10,7 +10,8 @@ export function useSavedState<T>(key: string, initial: T) {
     return saved === null ? initial : (JSON.parse(saved) as T);
   });
   const save = (next: T) => {
-    sessionStorage.setItem(key, JSON.stringify(next));
+    if (next === undefined) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, JSON.stringify(next));
     setValue(next);
   };
   return [value, save] as const;

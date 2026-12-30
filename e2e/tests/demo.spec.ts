@@ -117,6 +117,8 @@ test('a guest orders by qr code and follows the order on the phone', async ({
   await expectNoViolations(phone);
   await order(phone);
   await expectNoViolations(phone);
+  await phone.reload();
+  await expect(phone.getByRole('heading', { name: 'Table 4' })).toBeVisible();
 
   await show(page, 'Kitchen');
   await cook(frame(page, 'Kitchen'));

@@ -71,6 +71,12 @@ export const tabSchema = z.object({
   items: z.array(billItemSchema),
   /** Without the voided items. */
   total: moneySchema,
+  /** What the guests have already paid with their reservation. */
+  deposit: moneySchema.nullable(),
+  /** The total without the deposit. */
+  due: moneySchema,
+  /** A guest is paying on their phone, so nobody else can settle the bill. */
+  isPayingOnline: z.boolean(),
 });
 export type Tab = z.infer<typeof tabSchema>;
 
@@ -136,7 +142,7 @@ export const tabChangeSchema = z.object({
 export type TabChange = z.infer<typeof tabChangeSchema>;
 
 export const tabCloseSchema = z.object({
-  /** Left out only for a table that ordered nothing. */
+  /** Left out when nothing is due. */
   paidWith: z.enum(paymentMethods).exclude(['online']).optional(),
   /** The total on the screen, so that nobody closes a bill they haven't seen. */
   total: z.number().int().min(0),

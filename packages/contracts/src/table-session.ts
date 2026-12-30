@@ -17,6 +17,7 @@ export const tableSessionSchema = z.object({
   restaurant: venueSchema,
   table: z.string(),
   tab: tabSchema,
+  canPayOnline: z.boolean(),
 });
 export type TableSession = z.infer<typeof tableSessionSchema>;
 

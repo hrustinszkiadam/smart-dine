@@ -10,24 +10,28 @@ import {
 import { Reflector } from '@nestjs/core';
 import { type Database, schema, withTenant } from '@smartdine/db';
 import { getIP } from 'better-auth/api';
+import { parseCookies } from 'better-auth/cookies';
 import { fromNodeHeaders } from 'better-auth/node';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { CodedException } from '../common/coded.exception.js';
 import { DATABASE } from '../common/database.module.js';
 import { type RateLimit, RateLimiter } from '../common/rate-limiter.js';
 import { ENV, type Env, siteOrigins } from '../config/env.js';
+import { kioskCookie, readKioskToken } from '../kiosk/pin.js';
 import {
   ACCESS,
   type AccessLevel,
+  type Actor,
   type AppRequest,
   RATE_LIMIT,
 } from './access.js';
 import { AUTH } from './auth.token.js';
 import type { Auth } from './auth.js';
+import { roleAt } from './membership.js';
 
-const { memberships } = schema;
+const { employees } = schema;
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 @Injectable()
@@ -39,7 +43,7 @@ export class AccessGuard implements CanActivate {
     private readonly rateLimiter: RateLimiter,
     @Inject(AUTH) private readonly auth: Auth,
     @Inject(DATABASE) private readonly db: Database,
-    @Inject(ENV) env: Env,
+    @Inject(ENV) private readonly env: Env,
   ) {
     this.origins = siteOrigins(env);
   }
@@ -51,7 +55,7 @@ export class AccessGuard implements CanActivate {
         ACCESS,
         targets,
       ) ?? 'user';
-    // Sockets have no session yet
+    // Sockets are checked when they connect, in the gateway
     if (context.getType() !== 'http') return level === 'public';
 
     const request = context.switchToHttp().getRequest<AppRequest>();
@@ -84,8 +88,12 @@ export class AccessGuard implements CanActivate {
     };
     request.tenant = { userId: id, restaurantId: null };
 
-    if (level === 'staff' || level === 'owner') {
-      await this.actForRestaurant(request, id, level);
+    if (level === 'staff' || level === 'kiosk' || level === 'owner') {
+      await this.actForRestaurant(
+        request,
+        { userId: id, sessionId: session.session.id },
+        level,
+      );
     }
     return true;
   }
@@ -120,29 +128,51 @@ export class AccessGuard implements CanActivate {
 
   private async actForRestaurant(
     request: AppRequest,
-    userId: string,
-    level: 'staff' | 'owner',
+    { userId, sessionId }: { userId: string; sessionId: string },
+    level: 'staff' | 'kiosk' | 'owner',
   ) {
     const { data: restaurantId } = z
       .uuid()
       .safeParse(request.params['restaurantId']);
     if (!restaurantId) throw new NotFoundException();
 
-    const tenant = { userId, restaurantId };
-    const [membership] = await withTenant(this.db, tenant, (tx) =>
-      tx
-        .select({ role: memberships.role })
-        .from(memberships)
-        .where(
-          and(
-            eq(memberships.userId, userId),
-            eq(memberships.restaurantId, restaurantId),
-          ),
-        ),
-    );
-    if (!membership || (level === 'owner' && membership.role !== 'owner')) {
+    const role = await roleAt(this.db, userId, restaurantId);
+    if (!role || (level === 'owner' && role !== 'owner')) {
       throw new ForbiddenException();
     }
-    request.tenant = tenant;
+    const employee = await this.employeeAt(request, {
+      userId,
+      restaurantId,
+      sessionId,
+    });
+    if (level === 'kiosk' && !employee) {
+      throw new CodedException(403, 'KIOSK_LOCKED');
+    }
+    request.tenant = { userId, restaurantId };
+    request.actor = { userId, restaurantId, sessionId, employee };
+  }
+
+  /** The database has the last word, because the employee may have left since. */
+  private async employeeAt(
+    { headers }: AppRequest,
+    { sessionId, ...tenant }: Omit<Actor, 'employee'>,
+  ) {
+    const token = parseCookies(headers.cookie ?? '').get(kioskCookie);
+    const employeeId =
+      token &&
+      readKioskToken(this.env.BETTER_AUTH_SECRET, token, {
+        restaurantId: tenant.restaurantId,
+        sessionId,
+      });
+    if (!employeeId) return null;
+    const [employee] = await withTenant(this.db, tenant, (tx) =>
+      tx
+        .select({ id: employees.id, name: employees.name })
+        .from(employees)
+        .where(
+          and(eq(employees.id, employeeId), isNull(employees.deactivatedAt)),
+        ),
+    );
+    return employee ?? null;
   }
 }

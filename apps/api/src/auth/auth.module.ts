@@ -24,6 +24,6 @@ import { MeService } from './me.service.js';
     },
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
-  exports: [AUTH],
+  exports: [AUTH, RateLimiter],
 })
 export class AuthModule {}

@@ -87,9 +87,11 @@ export class CleanupService {
           ),
         ),
       );
+    // TODO: drop the column `demo_expires_at` and this query in the next release. The version
+    // before this one still creates demo restaurants while it is being replaced.
     await this.db
       .delete(restaurants)
-      .where(lt(restaurants.demoExpiresAt, sql`now()`));
+      .where(isNotNull(restaurants.demoExpiresAt));
     await this.db
       .delete(idempotencyKeys)
       .where(lt(idempotencyKeys.createdAt, daysAgo(1)));

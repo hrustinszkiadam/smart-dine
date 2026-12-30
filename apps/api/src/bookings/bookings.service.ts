@@ -28,7 +28,6 @@ import {
   gte,
   inArray,
   isNotNull,
-  isNull,
   lt,
   ne,
   notInArray,
@@ -217,7 +216,6 @@ export class BookingsService {
           and(
             eq(reservations.userId, tenant.userId),
             isNotNull(reservations.confirmedAt),
-            isNull(restaurants.demoExpiresAt),
             isUpcoming ? isAhead() : sql`NOT (${isAhead()})`,
             after &&
               or(

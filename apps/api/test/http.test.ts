@@ -79,9 +79,6 @@ describe('with the database and Redis up', () => {
       'getTableSession',
       'getTableMenu',
       'orderFromTable',
-      'getDemo',
-      'createDemo',
-      'resetDemo',
     ]);
   });
 

@@ -42,7 +42,6 @@ function validated({ menu, ...content }: SeedRestaurant) {
 export async function insertRestaurant(
   tx: Pick<Transaction, 'insert'>,
   content: SeedRestaurant,
-  state: { isPublished: true } | { isPublished: false; demoExpiresAt: Date },
 ): Promise<string | null> {
   const { restaurant, menu } = validated(content);
   const { id: restaurantId, openingHours, closures, tables } = restaurant;
@@ -52,7 +51,7 @@ export async function insertRestaurant(
       ...restaurant,
       updatedAt: undefined,
       depositPerGuest: restaurant.depositPerGuest?.amount ?? null,
-      ...state,
+      isPublished: true,
     })
     .onConflictDoNothing({ target: schema.restaurants.slug })
     .returning({ slug: schema.restaurants.slug });

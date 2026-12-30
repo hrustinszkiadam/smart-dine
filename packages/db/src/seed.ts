@@ -11,9 +11,7 @@ export async function runSeed(connectionString: string): Promise<string[]> {
     const db = drizzle(client);
     const added: string[] = [];
     for (const content of seedRestaurants) {
-      const id = await db.transaction((tx) =>
-        insertRestaurant(tx, content, { isPublished: true }),
-      );
+      const id = await db.transaction((tx) => insertRestaurant(tx, content));
       if (id) added.push(content.slug);
     }
     return added;

@@ -4,10 +4,9 @@ import { type Database, schema } from '@smartdine/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { anonymous } from 'better-auth/plugins/anonymous';
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { describeError } from '../common/describe-error.js';
 import type { RateLimiter } from '../common/rate-limiter.js';
-import { deleteDemosOf } from '../demo/delete-demos.js';
 import { type Env, siteOrigins } from '../config/env.js';
 
 const signInLimit = { window: 60, max: 10 };
@@ -82,7 +81,6 @@ export function createAuth(
         enabled: true,
         // oxlint-disable-next-line require-await
         afterDelete: async () => onUserDeleted(),
-        beforeDelete: ({ id }) => deleteDemosOf(db, id),
       },
     },
     account: { updateAccountOnSignIn: false },
@@ -135,34 +133,10 @@ export function createAuth(
     plugins: [
       anonymous({
         onLinkAccount: async ({ anonymousUser, newUser }) => {
-          const guestId = anonymousUser.user.id;
-          const userId = newUser.user.id;
-          await db.transaction(async (tx) => {
-            await tx
-              .update(schema.reservations)
-              .set({ userId })
-              .where(eq(schema.reservations.userId, guestId));
-            const [demo] = await tx
-              .select({ id: schema.memberships.restaurantId })
-              .from(schema.memberships)
-              .innerJoin(
-                schema.restaurants,
-                eq(schema.restaurants.id, schema.memberships.restaurantId),
-              )
-              .where(
-                and(
-                  eq(schema.memberships.userId, guestId),
-                  gt(schema.restaurants.demoExpiresAt, sql`now()`),
-                ),
-              );
-            if (!demo) return;
-            // A visitor has one demo, and the one they have just used wins
-            await deleteDemosOf(tx, userId);
-            await tx
-              .update(schema.memberships)
-              .set({ userId })
-              .where(eq(schema.memberships.userId, guestId));
-          });
+          await db
+            .update(schema.reservations)
+            .set({ userId: newUser.user.id })
+            .where(eq(schema.reservations.userId, anonymousUser.user.id));
         },
       }),
     ],

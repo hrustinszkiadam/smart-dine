@@ -62,7 +62,6 @@ export class AccessGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AppRequest>();
     request.sessionUser = null;
-    request.sessionId = null;
     request.tenant = { userId: null, restaurantId: null };
 
     this.checkOrigin(request);
@@ -93,7 +92,6 @@ export class AccessGuard implements CanActivate {
       email,
       isAnonymous: isAnonymous === true,
     };
-    request.sessionId = session.session.id;
     request.tenant = { userId: id, restaurantId: null };
 
     if (level === 'staff' || level === 'kiosk' || level === 'owner') {

@@ -321,6 +321,7 @@ export function Booking({ venue, today, days }: BookingProps) {
         </div>
         {lost && (
           <TableTakenNotice
+            key={`${lost.table.id} ${lost.startsAt}`}
             lostLabel={lost.table.label}
             lostTime={lost.time}
             alternatives={alternativesTo(lost, {

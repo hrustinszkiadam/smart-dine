@@ -453,7 +453,7 @@
     "problem": {
       "notBookable": "This time can no longer be reserved. Choose another one.",
       "ended": "We no longer hold this table for you. Choose a table again.",
-      "rateLimited": "Too many tries in a short time. Wait a minute, then try again.",
+      "rateLimited": "Too many tries in a short time. Wait a little, then try again.",
       "failed": "That didn’t work. Check your connection and try again."
     }
   },
@@ -641,7 +641,7 @@
     "bookings": {
       "title": "Reservations",
       "text": "When you reserve a table, we store your name, email address, phone number and note with the reservation. They are there for the restaurant you reserve at. The restaurants here are made up, so nobody will call or write to you.",
-      "retention": "Your name and contact details are removed from a reservation 30 days after it. The table, the time and the number of guests stay, but nothing in them points to you.",
+      "retention": "Your name and contact details are removed from a reservation 30 days after it. The table, the time and the number of guests stay. If you signed in with an account, they stay in your list of past reservations until you delete it.",
       "draft": "While you fill in the form, your browser keeps what you typed until you close the tab. It reaches us only when you reserve."
     },
     "accounts": {
@@ -668,6 +668,7 @@
       "no_show": "Missed"
     },
     "cancel": {
+      "done": "The reservation is cancelled.",
       "open": "Cancel",
       "label": "Cancel: {name}, {day}",
       "title": "Cancel this reservation?",

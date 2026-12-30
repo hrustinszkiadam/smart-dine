@@ -17,10 +17,12 @@ const usualTime = '19:00';
 
 export type BookingProblem = 'notBookable' | 'ended' | 'rateLimited' | 'failed';
 
-interface Wanted {
+interface TableAtTime {
   table: FloorTable;
   slot: Slot;
 }
+
+type Wanted = TableAtTime & Pick<Choices, 'partySize' | 'date'>;
 
 interface Lost {
   table: FloorTable;
@@ -37,6 +39,7 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
   const [lost, setLost] = useState<Lost>();
   const [problem, setProblem] = useState<BookingProblem>();
   const attempt = useRef({ wanted: '', key: '' });
+  const hasChangedMind = useRef(false);
   const { partySize, date } = choices;
 
   const availability = useQuery({
@@ -92,9 +95,13 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
   };
 
   const holding = useMutation({
-    mutationFn: async ({ table, slot: { startsAt } }: Wanted) => {
+    mutationFn: async ({
+      table,
+      slot: { startsAt },
+      partySize: guests,
+    }: Wanted) => {
       const user = await ensureUser();
-      const wanted = `${table.id} ${startsAt} ${partySize}`;
+      const wanted = `${table.id} ${startsAt} ${guests}`;
       if (attempt.current.wanted !== wanted) {
         attempt.current = { wanted, key: crypto.randomUUID() };
       }
@@ -103,16 +110,20 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
           client: api,
           path: { id: venue.id },
           headers: { 'Idempotency-Key': attempt.current.key },
-          body: { tableId: table.id, startsAt, partySize, locale },
+          body: { tableId: table.id, startsAt, partySize: guests, locale },
         }),
       );
       return { user, reservation };
     },
-    onMutate: () => setProblem(undefined),
-    onSuccess: ({ user, reservation }, { table, slot: held }) => {
+    onMutate: () => {
+      hasChangedMind.current = false;
+      setProblem(undefined);
+    },
+    onSuccess: ({ user, reservation }, { table, slot: held, ...asked }) => {
       attempt.current = { wanted: '', key: '' };
+      if (hasChangedMind.current) return;
       setLost(undefined);
-      choose({ partySize, date, time: held.time, tableId: table.id });
+      choose({ ...asked, time: held.time, tableId: table.id });
       const { details } = draft;
       changeDraft({
         step: 'details',
@@ -120,8 +131,7 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
           reservationId: reservation.id,
           expiresAt: reservation.holdExpiresAt!,
           startsAt: held.startsAt,
-          partySize,
-          date,
+          ...asked,
           time: held.time,
           tableId: table.id,
         },
@@ -139,6 +149,7 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
       if (error instanceof ApiError && error.code) {
         attempt.current = { wanted: '', key: '' };
       }
+      if (hasChangedMind.current) return refresh();
       return handleFailure(error, {
         table,
         time: held.time,
@@ -181,6 +192,7 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
   return {
     choices,
     choose: (change: Partial<Choices>) => {
+      hasChangedMind.current = true;
       setProblem(undefined);
       setLost(undefined);
       choose(change);
@@ -194,7 +206,8 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
     hold,
     lost,
     problem,
-    holdTable: (wanted: Wanted) => once(() => holding.mutate(wanted)),
+    holdTable: (wanted: TableAtTime) =>
+      once(() => holding.mutate({ ...wanted, partySize, date })),
     isHolding: holding.isPending,
     confirm: () => hold && once(() => confirming.mutate(hold)),
     isConfirming: confirming.isPending,

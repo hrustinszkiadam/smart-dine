@@ -5,6 +5,7 @@ import { schema } from '@smartdine/db';
 import { startStandIns, type StandIns } from '@smartdine/stand-ins';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { moveBookings } from '../src/auth/move-bookings.js';
 import { WaitlistService } from '../src/waitlist/waitlist.service.js';
 import { type Client, createClient } from './client.js';
 import { createApp } from './create-app.js';
@@ -170,6 +171,49 @@ it('lets a guest wait once a day, and stop', async () => {
   await waiting.client.post(`/api/v1/waitlist/${id}/cancel`).expect(204);
   expect(await waiting.entries()).toEqual([]);
   await join(waiting.client, waiting.email).expect(201);
+});
+
+it('answers a late guest while the next one is looked for', async () => {
+  const first = await waitFor();
+  const second = await waitFor();
+  await cancelBooked();
+  const token = await offerTo(first.email);
+  await database.db
+    .update(reservations)
+    .set({ holdExpiresAt: sql`now() - interval '1 minute'` })
+    .where(
+      sql`${reservations.restaurantId} = ${restaurant.id} AND ${reservations.status} = 'held'`,
+    );
+  const [accepted] = await Promise.all([
+    createClient(app)
+      .post('/api/v1/linked-reservation/accept')
+      .set('X-Reservation-Token', token),
+    app.get(WaitlistService).checkAll(),
+  ]);
+  const isSecondWaiting = (await second.entries())[0].status === 'waiting';
+  expect(accepted.status).toBe(isSecondWaiting ? 200 : 409);
+});
+
+it('keeps one entry a day when a visitor signs in to an account', async () => {
+  const ownerOf = async (email: string) => {
+    const [entry] = await database.db
+      .select({ userId: waitlistEntries.userId })
+      .from(waitlistEntries)
+      .where(eq(waitlistEntries.guestEmail, email));
+    return entry!.userId;
+  };
+  const visitor = await waitFor();
+  const account = await waitFor();
+  await cancelBooked();
+  const token = await offerTo(visitor.email);
+  await moveBookings(
+    database.db,
+    await ownerOf(visitor.email),
+    await ownerOf(account.email),
+  );
+  expect(await account.entries()).toMatchObject([
+    { status: 'offered', offerToken: token },
+  ]);
 });
 
 it('refuses a party that no table can seat', async () => {

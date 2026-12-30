@@ -38,7 +38,7 @@ import { bookableSlots } from '../bookings/slots.js';
 import { CodedException } from '../common/coded.exception.js';
 import { violates } from '../common/database-errors.js';
 import { DATABASE } from '../common/database.module.js';
-import { lock, lockTable } from '../common/table-lock.js';
+import { lockTable } from '../common/table-lock.js';
 import { ENV, type Env } from '../config/env.js';
 import { OutboxService, tellIn } from '../outbox/outbox.service.js';
 import { readSchedule } from '../restaurants/schedule.js';
@@ -158,23 +158,40 @@ export class WaitlistService implements OnModuleInit {
 
   /** Offers free tables to those who have waited the longest. Everyone gets one offer. */
   private async check(restaurantId: string) {
-    await this.db.transaction(async (tx) => {
-      await lock(tx, `waitlist:${restaurantId}`);
-      await expireEntries(tx, restaurantId);
-      const waiting = await tx
-        .select()
-        .from(waitlistEntries)
-        .where(
-          and(
-            eq(waitlistEntries.restaurantId, restaurantId),
-            eq(waitlistEntries.status, 'waiting'),
-          ),
-        )
-        .orderBy(asc(waitlistEntries.createdAt))
-        .for('update', { skipLocked: true });
-      for (const entry of waiting) await offerTable(tx, entry);
-    });
+    await this.db.transaction((tx) => expireEntries(tx, restaurantId));
+    let next;
+    while ((next = await this.findNext(restaurantId))) {
+      const { entry, offer } = next;
+      await this.db.transaction((tx) => offerTable(tx, entry, offer));
+    }
     this.outbox.processSoon();
+  }
+
+  /**
+   * All guests are compared on one snapshot. Otherwise a table that becomes free during the search
+   * could go to someone further back in line.
+   */
+  private findNext(restaurantId: string) {
+    return this.db.transaction(
+      async (tx) => {
+        const waiting = await tx
+          .select()
+          .from(waitlistEntries)
+          .where(
+            and(
+              eq(waitlistEntries.restaurantId, restaurantId),
+              eq(waitlistEntries.status, 'waiting'),
+            ),
+          )
+          .orderBy(asc(waitlistEntries.createdAt));
+        for (const entry of waiting) {
+          const offer = await findOffer(tx, entry);
+          if (offer) return { entry, offer };
+        }
+        return undefined;
+      },
+      { isolationLevel: 'repeatable read', accessMode: 'read only' },
+    );
   }
 
   private async readOwn(
@@ -277,25 +294,37 @@ async function expireEntries(tx: Transaction, restaurantId: string) {
 }
 
 /** The earliest free time that suits the guest, at the smallest table that is large enough. */
-async function offerTable(tx: Transaction, entry: Entry) {
-  const { restaurantId, partySize } = entry;
-  const starts = await readStarts(tx, restaurantId, entry);
+async function findOffer(
+  tx: Transaction,
+  { restaurantId, partySize, ...window }: Entry,
+) {
+  const starts = await readStarts(tx, restaurantId, window);
   const suitable = await tx
     .select({ id: tables.id })
     .from(tables)
     .where(
       and(eq(tables.restaurantId, restaurantId), gte(tables.seats, partySize)),
     )
-    .orderBy(asc(tables.seats));
+    .orderBy(asc(tables.seats), asc(tables.id));
   const free = await readFreeTables(tx, restaurantId, starts);
   const [offer] = starts.flatMap((startsAt, index) => {
     const table = suitable.find(({ id }) => free[index]!.includes(id));
     return table ? [{ startsAt, tableId: table.id }] : [];
   });
-  if (!offer) return;
+  return offer;
+}
 
-  const { startsAt, tableId } = offer;
+/** Locks the table, then the entry, like every other change to an offer. Someone may be faster. */
+async function offerTable(
+  tx: Transaction,
+  entry: Entry,
+  { startsAt, tableId }: { startsAt: string; tableId: string },
+) {
+  const { restaurantId } = entry;
   await lockTable(tx, tableId);
+  const [free] = await readFreeTables(tx, restaurantId, [startsAt]);
+  if (!free!.includes(tableId)) return;
+
   const [held] = await tx
     .insert(reservations)
     .values({
@@ -305,7 +334,7 @@ async function offerTable(tx: Transaction, entry: Entry) {
       status: 'held',
       startsAt: new Date(startsAt),
       endsAt: sql`${startsAt}::timestamptz + ${stay}`,
-      partySize,
+      partySize: entry.partySize,
       holdExpiresAt: sql`now() + make_interval(mins => ${offerMinutes})`,
       locale: entry.locale,
       guestName: entry.guestName,
@@ -318,10 +347,21 @@ async function offerTable(tx: Transaction, entry: Entry) {
       holdExpiresAt: reservations.holdExpiresAt,
     });
   const { id: reservationId, holdExpiresAt } = held!;
-  await tx
+  const offered = await tx
     .update(waitlistEntries)
     .set({ status: 'offered', offeredReservationId: reservationId })
-    .where(eq(waitlistEntries.id, entry.id));
+    .where(
+      and(
+        eq(waitlistEntries.id, entry.id),
+        eq(waitlistEntries.status, 'waiting'),
+      ),
+    )
+    .returning({ id: waitlistEntries.id });
+  if (offered.length === 0) {
+    // The guest has left meanwhile
+    await tx.delete(reservations).where(eq(reservations.id, reservationId));
+    return;
+  }
   const tell = tellIn(tx);
   await tell(restaurantId, 'waitlist.offered', { reservationId });
   await tell(restaurantId, 'waitlist.check', {}, holdExpiresAt!);

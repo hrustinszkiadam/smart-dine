@@ -6,6 +6,13 @@ const { reservations, waitlistEntries } = schema;
 /** Moves what a visitor reserved without signing in to the account they have now signed in to. */
 export function moveBookings(db: Database, from: string, to: string) {
   return db.transaction(async (tx) => {
+    const moveReservations = () =>
+      tx
+        .update(reservations)
+        .set({ userId: to })
+        .where(eq(reservations.userId, from));
+    // Reservations are locked before entries, like when a guest answers an offer
+    await moveReservations();
     // An account waits once for the same day, and a table that is already offered comes first
     await dropRepeated(tx, {
       of: to,
@@ -20,13 +27,11 @@ export function moveBookings(db: Database, from: string, to: string) {
       by: to,
     });
     await tx
-      .update(reservations)
-      .set({ userId: to })
-      .where(eq(reservations.userId, from));
-    await tx
       .update(waitlistEntries)
       .set({ userId: to })
       .where(eq(waitlistEntries.userId, from));
+    // An offer may have been made while this waited for its entry
+    await moveReservations();
   });
 }
 

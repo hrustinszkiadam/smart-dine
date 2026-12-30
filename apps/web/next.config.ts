@@ -26,7 +26,8 @@ export default function config(phase: string): NextConfig {
         source: '/:file([^/]+\\.[^/]+)',
         destination: '/en/:file',
       };
-      if (!isDevelopment) return [unknownFile];
+      // On Vercel, vercel.json sends /api to the API service
+      if (process.env.VERCEL) return [unknownFile];
       const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
       return [
         unknownFile,

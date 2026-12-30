@@ -541,6 +541,22 @@ describe('a bill', () => {
     await openBill();
   });
 
+  it('stays with the cashier when Stripe reports first', async () => {
+    await order().expect(201);
+    const session = await openBill();
+    standIns.breakStripe(true);
+    await cancelCheckout().expect(500);
+    standIns.breakStripe(false);
+    await report(standIns.expire(session.id)).expect(204);
+    expect(await savedTab()).toMatchObject({
+      status: 'paying',
+      paysCashier: true,
+    });
+    expect((await payBill()).body.code).toBe('NOT_PAYABLE');
+    await cancelCheckout().expect(204);
+    await close({ paidWith: 'cash', total: 30_000 }).expect(204);
+  });
+
   it('sends the money back when the bill was settled meanwhile', async () => {
     await order().expect(201);
     const session = await openBill();

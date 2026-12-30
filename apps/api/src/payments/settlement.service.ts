@@ -11,6 +11,7 @@ import { lockTable } from '../common/table-lock.js';
 import { tellConfirmed } from '../bookings/confirmed.js';
 import { readBill } from '../orders/bill.js';
 import { closeTab } from '../orders/close-tab.js';
+import { reopenTab } from '../orders/reopen-tab.js';
 import { OutboxService, tellIn } from '../outbox/outbox.service.js';
 import { cancelPayment, type Payment } from './checkout.service.js';
 import { StripeService } from './stripe.service.js';
@@ -164,10 +165,7 @@ export class SettlementService implements OnModuleInit {
         .for('update');
     }
     if (!(await cancelPayment(tx, paymentId)) || !payment.tabId) return;
-    await tx
-      .update(tabs)
-      .set({ status: 'open', payingSince: null })
-      .where(and(eq(tabs.id, payment.tabId), eq(tabs.status, 'paying')));
+    await reopenTab(tx, payment.tabId);
     await tellIn(tx)(payment.restaurantId, 'tables.changed');
   }
 

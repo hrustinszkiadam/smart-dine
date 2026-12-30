@@ -4528,11 +4528,15 @@
                             },
                             "token": {
                               "type": "string"
+                            },
+                            "isOpen": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "label",
-                            "token"
+                            "token",
+                            "isOpen"
                           ],
                           "additionalProperties": false
                         },
@@ -4661,11 +4665,15 @@
                             },
                             "token": {
                               "type": "string"
+                            },
+                            "isOpen": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "label",
-                            "token"
+                            "token",
+                            "isOpen"
                           ],
                           "additionalProperties": false
                         },
@@ -4796,11 +4804,15 @@
                             },
                             "token": {
                               "type": "string"
+                            },
+                            "isOpen": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "label",
-                            "token"
+                            "token",
+                            "isOpen"
                           ],
                           "additionalProperties": false
                         },

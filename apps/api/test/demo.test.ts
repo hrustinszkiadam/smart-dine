@@ -162,6 +162,37 @@ it('says when too many demos are open', async () => {
   expect([status, body.code]).toEqual([503, 'DEMO_BUSY']);
 });
 
+it('makes room for a new demo when others have expired', async () => {
+  await database.db.insert(restaurants).values(
+    Array.from({ length: maxDemos }, (_, index) =>
+      newRestaurant(`demo-${index}`, {
+        isPublished: false,
+        demoExpiresAt: new Date(Date.now() - 60_000),
+      }),
+    ),
+  );
+  await openDemo();
+  expect(await database.db.$count(restaurants)).toBe(1);
+});
+
+it('goes away together with the account', async () => {
+  const kept = await addRestaurant(database, 'kept');
+  await openDemo();
+  await visitor.post('/api/auth/delete-user').expect(200);
+  const left = await database.db.select().from(restaurants);
+  expect(left.map(({ id }) => id)).toEqual([kept.id]);
+});
+
+it('says when the bill of its table is closed', async () => {
+  const { restaurantId, table } = await openDemo();
+  expect(table.isOpen).toBe(true);
+  await database.db
+    .update(tabs)
+    .set({ status: 'closed', closedAt: new Date(), payingSince: null })
+    .where(eq(tabs.restaurantId, restaurantId));
+  expect((await currentDemo())!.table.isOpen).toBe(false);
+});
+
 it('ends after a day, and the cleanup removes everything', async () => {
   const kept = await addRestaurant(database, 'kept');
   const { restaurantId } = await openDemo();

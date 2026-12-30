@@ -1263,6 +1263,7 @@ export type GetDemoResponses = {
             table: {
                 label: string;
                 token: string;
+                isOpen: boolean;
             };
             employees: Array<{
                 name: string;
@@ -1299,6 +1300,7 @@ export type CreateDemoResponses = {
             table: {
                 label: string;
                 token: string;
+                isOpen: boolean;
             };
             employees: Array<{
                 name: string;
@@ -1335,6 +1337,7 @@ export type ResetDemoResponses = {
             table: {
                 label: string;
                 token: string;
+                isOpen: boolean;
             };
             employees: Array<{
                 name: string;

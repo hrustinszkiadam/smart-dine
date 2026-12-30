@@ -14,11 +14,13 @@ import {
   type Transaction,
   withTenant,
 } from '@smartdine/db';
-import { and, asc, count, eq, gt, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, isNotNull, lte, ne, sql } from 'drizzle-orm';
+import { hashTableToken } from '../auth/table-token.js';
 import { CodedException } from '../common/coded.exception.js';
 import { DATABASE } from '../common/database.module.js';
 import { lock } from '../common/table-lock.js';
 import { ENV, type Env } from '../config/env.js';
+import { deleteDemosOf } from './delete-demos.js';
 import { demoEmployees, demoTable, insertEvening } from './evening.js';
 
 const {
@@ -26,6 +28,8 @@ const {
   memberships,
   reservations,
   restaurants,
+  tableSessions,
+  tabs,
   ticketItems,
   tickets,
 } = schema;
@@ -56,11 +60,22 @@ export class DemoService {
       await tx.execute(
         sql`SELECT set_config('app.restaurant_id', ${restaurantId}, true)`,
       );
+      const token = this.tokenOf(restaurantId);
+      const [openTable] = await tx
+        .select({ id: tabs.id })
+        .from(tableSessions)
+        .innerJoin(tabs, eq(tabs.id, tableSessions.tabId))
+        .where(
+          and(
+            eq(tableSessions.tokenHash, hashTableToken(token)),
+            ne(tabs.status, 'closed'),
+          ),
+        );
       return {
         restaurantId,
         slug,
         expiresAt: expiresAt!.toISOString(),
-        table: { label: demoTable, token: this.tokenOf(restaurantId) },
+        table: { label: demoTable, token, isOpen: Boolean(openTable) },
         employees: demoEmployees,
         done: await readProgress(tx, userId, restaurantId),
       };
@@ -86,28 +101,20 @@ export class DemoService {
   reset(userId: string, locale: Locale) {
     return this.db.transaction(async (tx) => {
       await lock(tx, 'demos');
-      const own = tx
-        .select({ id: memberships.restaurantId })
-        .from(memberships)
-        .where(eq(memberships.userId, userId));
-      await tx
-        .delete(restaurants)
-        .where(
-          and(
-            isNotNull(restaurants.demoExpiresAt),
-            inArray(restaurants.id, own),
-          ),
-        );
+      await deleteDemosOf(tx, userId);
       return this.add(tx, userId, locale);
     });
   }
 
   private async add(tx: Transaction, userId: string, locale: Locale) {
-    const [running] = await tx
+    await tx
+      .delete(restaurants)
+      .where(lte(restaurants.demoExpiresAt, sql`now()`));
+    const [demos] = await tx
       .select({ total: count() })
       .from(restaurants)
-      .where(isRunning);
-    if (running!.total >= maxDemos) throw new CodedException(503, 'DEMO_BUSY');
+      .where(isNotNull(restaurants.demoExpiresAt));
+    if (demos!.total >= maxDemos) throw new CodedException(503, 'DEMO_BUSY');
 
     const slug = `demo-${randomBytes(8).toString('hex')}`;
     const restaurantId = await insertRestaurant(tx, demoRestaurant(slug), {

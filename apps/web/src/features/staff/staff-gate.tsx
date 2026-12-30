@@ -3,7 +3,7 @@
 import type { Employee, Kiosk, Me } from '@smartdine/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
@@ -22,6 +22,8 @@ type Membership = Me['memberships'][number];
 export function StaffGate({ children }: { children: ReactNode }) {
   const t = useTranslations('Manage.gate');
   const { slug } = useParams<{ slug: string }>();
+  const signInTexts = useTranslations('SignIn');
+  const hasSignInFailed = useSearchParams().has('error');
   const pathname = usePathname();
   const me = useQuery({ queryKey: ['me'], queryFn: getCurrentUser });
 
@@ -47,6 +49,11 @@ export function StaffGate({ children }: { children: ReactNode }) {
           : t('signIn')
       }
     >
+      {hasSignInFailed && (
+        <Notice tone="danger" role="alert">
+          {signInTexts('failed')}
+        </Notice>
+      )}
       <SignIn providers={providers} returnTo={pathname} />
     </GateMessage>
   );
@@ -88,6 +95,8 @@ function KioskGate({
     mutationFn: () => ask(lockKiosk(request)),
     // One after the other, or a slow lock could undo the next unlock
     scope: { id: 'kiosk' },
+    // Waiting for the network would also hold back the next unlock
+    networkMode: 'always',
     retry: 3,
   });
   const lock = () => {

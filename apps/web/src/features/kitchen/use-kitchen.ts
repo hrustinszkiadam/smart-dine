@@ -5,6 +5,7 @@ import type {
 } from '@smartdine/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useStaff } from '@/features/staff/staff-context';
+import { retryOften } from '@/features/staff/use-service-action';
 import { api } from '@/lib/api/browser';
 import { getKitchen, moveTicket } from '@/lib/api/generated';
 import { moved, withTicket } from './kitchen-state';
@@ -35,6 +36,7 @@ export function useKitchen() {
     queryFn: ({ signal }) =>
       ask(getKitchen({ client: api, path: { restaurantId }, signal })),
     networkMode: 'always',
+    refetchInterval: retryOften,
   });
   const moving = useMutation({
     mutationKey,

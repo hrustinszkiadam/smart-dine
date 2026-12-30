@@ -8,11 +8,16 @@ import { Notice } from '@/components/ui/notice';
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/tabs';
 import { FloorPlan } from '@/features/floor-plan/floor-plan';
 import { TableList } from '@/features/floor-plan/table-list';
-import { type DraftLine, OrderPad } from '@/features/orders/order-pad';
+import {
+  type Attempt,
+  type DraftLine,
+  OrderPad,
+} from '@/features/orders/order-pad';
 import { ManageBar } from '@/features/staff/manage-bar';
 import { LoadingFailed, StaffLoading } from '@/features/staff/staff-gate';
 import { useLockWhenIdle } from '@/features/staff/use-lock-when-idle';
 import {
+  outdatedSince,
   serviceProblem,
   useFloor,
   useServiceAction,
@@ -38,10 +43,17 @@ export function FloorScreen() {
       <LoadingFailed isRetrying={floor.isFetching} onRetry={floor.refetch} />
     );
   }
-  return <OpenFloor floor={floor.data} />;
+  return <OpenFloor floor={floor.data} loadedAt={outdatedSince(floor)} />;
 }
 
-function OpenFloor({ floor }: { floor: Floor }) {
+function OpenFloor({
+  floor,
+  loadedAt,
+}: {
+  floor: Floor;
+  /** Set while newer data can't be loaded. */
+  loadedAt?: Date;
+}) {
   const t = useTranslations('Floor');
   const problems = useTranslations('Manage.problems');
   const now = useNow();
@@ -51,10 +63,12 @@ function OpenFloor({ floor }: { floor: Floor }) {
   const [selectedId, setSelectedId] = useState<string>();
   const [filter, setFilter] = useState<TableState['status']>();
   const [view, setView] = useState('plan');
-  const [done, setDone] = useState<string>();
-  const [isOrdering, setOrdering] = useState(false);
+  /** A sent order, by its bill. */
+  const [done, setDone] = useState<{ tabId: string; round: number }>();
+  const [orderingTabId, setOrderingTabId] = useState<string>();
   // By bill, so that closing the order pad loses nothing
   const [drafts, setDrafts] = useState<Record<string, DraftLine[]>>({});
+  const attemptsRef = useRef<Record<string, Attempt>>({});
   const root = useRef<HTMLDivElement>(null);
   const opener = useRef<{ source: Source; scrollY: number }>({
     source: 'plan',
@@ -118,9 +132,10 @@ function OpenFloor({ floor }: { floor: Floor }) {
       {problems(serviceProblem(action.error))}
     </Notice>
   ) : (
-    done && (
+    done &&
+    done.tabId === tab?.id && (
       <output className="block">
-        <Notice tone="success">{done}</Notice>
+        <Notice tone="success">{t('orderSent', { round: done.round })}</Notice>
       </output>
     )
   );
@@ -140,7 +155,12 @@ function OpenFloor({ floor }: { floor: Floor }) {
       ref={root}
       className="flex min-h-dvh flex-col md:h-dvh md:min-h-0 md:overflow-hidden"
     >
-      <ManageBar view="floor" now={now} timeZone={timeZone} />
+      <ManageBar
+        view="floor"
+        now={now}
+        timeZone={timeZone}
+        outdatedSince={loadedAt}
+      />
       <main className="flex min-h-0 flex-1 flex-col md:landscape:flex-row">
         <h1 className="sr-only">{t('title')}</h1>
         <Tabs
@@ -220,7 +240,7 @@ function OpenFloor({ floor }: { floor: Floor }) {
               }}
               onOrder={() => {
                 forget();
-                setOrdering(true);
+                setOrderingTabId(tab?.id);
               }}
               onBack={close}
               notice={notice}
@@ -243,14 +263,17 @@ function OpenFloor({ floor }: { floor: Floor }) {
       </main>
       {selected && tab && (
         <OrderPad
-          open={isOrdering && tab.status === 'open'}
-          onOpenChange={setOrdering}
+          open={orderingTabId === tab.id && tab.status === 'open'}
+          onClose={() => setOrderingTabId(undefined)}
+          attemptsRef={attemptsRef}
           tabId={tab.id}
           table={selected.table.label}
           currency={tab.total.currency}
           lines={drafts[tab.id] ?? []}
-          onChange={(lines) => setDrafts({ ...drafts, [tab.id]: lines })}
-          onSent={(round) => setDone(t('orderSent', { round }))}
+          onChange={(lines) =>
+            setDrafts((current) => ({ ...current, [tab.id]: lines }))
+          }
+          onSent={(round) => setDone({ tabId: tab.id, round })}
         />
       )}
     </div>

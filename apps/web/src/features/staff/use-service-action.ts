@@ -1,5 +1,11 @@
 import type { TabClose } from '@smartdine/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type Query,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import { ApiError, api } from '@/lib/api/browser';
 import {
   changeTab,
@@ -51,6 +57,17 @@ function send(restaurantId: string, action: ServiceAction) {
   }
 }
 
+/** Events come only once, so a screen that failed to load the change keeps trying. */
+export const retryOften = ({ state }: Pick<Query, 'state'>) =>
+  state.status === 'error' && 5000;
+
+/** When the shown data was loaded, if loading it again has failed. */
+export const outdatedSince = ({
+  isError,
+  dataUpdatedAt,
+}: Pick<UseQueryResult, 'isError' | 'dataUpdatedAt'>) =>
+  isError ? new Date(dataUpdatedAt) : undefined;
+
 export function useFloor() {
   const { restaurantId, ask } = useStaff();
   return useQuery({
@@ -58,6 +75,7 @@ export function useFloor() {
     queryFn: ({ signal }) =>
       ask(getFloor({ client: api, path: { restaurantId }, signal })),
     networkMode: 'always',
+    refetchInterval: retryOften,
   });
 }
 

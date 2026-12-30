@@ -82,10 +82,8 @@ export function PinLock({
         <h1 className="type-heading">{restaurantName}</h1>
         <p className="mt-1 text-on-bg-muted">{t('title')}</p>
       </div>
-      <output
-        aria-label={t('entered', { count: pin.length })}
-        className="flex gap-4"
-      >
+      <output className="flex gap-4">
+        <span className="sr-only">{t('entered', { count: pin.length })}</span>
         {Array.from({ length }, (_, index) => (
           <span
             key={index}

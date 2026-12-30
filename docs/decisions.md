@@ -128,18 +128,9 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 - A guest's order has no entry in the audit log, which records employees. Its ticket says that it came from a guest.
 - Sending an order again with the same key answers with the first one, so a lost answer never cooks a meal twice.
 
-## The demo
+## No demo
 
-- A demo is built from the seed's code, not copied from rows in the database, so nobody's edits can end up in it. It is an unpublished restaurant whose only member is the visitor. Members can read and book a restaurant that isn't published.
-- Creating and deleting a whole restaurant needs the owner role. Only `DemoService` and the hourly cleanup do it.
-- The token of the visitor's table is calculated from the restaurant's id and a secret, unlike any other. That way the page can show the code again after a reload, although only the hash is stored.
-- The three panels are iframes with the site's real screens. Each has its own connection and cache, and nothing is shared except the restaurant. The staff's panel opens on the floor plan instead of the cashier, because a new reservation shows up there. The cashier is one press away.
-- The plan wants `/demo` both in search results and with `noindex`. The page that explains the demo is indexed. The restaurants and the ordering pages are not.
-- The reservation form is filled in with a made-up guest and offers the next free time, so that the staff see the guest among the next arrivals.
-- The guide has three steps until online payment exists.
-- The staff screens of a demo don't lock when nobody touches them. The panels share one kiosk, and a visitor busy with one panel would be locked out of the others.
-- Signing in with Google takes the demo along, and deleting an account deletes its demo.
-- An address can open 20 demos an hour, because a school or an office shares one. At most 200 exist at once. After that, the page shows a recording from `apps/web/public/recordings`.
+The plan has a `/demo` page that gives every visitor a private restaurant for a day. It was built and then removed, because the product doesn't need it. The staff screens therefore open only for members of a restaurant.
 
 ## Employees and PINs
 

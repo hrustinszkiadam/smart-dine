@@ -12,7 +12,7 @@ It is also a portfolio project with made-up restaurants, and it says so where th
 | ----------- | ----------------------------------------------------- | -------------------------------------------------- |
 | Guests      | Find a restaurant, reserve a table                    | Menus with prices and allergens, no account needed |
 | Guests      | Order from your phone at the table                    | A QR code, and live updates from the kitchen       |
-| Restaurants | Reservations, orders and bills in one place           | Floor, cashier and kitchen screens in the demo     |
+| Restaurants | Reservations, orders and bills in one place           | Floor, cashier and kitchen screens                 |
 | Developers  | A working system, with the hard parts open to inspect | Code and tests linked from `/about` and the readme |
 
 Choosing a table on the floor plan is a detail of reserving, not the headline.

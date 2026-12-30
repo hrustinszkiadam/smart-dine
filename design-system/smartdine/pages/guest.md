@@ -8,7 +8,7 @@ Light and dark themes. Everything here overrides `MASTER.md`.
 
 - The first screen is the product: a headline, a search for place, day, time and party size, and a real floor plan where a free table can be chosen. A visitor understands the idea before scrolling.
 - Below it, restaurants as large photos of different sizes with name, cuisine, city, price level and real free times tonight. Each time is a link into booking.
-- Then the demo: an honest invitation to open a working restaurant without signing up.
+- Then what restaurants get: the floor plan, a guest's order and the kitchen's ticket, as pictures.
 - No feature grid, no logos, no testimonials.
 
 ## Restaurant list and page

@@ -3,12 +3,14 @@ import { and, asc, eq, gte } from 'drizzle-orm';
 
 const { closures, openingHours } = schema;
 
-/** The weekly opening hours, and the closed days from today on. */
+/** The weekly opening hours and the closed days. Yesterday counts, because its night can last until today. */
 export async function readHours(
   tx: Transaction,
   { id, timeZone }: { id: string; timeZone: string },
 ) {
-  const today = Temporal.Now.plainDateISO(timeZone).toString();
+  const yesterday = Temporal.Now.plainDateISO(timeZone)
+    .subtract({ days: 1 })
+    .toString();
   const hours = await tx
     .select()
     .from(openingHours)
@@ -17,7 +19,7 @@ export async function readHours(
   const closed = await tx
     .select({ date: closures.date, reason: closures.reason })
     .from(closures)
-    .where(and(eq(closures.restaurantId, id), gte(closures.date, today)))
+    .where(and(eq(closures.restaurantId, id), gte(closures.date, yesterday)))
     .orderBy(asc(closures.date));
 
   return {

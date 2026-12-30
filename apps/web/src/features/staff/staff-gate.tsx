@@ -137,7 +137,7 @@ function KioskGate({
 }
 
 function OpenKiosk({
-  membership: { restaurantId, slug, name },
+  membership: { restaurantId, slug, name, isDemo },
   children,
   ...kiosk
 }: {
@@ -163,7 +163,14 @@ function OpenKiosk({
 
   return (
     <StaffContext
-      value={{ restaurantId, slug, restaurantName: name, ...kiosk, ...live }}
+      value={{
+        restaurantId,
+        slug,
+        restaurantName: name,
+        isDemo,
+        ...kiosk,
+        ...live,
+      }}
     >
       {children}
     </StaffContext>

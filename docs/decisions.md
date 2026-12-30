@@ -136,6 +136,8 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 - The plan wants `/demo` both in search results and with `noindex`. The page that explains the demo is indexed. The restaurants and the ordering pages are not.
 - The reservation form is filled in with a made-up guest and offers the next free time, so that the staff see the guest among the next arrivals.
 - The guide has three steps until online payment exists.
+- The staff screens of a demo don't lock when nobody touches them. The panels share one kiosk, and a visitor busy with one panel would be locked out of the others.
+- Signing in with Google takes the demo along, and deleting an account deletes its demo.
 - An address can open 20 demos an hour, because a school or an office shares one. At most 200 exist at once. After that, the page shows a recording from `apps/web/public/recordings`.
 
 ## Employees and PINs

@@ -1,4 +1,4 @@
-import { type DemoStep, demoSteps } from '@smartdine/contracts';
+import { type Demo, type DemoStep, demoSteps } from '@smartdine/contracts';
 import { Check, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { siteLinks } from '@/components/site/site-links';
@@ -29,15 +29,17 @@ export function Guide({
   onHide,
 }: {
   done: readonly DemoStep[];
-  table: string;
+  table: Demo['table'];
   panel: Panel;
   guestView: GuestView;
   onGo: (place: Place) => void;
   onHide: () => void;
 }) {
   const t = useTranslations('Demo.guide');
+  const demo = useTranslations('Demo');
   const current = demoSteps.find((step) => !done.includes(step));
   const place = current && places[current];
+  const isStuck = current === 'ordered' && !table.isOpen;
   const isViewOpen = !place?.guestView || place.guestView === guestView;
 
   return (
@@ -71,7 +73,7 @@ export function Guide({
                 )}
               </span>
               <span className="max-xl:sr-only">
-                {t(`steps.${step}.title`, { table })}
+                {t(`steps.${step}.title`, { table: table.label })}
               </span>
               {isDone && <span className="sr-only">{t('done')}</span>}
             </li>
@@ -79,18 +81,25 @@ export function Guide({
         })}
       </ol>
       <output className="min-w-0 flex-1 type-small xl:border-l xl:border-line xl:pl-4">
-        {current ? t(`steps.${current}.text`, { table }) : t('finished')}
+        {isStuck
+          ? demo('tableClosed', { label: table.label })
+          : current
+            ? t(`steps.${current}.text`, { table: table.label })
+            : t('finished')}
       </output>
-      {current && place && !(place.panel === panel && isViewOpen) && (
-        <Button
-          variant="secondary"
-          size="sm"
-          className={cn('shrink-0 px-4', isViewOpen && 'xl:hidden')}
-          onClick={() => onGo(place)}
-        >
-          {t(`steps.${current}.go`, { table })}
-        </Button>
-      )}
+      {current &&
+        place &&
+        !isStuck &&
+        !(place.panel === panel && isViewOpen) && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className={cn('shrink-0 px-4', isViewOpen && 'xl:hidden')}
+            onClick={() => onGo(place)}
+          >
+            {t(`steps.${current}.go`, { table: table.label })}
+          </Button>
+        )}
       {!current && (
         <Link href={siteLinks.about} className={cn(textLink, 'shrink-0')}>
           {t('about')}

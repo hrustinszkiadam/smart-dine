@@ -838,7 +838,7 @@
     "status": {
       "queued": "A konyha megkapta",
       "preparing": "Készül",
-      "ready": "Kész, mindjárt viszik",
+      "ready": "Kész, mindjárt hozzák",
       "served": "Kihozták",
       "voided": "Törölve"
     },
@@ -894,11 +894,12 @@
       "table": "{label}. asztal"
     },
     "pins": "PIN-kódok a váltáshoz: {list}",
+    "tableClosed": "A {label}. asztal számlája már le van zárva, így ott nem lehet többet rendelni. Az „Újrakezdés” gombbal új estét kezdhetsz.",
     "kitchenHint": "A rendelések maguktól megjelennek",
     "phone": {
       "open": "Saját telefonnal",
       "title": "Rendelj a saját telefonodról",
-      "text": "Olvasd be a kódot, és máris a(z) {label}. asztalnál ülsz. Amit elküldesz, megjelenik ezeken a képernyőkön."
+      "text": "Olvasd be a kódot, és máris a {label}. asztalnál ülsz. Amit elküldesz, megjelenik ezeken a képernyőkön."
     },
     "reset": {
       "open": "Újrakezdés",
@@ -922,12 +923,12 @@
         },
         "ordered": {
           "title": "Küldj el egy rendelést",
-          "text": "Megérkeztél, a(z) {table}. asztalnál ülsz. Válassz valamit az étlapról, és küldd el a konyhának.",
+          "text": "Megérkeztél, a {table}. asztalnál ülsz. Válassz valamit az étlapról, és küldd el a konyhának.",
           "go": "Az asztalhoz ({table}.)"
         },
         "cooked": {
           "title": "Készítsd el",
-          "text": "A konyhában a lista végén van a(z) {table}. asztal rendelése. Kezdd el, aztán jelöld késznek, és figyeld a vendég telefonját.",
+          "text": "A konyhában a lista végén van a {table}. asztal rendelése. Kezdd el, aztán jelöld késznek, és figyeld a vendég telefonját.",
           "go": "A konyhába"
         }
       }

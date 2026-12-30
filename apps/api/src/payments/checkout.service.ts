@@ -17,6 +17,14 @@ const { payments } = schema;
 export type Payment = typeof payments.$inferSelect;
 type Page = Omit<NewSession, 'paymentId' | 'amount'>;
 
+interface Purchase {
+  /** Returns the open payment. May run again. */
+  start: () => Promise<Payment>;
+  /** Ends a payment that nobody can make any more, and what waited for it. */
+  stop: (paymentId: string) => Promise<unknown>;
+  page: Page;
+}
+
 /**
  * Opens Stripe's page for a payment. Stripe is only asked between two transactions, so no lock
  * waits for it.
@@ -28,26 +36,24 @@ export class CheckoutService {
     private readonly stripe: StripeService,
   ) {}
 
-  /**
-   * `start` returns the open payment, and may run twice. Whoever comes back to an open payment, or
-   * sits at the same table, gets the page that is already there.
-   */
-  async open(
-    tenant: Tenant,
-    start: () => Promise<Payment>,
-    page: Page,
-  ): Promise<Checkout> {
+  /** Whoever comes back to an open payment, or sits at the same table, gets the page that is already there. */
+  async open(tenant: Tenant, purchase: Purchase): Promise<Checkout> {
+    const { start, stop, page } = purchase;
     const payment = await start();
-    if (!payment.stripeSessionId) return this.create(tenant, payment, page);
+    if (!payment.stripeSessionId) return this.create(tenant, payment, purchase);
 
     const session = await this.stripe.findSession(payment.stripeSessionId);
     if (session.status === 'open' && session.url) return { url: session.url };
     if (session.status === 'complete') return { url: page.successUrl };
-    await this.giveUp(tenant, payment.id);
-    return this.create(tenant, await start(), page);
+    await stop(payment.id);
+    return this.open(tenant, purchase);
   }
 
-  private async create(tenant: Tenant, payment: Payment, page: Page) {
+  private async create(
+    tenant: Tenant,
+    payment: Payment,
+    { stop, page }: Purchase,
+  ) {
     const { id, amount, currency } = payment;
     let session;
     try {
@@ -57,7 +63,7 @@ export class CheckoutService {
         amount: { amount, currency },
       });
     } catch (error) {
-      await this.giveUp(tenant, id);
+      await stop(id);
       throw error;
     }
     const { id: stripeSessionId, url } = session;
@@ -74,10 +80,6 @@ export class CheckoutService {
       throw new CodedException(409, 'WRONG_STATUS');
     }
     return { url };
-  }
-
-  private giveUp(tenant: Tenant, id: string) {
-    return withTenant(this.db, tenant, (tx) => cancelPayment(tx, id));
   }
 }
 

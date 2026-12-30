@@ -294,6 +294,19 @@ describe('a deposit', () => {
     expect(refundsOf(session)).toHaveLength(1);
   });
 
+  it('goes back when the account was deleted before the payment arrived', async () => {
+    const id = await hold();
+    const session = await openDeposit(id);
+    await database.db
+      .update(reservations)
+      .set({ status: 'expired', holdExpiresAt: null })
+      .where(eq(reservations.id, id));
+    await guest.post('/api/auth/delete-user').expect(200);
+    await report(standIns.pay(session.id)).expect(204);
+    await settle();
+    expect(refundsOf(session)).toHaveLength(1);
+  });
+
   it('is found by asking Stripe when no event came', async () => {
     const id = await hold();
     const session = standIns.pay((await openDeposit(id)).id);
@@ -494,6 +507,38 @@ describe('a bill', () => {
       status: 'open',
       isPayingOnline: false,
     });
+  });
+
+  it('opens again when Stripe has no page for it', async () => {
+    await order().expect(201);
+    standIns.breakStripe(true);
+    await payBill().expect(500);
+    standIns.breakStripe(false);
+    expect(await savedTab()).toMatchObject({ status: 'open' });
+    expect((await openBill()).amount_total).toBe(30_000);
+  });
+
+  it('has one page for two phones that both find the old one expired', async () => {
+    await order().expect(201);
+    const old = await openBill();
+    standIns.expire(old.id);
+    const first = await openBill();
+    expect(first.id).not.toBe(old.id);
+    const both = await Promise.all([openBill(), openBill()]);
+    expect(both.map(({ id }) => id)).toEqual([first.id, first.id]);
+  });
+
+  it('is not paid by phone once the cashier has taken over', async () => {
+    await order().expect(201);
+    await openBill();
+    await cancelCheckout().expect(204);
+    const { status, body } = await payBill();
+    expect([status, body.code]).toEqual([409, 'NOT_PAYABLE']);
+
+    await device
+      .patch(`${device.base}/tabs/${tabId}`, { status: 'open' })
+      .expect((response) => expect(response.status).toBeLessThan(300));
+    await openBill();
   });
 
   it('sends the money back when the bill was settled meanwhile', async () => {

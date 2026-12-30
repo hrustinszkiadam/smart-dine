@@ -45,7 +45,11 @@ import { lock, lockTable } from '../common/table-lock.js';
 import { createReservationToken } from '../auth/reservation-token.js';
 import { ENV, type Env, pageUrl } from '../config/env.js';
 import { OutboxService } from '../outbox/outbox.service.js';
-import { CheckoutService, openPayment } from '../payments/checkout.service.js';
+import {
+  cancelPayment,
+  CheckoutService,
+  openPayment,
+} from '../payments/checkout.service.js';
 import { StripeService } from '../payments/stripe.service.js';
 import { readSchedule } from '../restaurants/schedule.js';
 import { readFreeTables, stay } from './free-tables.js';
@@ -183,16 +187,17 @@ export class BookingsService {
     const token = createReservationToken(this.env.BETTER_AUTH_SECRET, id);
     const page = pageUrl(this.env, locale, `/reservation/${token}`);
     if (status === 'confirmed') return { url: page };
-    return this.payments.open(
-      tenant,
-      () => this.startDeposit(tenant, id, details),
-      {
+    return this.payments.open(tenant, {
+      start: () => this.startDeposit(tenant, id, details),
+      stop: (paymentId) =>
+        withTenant(this.db, tenant, (tx) => cancelPayment(tx, paymentId)),
+      page: {
         title: depositTitles[locale](restaurant.name),
         locale,
         successUrl: `${page}?paid`,
         cancelUrl: page,
       },
-    );
+    });
   }
 
   private startDeposit(tenant: UserTenant, id: string, details?: GuestDetails) {

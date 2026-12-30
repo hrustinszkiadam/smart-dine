@@ -34,7 +34,8 @@ export class WaitlistController {
   constructor(private readonly waitlist: WaitlistService) {}
 
   @Post('restaurants/:id/waitlist')
-  @Limit({ max: 20, seconds: 60 })
+  // Each entry may hold a table and send an email
+  @Limit({ max: 20, seconds: 60 * 60 })
   @ApiOperation({ summary: 'Wait for a table that suits, on one day' })
   @ApiCreatedResponse({ standardSchema: waitlistEntrySchema })
   @SerializeOptions({ schema: waitlistEntrySchema })

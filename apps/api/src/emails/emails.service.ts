@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { cityNames, type Locale, type Money } from '@smartdine/contracts';
 import { type Database, schema } from '@smartdine/db';
@@ -6,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { createReservationToken } from '../auth/reservation-token.js';
 import { DATABASE } from '../common/database.module.js';
 import { RateLimiter } from '../common/rate-limiter.js';
+import { sign } from '../common/signature.js';
 import { ENV, type Env, pageUrl } from '../config/env.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { type PaidDeposit, readDeposits } from '../payments/deposits.js';
@@ -172,9 +172,11 @@ export class EmailsService implements OnModuleInit {
       this.logger.log(`Emails are off, so event ${eventId} sends none`);
       return;
     }
-    const recipient = createHash('sha256')
-      .update(address.toLowerCase())
-      .digest('base64url');
+    const recipient = sign(
+      this.env.BETTER_AUTH_SECRET,
+      'email',
+      address.toLowerCase(),
+    );
     if (await this.rateLimiter.consume(`email:${recipient}`, dailyLimit)) {
       this.logger.warn(`Event ${eventId} sends no email: too many today`);
       return;

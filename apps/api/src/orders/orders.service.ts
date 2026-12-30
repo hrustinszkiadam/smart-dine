@@ -214,7 +214,11 @@ export class OrdersService {
       if (isPayingOnline) throw new CodedException(409, 'PAYING_ONLINE');
       await tx
         .update(tabs)
-        .set({ status, payingSince: status === 'paying' ? sql`now()` : null })
+        .set({
+          status,
+          payingSince: status === 'paying' ? sql`now()` : null,
+          paysCashier: false,
+        })
         .where(eq(tabs.id, tabId));
       await record(tx, actor, 'tab.changed', tabId, {
         from: tab.status,

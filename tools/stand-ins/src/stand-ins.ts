@@ -54,6 +54,7 @@ export async function startStandIns({
   const emails: Email[] = [];
   const answers = new Map<string, unknown>();
   let isEmailDown = false;
+  let isStripeDown = false;
   let url = '';
 
   const once = <T>(request: IncomingMessage, work: () => T): T => {
@@ -145,6 +146,7 @@ export async function startStandIns({
       );
     }
 
+    if (isStripeDown) return json({ error: { type: 'api_error' } }, 500);
     const form = new URLSearchParams(body);
     if (route === 'POST /v1/checkout/sessions') {
       return json(once(request, () => createSession(form)));
@@ -207,6 +209,9 @@ export async function startStandIns({
     eventOf,
     breakEmail: (isDown: boolean) => {
       isEmailDown = isDown;
+    },
+    breakStripe: (isDown: boolean) => {
+      isStripeDown = isDown;
     },
     close: () =>
       new Promise<void>((resolve) => {

@@ -52,6 +52,7 @@ export class LinkedReservationController {
 
   @Post('accept')
   @HttpCode(200)
+  @Limit({ max: 40, seconds: 60 * 60 })
   @ApiOperation({ summary: 'Accept the table that the waitlist offered' })
   @ApiOkResponse({ standardSchema: reservationSchema })
   @SerializeOptions({ schema: reservationSchema })

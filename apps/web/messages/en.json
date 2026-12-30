@@ -894,7 +894,7 @@
       "table": "At table {label}"
     },
     "pins": "PINs to switch employee: {list}",
-    "tableClosed": "The bill of table {label} is closed, so nobody can order there any more. Press “Start over” for a fresh evening.",
+    "tableClosed": "The bill of table {label} is closed, so nobody can order there anymore. Press “Start over” for a fresh evening.",
     "kitchenHint": "Orders arrive here by themselves",
     "phone": {
       "open": "Use your phone",

@@ -8,6 +8,7 @@ import { siteLink, sitePage } from './styles';
 export interface SiteHeaderLinks {
   home: string;
   restaurants: string;
+  reservations?: string;
   demoSection?: string;
   signIn?: string;
 }
@@ -16,6 +17,9 @@ export function SiteHeader({ links }: { links: SiteHeaderLinks }) {
   const t = useTranslations('Site');
   const sections = [
     { href: links.restaurants, label: t('restaurants') },
+    ...(links.reservations
+      ? [{ href: links.reservations, label: t('reservations') }]
+      : []),
     ...(links.demoSection
       ? [{ href: links.demoSection, label: t('demo') }]
       : []),

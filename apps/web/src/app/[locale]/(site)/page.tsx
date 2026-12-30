@@ -31,8 +31,8 @@ export default function HomePage() {
       <JsonLd data={websiteData(useLocale())} />
       <JsonLd data={organizationData(codeUrl)} />
       <Hero
-        title={t('welcome.headline')}
-        lead={t('welcome.lead')}
+        title={t('hero.headline')}
+        lead={t('hero.lead')}
         search={<RestaurantSearch className="grid-cols-2" />}
       >
         <Suspense fallback={<HomePlanSkeleton />}>

@@ -1,7 +1,7 @@
 {
   "Metadata": {
-    "title": "SmartDine: nézd meg az éttermet, mielőtt odamész",
-    "description": "Böngéssz az éttermek között: alaprajz, étlap, árak és nyitvatartás egy helyen.",
+    "title": "SmartDine: te választod ki az asztalt",
+    "description": "Böngéssz az éttermek között alaprajz, étlap és árak alapján, és foglald le a neked tetsző asztalt.",
     "template": "%s | SmartDine"
   },
   "Breadcrumbs": {
@@ -57,11 +57,9 @@
       "illustrationLead": "Ez az ábra azt mutatja, hogyan dolgozik majd egy étterem a SmartDine-nal. A vendégek és a rendelések kitaláltak, a képernyők pedig még nem élnek."
     },
     "welcome": {
-      "headline": "Nézz körül, mielőtt odamész",
-      "lead": "Itt minden étterem megmutatja az alaprajzát, így előre tudod, hol az ablak, hol a pult és hol a csendes sarok. Nézd meg az étlapot, hasonlítsd össze az árakat, és derítsd ki, ki van nyitva.",
       "tables": "{count, plural, one {# asztal} other {# asztal}}, a legnagyobb {max} személyes",
-      "visit": "Megnézem az éttermet",
-      "planLabel": "{name} alaprajza"
+      "planLabel": "{name} alaprajza",
+      "reserve": "Asztalt foglalok itt"
     },
     "featured": {
       "title": "Néhány hely kezdésnek",
@@ -355,11 +353,11 @@
     "note": "A SmartDine egy portfólióprojekt. Az éttermek kitaláltak, a címük és a telefonszámuk is.",
     "menu": "Menü",
     "placeholder": {
-      "signIn": "A belépés még nem készült el. Foglalni és a demót kipróbálni fiók nélkül is tudsz.",
       "privacy": "Az adatvédelmi tájékoztató még nincs megírva. Ez a látványterv semmit nem küld el és nem tárol abból, amit beírsz.",
       "about": "A SmartDine egy portfólióprojekt az asztalfoglalásról, a rendelésről és az étterem működtetéséről. Részletesebb leírás később jön.",
       "back": "Vissza a főoldalra"
-    }
+    },
+    "reservations": "Foglalásaim"
   },
   "Booking": {
     "title": "Asztalfoglalás",
@@ -422,13 +420,16 @@
       "phone": "Telefonszám",
       "phoneError": "Adj meg egy legalább 8 számjegyű telefonszámot.",
       "note": "Megjegyzés (nem kötelező)",
-      "noteHint": "Allergia, etetőszék, születésnap"
+      "noteHint": "Allergia, etetőszék, születésnap",
+      "holdEnded": "Már nem tartjuk neked az asztalt, de ha közben senki nem vitte el, még lefoglalhatod.",
+      "privacy": "Mit kezdünk az adataiddal"
     },
     "reserve": "Lefoglalom {label, select, 1 {az} 5 {az} other {a}} {label}. asztalt, {time}",
     "taken": {
       "title": "Ezt az asztalt közben más lefoglalta ({label}. asztal, {time}).",
       "kept": "Az adataid megmaradtak. Válassz másikat:",
-      "option": "{label}. asztal, {time}"
+      "option": "{label}. asztal, {time}",
+      "keptOnly": "Az adataid megmaradtak. Válassz másik asztalt vagy időpontot."
     },
     "confirmation": {
       "title": "Megvan a foglalásod",
@@ -439,7 +440,21 @@
       "name": "Név",
       "plan": "{label}. asztal az alaprajzon: {place}",
       "calendar": "Hozzáadás a naptárhoz",
-      "event": "{name}, {label}. asztal"
+      "event": "{name}, {label}. asztal",
+      "mine": "Megnézem a foglalásaimat"
+    },
+    "pageTitle": "Asztalfoglalás: {name}",
+    "times": {
+      "loading": "Szabad időpontok keresése",
+      "failed": "A szabad időpontokat nem sikerült betölteni.",
+      "retry": "Újrapróbálom",
+      "none": "Ezen a napon nincs szabad asztal. Nézz másik napot vagy kisebb létszámot."
+    },
+    "problem": {
+      "notBookable": "Ez az időpont már nem foglalható. Válassz másikat.",
+      "ended": "Már nem tartjuk neked ezt az asztalt. Válassz újra asztalt.",
+      "rateLimited": "Túl sok próbálkozás rövid idő alatt. Várj egy percet, aztán próbáld újra.",
+      "failed": "Ez nem sikerült. Nézd meg, van-e internetkapcsolatod, és próbáld újra."
     }
   },
   "Restaurants": {
@@ -553,7 +568,8 @@
     "roomText": "{count, plural, one {# asztal} other {# asztal}}, a legnagyobb {max} személyes. Az asztalon látható szám az asztal neve, így azt is kérheted.",
     "planLabel": "{name} alaprajza",
     "dayPair": "{from} és {to}",
-    "shareImageAlt": "{name} és az alaprajza"
+    "shareImageAlt": "{name} és az alaprajza",
+    "reserve": "Asztalt foglalok"
   },
   "Allergens": {
     "celery": "zeller",
@@ -581,7 +597,7 @@
     },
     "today": {
       "title": "Ami már működik",
-      "text": "Böngészhetsz az éttermek között város és konyha szerint, elolvashatod az étlapokat, megnézheted a nyitvatartást és az alaprajzokat, magyarul és angolul. A foglalás, a telefonos rendelés és a személyzet képernyői ezután jönnek."
+      "text": "Böngészhetsz az éttermek között város és konyha szerint, elolvashatod az étlapokat, megnézheted az alaprajzokat, és asztalt is foglalhatsz rajtuk, magyarul és angolul. A telefonos rendelés és a személyzet képernyői ezután jönnek."
     },
     "built": {
       "title": "Hogyan épül",
@@ -594,13 +610,14 @@
   },
   "Privacy": {
     "title": "Adatvédelem",
-    "description": "A SmartDine-ban nincs fiók, látogatottságmérés és hirdetés. Itt találod a két sütit és a szolgáltatókat.",
-    "lead": "Röviden: itt nincs fiók, nincs látogatottságmérés és nincs hirdetés. A SmartDine adatbázisában semmi nincs rólad.",
+    "description": "Mit tárol a SmartDine, amikor asztalt foglalsz, meddig, és milyen szolgáltatókra épül. Nincs látogatottságmérés és nincs hirdetés.",
+    "lead": "Röviden: azt tároljuk, ami a foglaláshoz kell, utána hamar töröljük. Nincs látogatottságmérés és nincs hirdetés.",
     "cookies": {
-      "title": "Két süti",
-      "text": "Mindkettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A választásodon kívül semmit nem tárolnak, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
+      "title": "Három süti",
+      "text": "Az első kettő csak akkor kerül a gépedre, ha a menüben választasz valamit, és egy évig marad meg. A harmadik akkor, amikor foglalsz vagy belépsz, és 30 napig él. Mindegyik ahhoz kell, amit az oldaltól kértél, ezért nem kérünk hozzájuk engedélyt. A böngésződben bármikor törölheted őket.",
       "locale": "A választott nyelv: angol vagy magyar.",
-      "theme": "A választott téma: világos, sötét vagy az eszközöddel egyező."
+      "theme": "A választott téma: világos, sötét vagy az eszközöddel egyező.",
+      "session": "Ebből tudjuk, hogy a foglalások a tieid. A teljes neve így kezdődik: „smartdine” vagy „__Secure-smartdine”. Amíg a Google-lel vagy a GitHubbal belépsz, néhány percre egy másik, ugyanígy kezdődő süti is létrejön."
     },
     "search": {
       "title": "Keresések",
@@ -609,17 +626,79 @@
     "services": {
       "title": "Ki üzemelteti a szervereket",
       "vercel": "Itt fut a weboldal és az API. Mint minden tárhelyszolgáltató, látja az IP-címedet és azt, melyik oldalt kérted le, és korlátozott ideig naplózza is.",
-      "neon": "Itt van az adatbázis. Egyelőre csak a kitalált éttermek vannak benne.",
-      "upstash": "Egy Redis-tárat futtat, amelyen keresztül a szerverek egymással beszélnek. A látogatókról semmit nem tárol."
+      "neon": "Itt van az adatbázis a fent leírt foglalásokkal és fiókokkal.",
+      "upstash": "Egy Redis-tárat futtat. Néhány percig számolja az egy IP-címről érkező kéréseket, hogy senki ne tudja elárasztani az oldalt.",
+      "google": "A Google és a GitHub csak akkor tudja meg, hogy a SmartDine-t használod, ha velük lépsz be."
     },
     "links": {
       "title": "Hivatkozások más oldalakra",
       "text": "A térkép hivatkozása Apple-eszközön az Apple Térképet, máshol a Google Térképet nyitja meg, a kódé pedig a GitHubra visz. Ott az ő szabályaik érvényesek. Amíg nem kattintasz rájuk, semmit nem töltünk be tőlük."
     },
     "changes": {
-      "title": "Mi fog változni",
-      "text": "Fiókokat és foglalást is tervezünk. Mielőtt elindulnak, itt leírjuk, mit jelentenek az adataidra nézve.",
+      "title": "Változások",
       "updated": "Utoljára frissítve: {date}"
+    },
+    "bookings": {
+      "title": "Foglalások",
+      "text": "Amikor asztalt foglalsz, a foglalással együtt eltároljuk a nevedet, az e-mail-címedet, a telefonszámodat és a megjegyzésedet. Ezek annak az étteremnek szólnak, ahová foglalsz. Az itteni éttermek kitaláltak, így senki nem fog hívni vagy írni.",
+      "retention": "A nevedet és az elérhetőségeidet 30 nappal a foglalás után töröljük. Az asztal, az időpont és a létszám megmarad, de ezekből nem derül ki, ki voltál.",
+      "draft": "Amíg kitöltöd az űrlapot, a böngésződ megőrzi, amit beírtál, egészen addig, amíg be nem zárod a lapot. Hozzánk csak akkor kerül, amikor foglalsz."
+    },
+    "accounts": {
+      "title": "Fiókok",
+      "text": "Belépés nélkül is foglalhatsz. Ilyenkor név és cím nélküli fiókot hozunk létre, amelyet csak a te böngésződ tud megnyitni. Ha a Google-lel vagy a GitHubbal lépsz be, megkapjuk tőlük a nevedet, az e-mail-címedet és a profilképedet, de semmi olyat, amivel az ottani fiókodhoz hozzáférnénk.",
+      "delete": "Mindkét fajtát törölheted a <link>Foglalásaim</link> oldalon. Ezzel lemondod a közelgő foglalásaidat, a korábbiakból pedig eltűnnek az adataid. A fiókot addig őrizzük, amíg nem törlöd. A belépés nélkülit töröljük, ha lejárt a sütije, és az utolsó foglalása is elmúlt."
+    }
+  },
+  "MyReservations": {
+    "title": "Foglalásaim",
+    "loading": "Foglalások betöltése",
+    "failed": "A foglalásaidat nem sikerült betölteni.",
+    "retry": "Újrapróbálom",
+    "none": "Ebben a böngészőben még nincs foglalásod. Az asztalfoglaláshoz nem kell fiók.",
+    "noneUpcoming": "Nincs közelgő foglalásod.",
+    "find": "Éttermet keresek",
+    "upcoming": "Közelgő",
+    "past": "Korábbi és lemondott",
+    "more": "Továbbiak",
+    "when": "{day}, {time}",
+    "facts": "{guests, plural, one {# fő} other {# fő}} · {label}. asztal",
+    "status": {
+      "cancelled": "Lemondva",
+      "no_show": "Elmaradt"
+    },
+    "cancel": {
+      "open": "Lemondás",
+      "label": "Lemondás: {name}, {day}",
+      "title": "Lemondod ezt a foglalást?",
+      "text": "{name}, {day}, {time}. Ezután bárki más lefoglalhatja az asztalt.",
+      "confirm": "Lemondom a foglalást",
+      "keep": "Megtartom",
+      "failed": "A foglalást nem sikerült lemondani. Próbáld újra egy perc múlva."
+    },
+    "signIn": {
+      "title": "Fiókkal foglaltál?",
+      "text": "Lépj be, és itt lesznek a más eszközön készült foglalásaid is.",
+      "with": "Folytatás ezzel: {provider}",
+      "failed": "Nem sikerült a belépés. Próbáld újra."
+    },
+    "account": {
+      "title": "Az adataid",
+      "keep": "Megtartom",
+      "signOut": "Kilépés",
+      "failed": "Ez nem sikerült. Próbáld újra egy perc múlva.",
+      "deleteText": "Ezzel lemondod a közelgő foglalásaidat, a korábbiakból pedig töröljük a nevedet, az e-mail-címedet, a telefonszámodat és a megjegyzéseidet. Nem lehet visszavonni.",
+      "guest": {
+        "text": "Fiók nélkül foglaltál, ezért csak ebből a böngészőből éred el ezeket a foglalásokat. Ha törlöd a sütiket, itt már nem fogod látni őket.",
+        "signIn": "Ha belépsz, megmaradnak, és a többi eszközödön is eléred őket.",
+        "delete": "Törlöm az adataimat",
+        "deleteTitle": "Törlöd az adataidat?"
+      },
+      "user": {
+        "text": "Belépve: {name}, {email}.",
+        "delete": "Törlöm a fiókomat",
+        "deleteTitle": "Törlöd a fiókodat?"
+      }
     }
   }
 }

@@ -8,6 +8,14 @@ interface DayParts {
 
 const asUtc = (date: string, time = '12:00') => new Date(`${date}T${time}:00Z`);
 
+/** The date in the restaurant, which a time after midnight moves to the next day. */
+export function localDate(moment: string, timeZone: string) {
+  // The Swedish format is the ISO format
+  return new Intl.DateTimeFormat('sv-SE', { timeZone }).format(
+    new Date(moment),
+  );
+}
+
 /** Dates and times are local to the restaurant, so they are formatted as written. */
 export function useBookingFormat(today: string) {
   const t = useTranslations('Booking');

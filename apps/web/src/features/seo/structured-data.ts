@@ -105,8 +105,20 @@ export function restaurantData(
     },
     openingHoursSpecification: openingHoursData(restaurant),
     servesCuisine: cuisineNames[restaurant.cuisine][locale],
-    // Booking arrives in Phase 4, together with a ReserveAction
-    acceptsReservations: false,
+    acceptsReservations: true,
+    potentialAction: {
+      '@type': 'ReserveAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${url}/book`,
+        inLanguage: locale,
+        actionPlatform: [
+          'https://schema.org/DesktopWebPlatform',
+          'https://schema.org/MobileWebPlatform',
+        ],
+      },
+      result: { '@type': 'FoodEstablishmentReservation' },
+    },
     hasMenu: menuData(menu, `${url}#menu`, locale),
   };
 }

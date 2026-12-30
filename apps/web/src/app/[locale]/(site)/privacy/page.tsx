@@ -1,6 +1,9 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
+import { siteLinks } from '@/components/site/site-links';
 import { TextPage, TextSection } from '@/components/site/text-page';
+import { Link } from '@/i18n/navigation';
 import { privacyUpdatedAt } from '@/lib/page-dates';
 import { pageMetadata } from '@/lib/page-metadata';
 
@@ -19,12 +22,26 @@ export default function PrivacyPage() {
 
   return (
     <TextPage path="/privacy" title={t('title')} lead={t('lead')}>
+      <TextSection id="bookings" title={t('bookings.title')}>
+        <p>{t('bookings.text')}</p>
+        <p>{t('bookings.retention')}</p>
+        <p>{t('bookings.draft')}</p>
+      </TextSection>
+      <TextSection title={t('accounts.title')}>
+        <p>{t('accounts.text')}</p>
+        <p>
+          {t.rich('accounts.delete', {
+            link: reservationsLink,
+          })}
+        </p>
+      </TextSection>
       <TextSection title={t('cookies.title')}>
         <p>{t('cookies.text')}</p>
         <Terms
           terms={[
             { name: 'locale', text: t('cookies.locale') },
             { name: 'theme', text: t('cookies.theme') },
+            { name: 'smartdine.session_token', text: t('cookies.session') },
           ]}
         />
       </TextSection>
@@ -37,6 +54,7 @@ export default function PrivacyPage() {
             { name: 'Vercel', text: t('services.vercel') },
             { name: 'Neon', text: t('services.neon') },
             { name: 'Upstash', text: t('services.upstash') },
+            { name: 'Google, GitHub', text: t('services.google') },
           ]}
         />
       </TextSection>
@@ -44,7 +62,6 @@ export default function PrivacyPage() {
         <p>{t('links.text')}</p>
       </TextSection>
       <TextSection title={t('changes.title')}>
-        <p>{t('changes.text')}</p>
         <p className="type-small text-on-bg-muted">
           {t('changes.updated', {
             date: format.dateTime(privacyUpdatedAt, {
@@ -68,5 +85,16 @@ function Terms({ terms }: { terms: { name: string; text: string }[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+function reservationsLink(text: ReactNode) {
+  return (
+    <Link
+      href={siteLinks.reservations}
+      className="underline underline-offset-4"
+    >
+      {text}
+    </Link>
   );
 }

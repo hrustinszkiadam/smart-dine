@@ -4,8 +4,8 @@ export const designLinks = {
   restaurants: '/design/home#restaurants',
   demoSection: '/design/home#demo',
   demo: '/design/floor',
-  booking: '/design/booking',
-  signIn: '/design/sign-in',
+  booking: '/r/fustos-kanal/book',
+  signIn: '/me/reservations',
   privacy: '/design/privacy',
   about: '/design/about',
 } as const;

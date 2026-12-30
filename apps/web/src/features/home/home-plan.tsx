@@ -19,7 +19,12 @@ export async function HomePlan() {
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <p className="type-title">
-          {name}, {cityNames[city][locale]}
+          <Link
+            href={`/r/${slug}`}
+            className="underline-offset-4 hover:underline"
+          >
+            {name}, {cityNames[city][locale]}
+          </Link>
         </p>
         <OpenStateNow restaurant={restaurant} />
       </div>
@@ -36,7 +41,7 @@ export async function HomePlan() {
           })}
         </p>
         <Button asChild variant="secondary">
-          <Link href={`/r/${slug}`}>{t('visit')}</Link>
+          <Link href={`/r/${slug}/book`}>{t('reserve')}</Link>
         </Button>
       </div>
     </div>

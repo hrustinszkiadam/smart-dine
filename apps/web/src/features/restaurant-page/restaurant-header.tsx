@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { OpenStateNow } from '@/features/restaurants/open-state-now';
 import { RestaurantFacts } from '@/features/restaurants/restaurant-facts';
 import { Breadcrumbs } from '@/features/seo/breadcrumbs';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 
 export function RestaurantHeader({
@@ -76,9 +77,14 @@ export function RestaurantHeader({
           {summary.text}
         </p>
         <OpenStateNow restaurant={restaurant} />
-        <Button asChild>
-          <a href="#menu">{t('seeMenu')}</a>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href={`/r/${slug}/book`}>{t('reserve')}</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <a href="#menu">{t('seeMenu')}</a>
+          </Button>
+        </div>
       </div>
     </header>
   );

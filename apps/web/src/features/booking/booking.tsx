@@ -1,108 +1,65 @@
 'use client';
 
-import type { FloorTable } from '@smartdine/contracts';
+import {
+  holdMinutes,
+  type Availability,
+  type FloorTable,
+} from '@smartdine/contracts';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { List, Map } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { PreferencesMenu } from '@/components/site/preferences-menu';
 import { Button } from '@/components/ui/button';
 import { ChoiceChips } from '@/components/ui/choice-chip';
 import { Logo } from '@/components/ui/logo';
+import { Notice } from '@/components/ui/notice';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Stepper } from '@/components/ui/stepper';
 import { FloorPlan } from '@/features/floor-plan/floor-plan';
 import { boundsOf } from '@/features/floor-plan/geometry';
 import { TableList } from '@/features/floor-plan/table-list';
 import { isAvailable, type PlanTable } from '@/features/floor-plan/types';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
+import { alternativesTo } from './alternatives';
 import { Confirmation } from './confirmation';
 import { DetailsForm } from './details-form';
 import { tablePlace } from './table-place';
-import { TableTakenNotice, type Alternative } from './table-taken-notice';
+import { TableTakenNotice } from './table-taken-notice';
 import {
   bookingSteps,
+  type BookingDay,
   type BookingStep,
-  type BookingTime,
   type BookingVenue,
-  type GuestDetails,
 } from './types';
+import { useBooking } from './use-booking';
 import { useBookingFormat } from './use-booking-format';
+import { maxPartySize } from './use-choices';
 
-const HOLD_MINUTES = 5;
-
-export interface BookingProps {
+interface BookingProps {
   venue: BookingVenue;
-  /** The restaurant's local date and time now. */
-  now: { date: string; time: string };
-  days: readonly string[];
-  times: readonly BookingTime[];
-  takenTableIds: readonly string[];
-  initial: {
-    partySize: number;
-    time: string;
-    tableId?: string;
-    details?: GuestDetails;
-    /** Someone else took `tableId` while the guest was typing. */
-    isTableLost?: boolean;
-  };
+  /** The restaurant's local date now. */
+  today: string;
+  days: readonly BookingDay[];
 }
 
-const noDetails: GuestDetails = { name: '', email: '', phone: '', note: '' };
-
-function addMinutes(time: string, minutes: number) {
-  const [hour = 0, minute = 0] = time.split(':').map(Number);
-  const total = hour * 60 + minute + minutes;
-  return [Math.floor(total / 60) % 24, total % 60]
-    .map((part) => String(part).padStart(2, '0'))
-    .join(':');
-}
-
-const minutesOf = (time: string) =>
-  Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-
-export function Booking({
-  venue,
-  now,
-  days,
-  times,
-  takenTableIds,
-  initial,
-}: BookingProps) {
+export function Booking({ venue, today, days }: BookingProps) {
   const t = useTranslations('Booking');
-  const format = useBookingFormat(now.date);
+  const format = useBookingFormat(today);
   const formId = useId();
-
-  const lost = initial.isTableLost
-    ? venue.tables.find(({ id }) => id === initial.tableId)
-    : undefined;
-  const [partySize, setPartySize] = useState(initial.partySize);
-  const [date, setDate] = useState(now.date);
-  const [time, setTime] = useState<string | undefined>(initial.time);
-  const [tableId, setTableId] = useState(lost ? undefined : initial.tableId);
-  const [details, setDetails] = useState(initial.details ?? noDetails);
-  const [step, setStep] = useState<BookingStep>(lost ? 'table' : 'party');
-  const [isLostShown, setIsLostShown] = useState(Boolean(lost));
+  const bookedId = useSearchParams().get('booked');
+  const booking = useBooking(venue, days);
+  const { choices, choose, draft, changeDraft, availability } = booking;
+  const { slots, slot, time, hold, lost, problem } = booking;
+  const { partySize, date } = choices;
   const [isList, setIsList] = useState(false);
-  const [isConfirmed, setIsConfirmed] = useState(false);
-
-  const slotsOn = (day: string) =>
-    times.map((slot) => ({
-      time: slot.time,
-      isFree: slot.isFree && (day !== now.date || slot.time > now.time),
-    }));
-  const slots = slotsOn(date);
-  const changeDate = (day: string) => {
-    setDate(day);
-    if (!slotsOn(day).some((slot) => slot.time === time && slot.isFree)) {
-      setTime(undefined);
-    }
-  };
 
   const reasonAgainst = (table: FloorTable) => {
     if (table.seats < partySize) return t('reason.small', { count: partySize });
-    const isTaken =
-      takenTableIds.includes(table.id) ||
-      (table.id === lost?.id && time === initial.time);
-    if (isTaken && time) {
-      return t('reason.taken', { time: format.time(time) });
+    if (slot && !slot.freeTableIds.includes(table.id)) {
+      return t('reason.taken', { time: format.time(slot.time) });
     }
   };
   const planTables: PlanTable[] = venue.tables.map((table) => {
@@ -114,19 +71,20 @@ export function Booking({
     };
   });
   const free = planTables.filter(({ status }) => status === 'free');
+  const chosen = venue.tables.find(({ id }) => id === choices.tableId);
   // A larger party or another time can rule out the table chosen before
-  const table = free.find((item) => item.table.id === tableId)?.table;
-
-  const chosen = venue.tables.find(({ id }) => id === tableId);
+  const table = hold
+    ? chosen
+    : free.find((item) => item.table === chosen)?.table;
   const dropped = !table && time ? chosen : undefined;
 
-  // A table needs a time, and the details need a table
+  // A table needs a time, and the details need a table that is held
   const reachable = (wanted: BookingStep) => {
     if (!time && (wanted === 'table' || wanted === 'details')) return 'time';
-    return wanted === 'details' && !table ? 'table' : wanted;
+    return wanted === 'details' && !hold ? 'table' : wanted;
   };
-  const shownStep = reachable(step);
-  const goTo = (next: BookingStep) => setStep(reachable(next));
+  const shownStep = reachable(draft.step);
+  const goTo = (next: BookingStep) => changeDraft({ step: reachable(next) });
 
   const heading = useRef<HTMLHeadingElement>(null);
   const focusedStep = useRef(shownStep);
@@ -137,43 +95,21 @@ export function Booking({
   }, [shownStep]);
 
   const selectTable = (id: string) => {
-    setTableId(id);
-    setIsLostShown(false);
-    if (shownStep !== 'details') goTo('table');
+    choose({ time, tableId: id });
+    goTo('table');
   };
 
-  if (isConfirmed && table && time) {
+  const { booked } = draft;
+  if (booked && booked.reservationId === bookedId) {
     return (
       <Confirmation
-        {...{ venue, date, time, partySize, table, details }}
-        today={now.date}
+        venue={venue}
+        today={today}
+        booked={booked}
+        table={venue.tables.find(({ id }) => id === booked.tableId)!}
       />
     );
   }
-
-  const alternatives = (): Alternative[] => {
-    if (!lost) return [];
-    const away = ({ table: other }: PlanTable) =>
-      Math.hypot(other.x - lost.x, other.y - lost.y);
-    const tables = free
-      .filter(({ table: other }) => other.id !== lost.id)
-      .toSorted((a, b) => a.table.seats - b.table.seats || away(a) - away(b))
-      .slice(0, 2)
-      .map((item) => ({ table: item.table, time: initial.time }));
-    const later = slots
-      .filter(
-        (slot) =>
-          lost.seats >= partySize && slot.isFree && slot.time !== initial.time,
-      )
-      .toSorted(
-        (a, b) =>
-          Math.abs(minutesOf(a.time) - minutesOf(initial.time)) -
-          Math.abs(minutesOf(b.time) - minutesOf(initial.time)),
-      )
-      .slice(0, 2)
-      .map((slot) => ({ table: lost, time: slot.time }));
-    return [...tables, ...later];
-  };
 
   const current = bookingSteps.indexOf(shownStep);
   const summary: Record<BookingStep, string | undefined> = {
@@ -193,7 +129,7 @@ export function Booking({
     label: planLabel,
   };
 
-  const body: Record<BookingStep, React.ReactNode> = {
+  const body: Record<BookingStep, ReactNode> = {
     party: (
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
@@ -203,9 +139,9 @@ export function Booking({
           <Stepper
             label={t('party.size')}
             value={partySize}
-            onValueChange={setPartySize}
+            onValueChange={(count) => choose({ partySize: count })}
             min={1}
-            max={8}
+            max={maxPartySize(venue)}
             valueText={t('people', { count: partySize })}
             decreaseLabel={t('party.fewer')}
             increaseLabel={t('party.more')}
@@ -214,29 +150,35 @@ export function Booking({
         <ChoiceChips
           label={t('party.day')}
           value={date}
-          onValueChange={changeDate}
+          onValueChange={(day) => choose({ date: day })}
           scrollable
           className="sm:m-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:p-0 sm:*:min-w-0 sm:*:px-2 sm:*:data-[state=checked]:pl-6"
           options={days.map((day) => ({
-            value: day,
-            label: format.weekday(day),
-            detail: format.monthDay(day),
+            value: day.date,
+            label: format.weekday(day.date),
+            detail: format.monthDay(day.date),
+            disabled: !day.isOpen,
           }))}
         />
       </div>
     ),
     time: (
-      <ChoiceChips
-        label={t('steps.time')}
-        value={time}
-        onValueChange={setTime}
-        className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3"
-        options={slots.map((slot) => ({
-          value: slot.time,
-          label: format.time(slot.time),
-          disabled: !slot.isFree,
-        }))}
-      />
+      <Times
+        availability={availability}
+        isEmpty={!slots.some(({ isFree }) => isFree)}
+      >
+        <ChoiceChips
+          label={t('steps.time')}
+          value={time}
+          onValueChange={(value) => choose({ time: value })}
+          className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3"
+          options={slots.map((option) => ({
+            value: option.time,
+            label: format.time(option.time),
+            disabled: !option.isFree,
+          }))}
+        />
+      </Times>
     ),
     table: (
       <div className="min-h-20">
@@ -247,7 +189,7 @@ export function Booking({
               {t(`place.${tablePlace(table, venue.room)}`)}
             </p>
             <p className="mt-1 type-small text-muted">
-              {t('table.hold', { count: HOLD_MINUTES })}
+              {t('table.hold', { count: holdMinutes })}
             </p>
           </>
         ) : (
@@ -259,64 +201,82 @@ export function Booking({
         )}
       </div>
     ),
-    details: table && (
+    details: hold && (
       <div className="flex flex-col gap-4">
-        <p className="type-small text-muted tabular-nums">
-          {t('details.held', {
-            until: format.time(addMinutes(now.time, HOLD_MINUTES)),
-          })}
-        </p>
+        <HeldUntil key={hold.reservationId} expiresAt={hold.expiresAt} />
         <DetailsForm
           id={formId}
-          value={details}
-          onChange={setDetails}
-          onSubmit={() => setIsConfirmed(true)}
+          value={draft.details}
+          onChange={(details) => changeDraft({ details })}
+          onSubmit={booking.confirm}
         />
       </div>
     ),
   };
 
+  const isFindingTables = availability.isPending && shownStep !== 'party';
   const next = {
-    party: { label: t('next.time'), to: 'time' },
-    time: { label: t('next.table'), to: 'table' },
-    table: { label: t('next.details'), to: 'details' },
-  } as const;
+    party: { label: t('next.time'), run: () => goTo('time') },
+    time: {
+      label: t('next.table'),
+      run: () => {
+        choose({ time });
+        goTo('table');
+      },
+    },
+    table: {
+      label: t('next.details'),
+      run: () => {
+        if (hold) goTo('details');
+        else if (table && slot) booking.holdTable({ table, slot });
+      },
+    },
+  };
 
-  const action =
-    shownStep === 'details' ? (
-      table &&
-      time && (
+  const action = (
+    <div className="flex flex-col gap-3">
+      {problem && (
+        <Notice tone="danger" role="alert">
+          {t(`problem.${problem}`)}
+        </Notice>
+      )}
+      {shownStep === 'details' ? (
+        table &&
+        time && (
+          <Button
+            key="reserve"
+            type="submit"
+            form={formId}
+            size="lg"
+            isLoading={booking.isConfirming}
+            className="w-full tabular-nums"
+          >
+            {t('reserve', { label: table.label, time: format.time(time) })}
+          </Button>
+        )
+      ) : (
         <Button
-          key="reserve"
-          type="submit"
-          form={formId}
+          key="next"
           size="lg"
-          className="w-full tabular-nums"
+          className="w-full"
+          isLoading={booking.isHolding}
+          disabled={
+            isFindingTables ||
+            (shownStep === 'time' && !time) ||
+            (shownStep === 'table' && !table)
+          }
+          onClick={next[shownStep].run}
         >
-          {t('reserve', { label: table.label, time: format.time(time) })}
+          {next[shownStep].label}
         </Button>
-      )
-    ) : (
-      <Button
-        key="next"
-        size="lg"
-        className="w-full"
-        disabled={
-          (shownStep === 'time' && !time) || (shownStep === 'table' && !table)
-        }
-        onClick={() => goTo(next[shownStep].to)}
-      >
-        {next[shownStep].label}
-      </Button>
-    );
+      )}
+    </div>
+  );
 
   return (
     <main className="flex h-dvh min-h-[36rem] flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[minmax(0,1fr)]">
       <header className="border-b border-line px-4 pt-3 pb-1 lg:hidden">
-        <h1 className="flex items-center gap-2 type-title">
-          <Logo />
-          <span lang={venue.lang}>{venue.name}</span>
-        </h1>
+        <BookingTitle venue={venue} />
         <nav aria-label={t('summary')} className="-mx-2 flex flex-wrap">
           {bookingSteps.map(
             (name) =>
@@ -359,18 +319,18 @@ export function Booking({
             {isList ? t('plan.showPlan') : t('plan.showList')}
           </Button>
         </div>
-        {lost && isLostShown && (
+        {lost && (
           <TableTakenNotice
-            lostLabel={lost.label}
-            lostTime={initial.time}
-            alternatives={alternatives()}
+            lostLabel={lost.table.label}
+            lostTime={lost.time}
+            alternatives={alternativesTo(lost, {
+              tables: venue.tables,
+              slots,
+              partySize,
+            })}
             formatTime={format.time}
-            onChoose={(choice) => {
-              setTime(choice.time);
-              setTableId(choice.table.id);
-              setIsLostShown(false);
-              setStep('details');
-            }}
+            isBusy={booking.isHolding}
+            onChoose={booking.holdTable}
           />
         )}
         {isList ? (
@@ -410,10 +370,7 @@ export function Booking({
       >
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-2 lg:px-6 lg:pt-6">
           <header className="mb-4 hidden border-b border-line pb-4 lg:block">
-            <h1 className="flex items-center gap-2 type-title">
-              <Logo />
-              <span lang={venue.lang}>{venue.name}</span>
-            </h1>
+            <BookingTitle venue={venue} />
             <p className="text-muted">{t('title')}</p>
           </header>
           <ol className="mx-auto max-w-xl lg:max-w-none">
@@ -502,5 +459,99 @@ export function Booking({
         </div>
       </div>
     </main>
+  );
+}
+
+function BookingTitle({ venue }: { venue: BookingVenue }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <h1 className="type-title">
+        <Link
+          href={`/r/${venue.slug}`}
+          className="flex min-h-11 items-center gap-2 rounded-md underline-offset-4 hover:underline"
+        >
+          <Logo />
+          <span lang={venue.lang}>{venue.name}</span>
+        </Link>
+      </h1>
+      <PreferencesMenu />
+    </div>
+  );
+}
+
+function Times({
+  availability: { isPending, isError, data, refetch, isFetching },
+  isEmpty,
+  children,
+}: {
+  availability: Pick<
+    UseQueryResult<Availability>,
+    'isPending' | 'isError' | 'data' | 'refetch' | 'isFetching'
+  >;
+  isEmpty: boolean;
+  children: ReactNode;
+}) {
+  const t = useTranslations('Booking.times');
+
+  if (isPending) {
+    return (
+      <>
+        <output className="sr-only">{t('loading')}</output>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-3">
+          {Array.from({ length: 9 }, (_, index) => (
+            <Skeleton key={index} className="h-12" />
+          ))}
+        </div>
+      </>
+    );
+  }
+  if (isError && !data) {
+    return (
+      <Notice
+        tone="danger"
+        role="alert"
+        action={
+          <Button
+            variant="secondary"
+            isLoading={isFetching}
+            onClick={() => refetch()}
+          >
+            {t('retry')}
+          </Button>
+        }
+      >
+        {t('failed')}
+      </Notice>
+    );
+  }
+  return isEmpty ? <p>{t('none')}</p> : children;
+}
+
+function HeldUntil({ expiresAt }: { expiresAt: string }) {
+  const t = useTranslations('Booking.details');
+  const format = useFormatter();
+  const [isOver, setIsOver] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setIsOver(true),
+      Date.parse(expiresAt) - Date.now(),
+    );
+    return () => clearTimeout(timer);
+  }, [expiresAt]);
+
+  return (
+    <p aria-live="polite" className="type-small text-muted tabular-nums">
+      {isOver
+        ? t('holdEnded')
+        : t('held', {
+            until: format.dateTime(new Date(expiresAt), {
+              hour: '2-digit',
+              minute: '2-digit',
+              hourCycle: 'h23',
+              timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+            }),
+          })}
+    </p>
   );
 }

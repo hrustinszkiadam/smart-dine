@@ -3,22 +3,23 @@
 import type { FloorTable } from '@smartdine/contracts';
 import { CalendarPlus, CircleCheck, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { textLink } from '@/components/site/styles';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
+import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/cn';
 import { calendarHref } from './calendar';
 import { MiniPlan } from './mini-plan';
 import { tablePlace } from './table-place';
-import type { BookingVenue, GuestDetails } from './types';
-import { useBookingFormat } from './use-booking-format';
+import type { BookingVenue } from './types';
+import type { Draft } from './use-draft';
+import { localDate, useBookingFormat } from './use-booking-format';
 
 interface ConfirmationProps {
   venue: BookingVenue;
   today: string;
-  date: string;
-  time: string;
-  partySize: number;
+  booked: NonNullable<Draft['booked']>;
   table: FloorTable;
-  details: GuestDetails;
 }
 
 const focusOnMount = (element: HTMLElement | null) => element?.focus();
@@ -26,20 +27,18 @@ const focusOnMount = (element: HTMLElement | null) => element?.focus();
 export function Confirmation({
   venue,
   today,
-  date,
-  time,
-  partySize,
+  booked: { startsAt, time, partySize, guestName },
   table,
-  details,
 }: ConfirmationProps) {
   const t = useTranslations('Booking');
   const format = useBookingFormat(today);
+  const date = localDate(startsAt, venue.timeZone);
   const place = t(`place.${tablePlace(table, venue.room)}`);
   const facts = [
     [t('confirmation.day'), format.longDay(date)],
     [t('confirmation.time'), format.time(time)],
     [t('confirmation.guests'), t('people', { count: partySize })],
-    [t('confirmation.name'), details.name],
+    [t('confirmation.name'), guestName],
   ];
 
   return (
@@ -80,6 +79,12 @@ export function Confirmation({
           <Button asChild variant="secondary" className="max-md:hidden">
             <CalendarLink {...{ venue, date, time, table }} />
           </Button>
+          <Link
+            href="/me/reservations"
+            className={cn(textLink, 'max-md:hidden')}
+          >
+            {t('confirmation.mine')}
+          </Link>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -107,6 +112,9 @@ export function Confirmation({
           <Button asChild variant="secondary" className="md:hidden">
             <CalendarLink {...{ venue, date, time, table }} />
           </Button>
+          <Link href="/me/reservations" className={cn(textLink, 'md:hidden')}>
+            {t('confirmation.mine')}
+          </Link>
         </div>
       </div>
     </main>
@@ -119,8 +127,10 @@ function CalendarLink({
   time,
   table,
   ...props
-}: Pick<ConfirmationProps, 'venue' | 'date' | 'time' | 'table'> &
-  React.ComponentProps<'a'>) {
+}: Pick<ConfirmationProps, 'venue' | 'table'> & {
+  date: string;
+  time: string;
+} & React.ComponentProps<'a'>) {
   const t = useTranslations('Booking.confirmation');
 
   return (

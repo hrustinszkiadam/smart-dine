@@ -14,6 +14,6 @@ export async function GET(
 ) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const t = await getTranslations({ locale, namespace: 'Home.welcome' });
+  const t = await getTranslations({ locale, namespace: 'Home.hero' });
   return shareImage({ title: t('headline'), subtitle: t('lead') });
 }

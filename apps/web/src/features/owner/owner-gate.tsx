@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
 import { Notice } from '@/components/ui/notice';
@@ -71,6 +71,24 @@ function OwnerFrame({
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [isPageOld, setIsPageOld] = useState(false);
+  const hasUnsaved = useRef(false);
+  const setHasUnsaved = useCallback((value: boolean) => {
+    hasUnsaved.current = value;
+  }, []);
+
+  const askBeforeLeaving = (event: React.MouseEvent) => {
+    const link = (event.target as Element).closest('a');
+    const staysHere =
+      !link ||
+      link.ariaCurrent === 'page' ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey;
+    if (staysHere || !hasUnsaved.current) return;
+    if (window.confirm(t('leave'))) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
 
   const ask: Owner['ask'] = async (answer) => {
     try {
@@ -92,10 +110,16 @@ function OwnerFrame({
         restaurantName: name,
         userId,
         ask,
-        warnAboutOldPage: () => setIsPageOld(true),
+        setIsPageOld,
+        setHasUnsaved,
       }}
     >
-      <header className="border-b border-line">
+      {/* The links in it work with a keyboard, which clicks them too */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+      <header
+        className="border-b border-line"
+        onClickCapture={askBeforeLeaving}
+      >
         <div
           className={cn(
             sitePage,

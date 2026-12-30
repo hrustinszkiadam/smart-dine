@@ -10,7 +10,7 @@ import { api } from '@/lib/api/browser';
 import { addMember, listMembers, removeMember } from '@/lib/api/generated';
 import { useOwner } from '../owner-context';
 import { ownerProblem, useOwnerChange, useOwnerQuery } from '../owner-data';
-import { Loaded, Problem } from '../parts';
+import { focusFirstError, focusSoon, Loaded, Problem } from '../parts';
 
 const roles = ['staff', 'owner'] as const;
 
@@ -33,7 +33,7 @@ export function Accounts() {
       aria-labelledby="accounts"
       className="flex flex-col items-start gap-4"
     >
-      <h2 id="accounts" className="type-title">
+      <h2 id="accounts" tabIndex={-1} className="type-title">
         {t('accounts')}
       </h2>
       <p className="max-w-[55ch] text-on-bg-muted">{t('accountsText')}</p>
@@ -67,6 +67,7 @@ export function Accounts() {
                     keepLabel={common('keep')}
                     failedText={(error) => problems(ownerProblem(error))}
                     onConfirm={() => removing.mutateAsync(id)}
+                    onDone={() => focusSoon('accounts')}
                   />
                 )}
               </li>
@@ -90,10 +91,11 @@ function AccountForm() {
     { isPublic: false },
   );
 
-  const submit = (event: SubmitEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (adding.isPending) return;
     setWasSent(true);
-    if (isWrong || adding.isPending) return;
+    if (isWrong) return focusFirstError(event.currentTarget);
     adding.mutate(
       { email: email.trim(), role },
       {

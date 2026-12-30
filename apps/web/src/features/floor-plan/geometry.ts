@@ -216,6 +216,12 @@ export function revealBox(view: View, box: Box, screen: Size): View {
   };
 }
 
+/** The table with its chairs and some space around. */
+export function reachOf({ x, y, width, height }: FloorTable) {
+  const reach = Math.max(width, height) / 2 + CHAIR_REACH + 20;
+  return { x: x - reach, y: y - reach, width: reach * 2, height: reach * 2 };
+}
+
 /** The unit vector from a wall opening into the room. */
 export function inwardNormal(
   outline: Room['outline'],

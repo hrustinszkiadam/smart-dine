@@ -641,7 +641,7 @@
     },
     "today": {
       "title": "What works today",
-      "text": "Guests can find restaurants by city and cuisine, read menus with prices and allergens, and reserve a table without an account. Some restaurants ask for a deposit, and full days have a waitlist. At the restaurant guests scan a QR code, order and pay on their phones. The staff seat guests, take orders and close bills on a live view of the room, and the kitchen has its own screen. Owners edit the menu, the tables, the hours and the staff, and see reports and who changed what. All of it works in English and Hungarian. Payments run in Stripe’s test mode, so no real money moves."
+      "text": "Guests can find restaurants by city and cuisine, read menus with prices and allergens, and reserve a table without an account. Some restaurants ask for a deposit, and full days have a waitlist. At the restaurant guests scan a QR code, order and pay on their phones. The staff seat guests, take orders and close bills on a live view of the room, and the kitchen has its own screen. Owners edit the menu, the tables and the hours, manage the staff, and see reports and who changed what. All of it works in English and Hungarian. Payments run in Stripe’s test mode, so no real money moves."
     },
     "built": {
       "title": "How it is built",
@@ -782,7 +782,7 @@
     },
     "work": {
       "title": "Your restaurants",
-      "open": "Open the floor of {name}",
+      "open": "Open floor: {name}",
       "manage": "Manage",
       "manageName": "Manage {name}",
       "floor": "Open floor",
@@ -1010,12 +1010,13 @@
     "navigation": "Restaurant settings",
     "publicPage": "Public page",
     "toFloor": "Floor",
-    "oldPage": "Your change is saved, but guests may see the old version for up to an hour.",
+    "oldPage": "Your change is saved, but guests may see the old version for a while.",
     "gate": {
       "title": "For the restaurant’s owners",
       "text": "Your account can use the floor, the cashier and the kitchen. Ask an owner if you need to change the restaurant.",
       "floor": "Open the floor"
     },
+    "leave": "Leave without saving your changes?",
     "loading": "Loading…",
     "loadingFailed": "This couldn’t be loaded. Check the connection and try again.",
     "retry": "Try again",
@@ -1141,14 +1142,15 @@
       "choose": "Choose a table to change it.",
       "keys": "With a keyboard: Tab chooses a table, the arrows move it by 10 cm, or 50 cm with Shift, R turns it, and Delete removes it.",
       "outdated": "Someone else has changed the tables in the meantime. Your changes can’t be saved on top of that.",
+      "notReloaded": "Your changes are saved, but the plan couldn’t be loaded again.",
       "startOver": "Load the current plan",
-      "labelMissing": "Every table needs a name or number.",
-      "labelTwice": "More than one table is called {labels}.",
+      "labelMissing": "Every table needs a number.",
+      "labelTwice": "More than one table has the number {labels}.",
       "crowded": "{count, plural, one {Table {labels} touches another table or a wall.} other {These tables touch each other or a wall: {labels}.}}",
       "describe": "{table}, {seats}{isCrowded, select, true {, touches something} other {}}",
       "position": "{table}: {x} cm from the left, {y} cm from the top",
-      "label": "Name or number",
-      "labelHint": "Up to 8 characters.",
+      "label": "Number",
+      "labelHint": "Letters work too, for example T3.",
       "seats": "Seats",
       "fewerSeats": "One seat less",
       "moreSeats": "One seat more",
@@ -1214,9 +1216,9 @@
       "soldOut": "Marked as sold out",
       "availableAgain": "Available again",
       "fields": {
-        "description": "New description",
-        "allergens": "New allergens",
-        "photo": "New photo"
+        "description": "Description changed",
+        "allergens": "Allergens changed",
+        "photo": "Photo changed"
       },
       "tablesAdded": "Added: {labels}",
       "tablesChanged": "Changed: {labels}",
@@ -1293,7 +1295,7 @@
     "loading": "Loading…",
     "failed": "The list couldn’t be loaded. Check the connection and reload the page.",
     "refused": "This page is only for the people who run SmartDine.",
-    "oldPage": "Your change is saved, but guests may see the old version for up to an hour.",
+    "oldPage": "Your change is saved, but guests may see the old version for a while.",
     "published": "Published",
     "hidden": "Hidden",
     "publish": "Publish",

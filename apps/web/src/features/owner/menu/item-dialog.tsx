@@ -2,6 +2,7 @@ import {
   type Allergen,
   allergens as allAllergens,
   dishPhotos,
+  type ItemChange,
   type ItemInput,
   type MenuItem,
   type Restaurant,
@@ -13,40 +14,52 @@ import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Dialog } from '@/components/ui/dialog';
 import { Field, Input } from '@/components/ui/field';
 import { api } from '@/lib/api/browser';
 import { addItem, changeItem, removeItem } from '@/lib/api/generated';
 import { parsePrice, priceText } from '@/lib/price-input';
 import { ownerProblem, useOwnerChange } from '../owner-data';
-import { draftOf, lacks, Problem, textOf, TranslatedFields } from '../parts';
+import {
+  draftOf,
+  focusFirstError,
+  focusSoon,
+  FormDialog,
+  lacks,
+  Problem,
+  textOf,
+  TranslatedFields,
+} from '../parts';
 
-type ItemFormProps = {
+interface ItemFormProps {
   restaurant: Restaurant;
+  categoryId: string;
+  /** Leave it out for a new one. */
+  item?: MenuItem;
   onDone: () => void;
-} & (
-  | { item: MenuItem; categoryId?: undefined }
-  | { item?: undefined; categoryId: string }
-);
-type ItemDialogProps = ItemFormProps extends infer Props
-  ? Props extends ItemFormProps
-    ? Omit<Props, 'onDone'> & { trigger: ReactNode }
-    : never
-  : never;
+}
 
-export function ItemDialog({ trigger, ...props }: ItemDialogProps) {
-  const t = useTranslations('Owner');
-  const [isOpen, setIsOpen] = useState(false);
+export function ItemDialog({
+  trigger,
+  ...props
+}: Omit<ItemFormProps, 'onDone'> & { trigger: ReactNode }) {
+  const t = useTranslations('Owner.menu');
   return (
-    <Dialog
+    <FormDialog
       trigger={trigger}
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      title={t(props.item ? 'menu.itemTitle' : 'menu.addItem')}
-      closeLabel={t('close')}
+      title={t(props.item ? 'itemTitle' : 'addItem')}
     >
-      <ItemForm {...props} onDone={() => setIsOpen(false)} />
-    </Dialog>
+      {(close) => <ItemForm {...props} onDone={close} />}
+    </FormDialog>
+  );
+}
+
+/** What another owner has changed meanwhile must stay. */
+function changesOf(before: ItemInput, after: ItemInput): ItemChange {
+  const isChanged = (field: string) =>
+    JSON.stringify(before[field as keyof ItemInput]) !==
+    JSON.stringify(after[field as keyof ItemInput]);
+  return Object.fromEntries(
+    Object.entries(after).filter(([field]) => isChanged(field)),
   );
 }
 
@@ -65,6 +78,15 @@ function ItemForm({ restaurant, item, categoryId, onDone }: ItemFormProps) {
   const [wasSent, setWasSent] = useState(false);
 
   const amount = parsePrice(price, currency);
+  const input: ItemInput = {
+    name: textOf(name) ?? {},
+    description: textOf(description),
+    price: amount ?? 0,
+    allergens,
+    photo,
+    isAvailable,
+  };
+  const [opened] = useState(input);
   const errors = {
     name: !name[mainLocale].trim() && t('required'),
     description: lacks(description, mainLocale) && t('alsoMainLanguage'),
@@ -78,7 +100,7 @@ function ItemForm({ restaurant, item, categoryId, onDone }: ItemFormProps) {
       ? changeItem({
           client: api,
           path: { ...path, menuItemId: item.id },
-          body,
+          body: changesOf(opened, body),
         })
       : addItem({ client: api, path, body: { ...body, categoryId } }),
   );
@@ -86,21 +108,17 @@ function ItemForm({ restaurant, item, categoryId, onDone }: ItemFormProps) {
     removeItem({ client: api, path: { ...path, menuItemId } }),
   );
 
-  const submit = (event: SubmitEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (saving.isPending) return;
     setWasSent(true);
-    if (Object.values(errors).some(Boolean) || saving.isPending) return;
-    saving.mutate(
-      {
-        name: textOf(name)!,
-        description: textOf(description),
-        price: amount!,
-        allergens,
-        photo,
-        isAvailable,
-      },
-      { onSuccess: onDone },
-    );
+    if (Object.values(errors).some(Boolean)) {
+      return focusFirstError(event.currentTarget);
+    }
+    if (item && Object.keys(changesOf(opened, input)).length === 0) {
+      return onDone();
+    }
+    saving.mutate(input, { onSuccess: onDone });
   };
 
   return (
@@ -158,7 +176,10 @@ function ItemForm({ restaurant, item, categoryId, onDone }: ItemFormProps) {
             keepLabel={t('keep')}
             failedText={(error) => problems(ownerProblem(error))}
             onConfirm={() => removing.mutateAsync(item.id)}
-            onDone={onDone}
+            onDone={() => {
+              onDone();
+              focusSoon(categoryId);
+            }}
           />
         )}
         <Button type="submit" isLoading={saving.isPending} className="ml-auto">

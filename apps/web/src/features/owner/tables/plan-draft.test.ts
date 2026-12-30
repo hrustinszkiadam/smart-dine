@@ -4,12 +4,12 @@ import {
   changeHistory,
   changesOf,
   findCrowded,
-  type History,
   newTable,
   placeTable,
   reshape,
   resize,
   rotate,
+  startHistory,
   wrongLabels,
 } from './plan-draft';
 
@@ -131,11 +131,14 @@ it('sends only what has changed', () => {
 
 it('undoes and repeats, until something else changes', () => {
   const [one, two, three] = [1, 2, 3].map((x) => [table({ x })]);
-  const start: History = { past: [], tables: one!, future: [] };
-  const after = [two!, three!].reduce(changeHistory, start);
+  const start = startHistory(one!);
+  const after = [two!, three!]
+    .map((tables) => ({ tables }))
+    .reduce(changeHistory, start);
   const undone = changeHistory(after, 'undo');
   expect(undone.tables).toBe(two);
   expect(changeHistory(undone, 'redo')).toEqual(after);
-  expect(changeHistory(start, 'undo')).toEqual(start);
-  expect(changeHistory(undone, one!).future).toEqual([]);
+  expect(changeHistory(start, 'undo')).toBe(start);
+  expect(changeHistory(undone, { tables: one! }).future).toEqual([]);
+  expect(changeHistory(after, { saved: three! })).toEqual(startHistory(three!));
 });

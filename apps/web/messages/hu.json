@@ -641,7 +641,7 @@
     },
     "today": {
       "title": "Ami már működik",
-      "text": "A vendégek város és konyha szerint kereshetnek éttermet, elolvashatják az étlapot az árakkal és az allergénekkel, és fiók nélkül foglalhatnak asztalt. Van étterem, amelyik előleget kér, a betelt napokra pedig várólista van. Az étteremben a vendégek beolvasnak egy QR-kódot, és a telefonjukon rendelnek és fizetnek. A személyzet élőben látja a termet: leülteti a vendégeket, felveszi a rendeléseket és lezárja a számlákat, a konyhának pedig saját képernyője van. A tulajdonosok szerkesztik az étlapot, az asztalokat, a nyitvatartást és a személyzetet, és látják a kimutatásokat meg azt, ki mit módosított. Mindez magyarul és angolul is működik. A fizetés a Stripe teszt módjában fut, így valódi pénz nem mozog."
+      "text": "A vendégek város és konyha szerint kereshetnek éttermet, elolvashatják az étlapot az árakkal és az allergénekkel, és fiók nélkül foglalhatnak asztalt. Van étterem, amelyik előleget kér, a betelt napokra pedig várólista van. Az étteremben a vendégek beolvasnak egy QR-kódot, és a telefonjukon rendelnek és fizetnek. A személyzet élőben látja a termet: leülteti a vendégeket, felveszi a rendeléseket és lezárja a számlákat, a konyhának pedig saját képernyője van. A tulajdonosok szerkesztik az étlapot, az asztalokat és a nyitvatartást, kezelik a személyzetet, és látják a kimutatásokat meg azt, ki mit módosított. Mindez magyarul és angolul is működik. A fizetés a Stripe teszt módjában fut, így valódi pénz nem mozog."
     },
     "built": {
       "title": "Hogyan épül fel",
@@ -1010,12 +1010,13 @@
     "navigation": "Az étterem beállításai",
     "publicPage": "Nyilvános oldal",
     "toFloor": "Terem",
-    "oldPage": "A módosítást elmentettük, de a vendégek még legfeljebb egy óráig a régit láthatják.",
+    "oldPage": "A módosítást elmentettük, de a vendégek egy ideig még a régit láthatják.",
     "gate": {
       "title": "Az étterem tulajdonosainak",
       "text": "A fiókoddal a termet, a pénztárat és a konyhát használhatod. Ha az éttermen szeretnél változtatni, szólj egy tulajdonosnak.",
       "floor": "Terem megnyitása"
     },
+    "leave": "Elmész mentés nélkül? A módosításaid elvesznek.",
     "loading": "Betöltés…",
     "loadingFailed": "Nem sikerült betölteni. Nézd meg a kapcsolatot, és próbáld újra.",
     "retry": "Újra",
@@ -1141,14 +1142,15 @@
       "choose": "Válassz egy asztalt a szerkesztéshez.",
       "keys": "Billentyűzettel: a Tab kiválaszt egy asztalt, a nyilak 10 cm-rel mozgatják, Shifttel 50 cm-rel, az R elforgatja, a Delete törli.",
       "outdated": "Közben valaki más módosította az asztalokat, ezért a te változtatásaidat már nem lehet elmenteni.",
+      "notReloaded": "A módosításaidat elmentettük, de az alaprajzot nem sikerült újra betölteni.",
       "startOver": "Mostani alaprajz betöltése",
-      "labelMissing": "Minden asztalnak kell név vagy szám.",
-      "labelTwice": "Több asztalnak is ez a neve: {labels}.",
+      "labelMissing": "Minden asztalnak kell szám.",
+      "labelTwice": "Több asztalnak is ez a száma: {labels}.",
       "crowded": "{count, plural, one {Ez az asztal egy másikhoz vagy a falhoz ér: {labels}.} other {Ezek az asztalok egymáshoz vagy a falhoz érnek: {labels}.}}",
       "describe": "{table}, {seats}{isCrowded, select, true {, hozzáér valamihez} other {}}",
       "position": "{table}: balról {x} cm, fentről {y} cm",
-      "label": "Név vagy szám",
-      "labelHint": "Legfeljebb 8 karakter.",
+      "label": "Szám",
+      "labelHint": "Betű is lehet benne, például: T3.",
       "seats": "Férőhely",
       "fewerSeats": "Eggyel kevesebb férőhely",
       "moreSeats": "Eggyel több férőhely",
@@ -1214,9 +1216,9 @@
       "soldOut": "Elfogyottnak jelölve",
       "availableAgain": "Újra rendelhető",
       "fields": {
-        "description": "Új leírás",
-        "allergens": "Új allergének",
-        "photo": "Új fotó"
+        "description": "Leírás módosítva",
+        "allergens": "Allergének módosítva",
+        "photo": "Fotó módosítva"
       },
       "tablesAdded": "Új: {labels}",
       "tablesChanged": "Módosítva: {labels}",
@@ -1227,7 +1229,7 @@
         },
         "reservation": {
           "seated": "Leültette a foglalás vendégeit ({table}. asztal)",
-          "no_show": "Meg nem jelentnek jelölte a foglalást ({table}. asztal)"
+          "no_show": "Jelezte, hogy a foglalás vendégei nem jöttek el ({table}. asztal)"
         },
         "walk_in": {
           "seated": "Leültetett {count, plural, one {# vendéget} other {# vendéget}} foglalás nélkül ({table}. asztal)"
@@ -1293,7 +1295,7 @@
     "loading": "Betöltés…",
     "failed": "Nem sikerült betölteni a listát. Nézd meg a kapcsolatot, és töltsd újra az oldalt.",
     "refused": "Ez az oldal csak a SmartDine üzemeltetőinek szól.",
-    "oldPage": "A módosítást elmentettük, de a vendégek még legfeljebb egy óráig a régit láthatják.",
+    "oldPage": "A módosítást elmentettük, de a vendégek egy ideig még a régit láthatják.",
     "published": "Nyilvános",
     "hidden": "Elrejtve",
     "publish": "Közzététel",

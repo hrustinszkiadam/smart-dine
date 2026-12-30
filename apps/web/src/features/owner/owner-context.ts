@@ -8,8 +8,10 @@ export interface Owner {
   userId: string;
   /** Like `answerOf`, and shows the sign-in page once the account may no longer do this. */
   ask: typeof answerOf;
-  /** The change is saved, but guests may see the old page for a while. */
-  warnAboutOldPage: () => void;
+  /** True when a change is saved, but guests may see the old page for a while. */
+  setIsPageOld: (isOld: boolean) => void;
+  /** Says whether leaving the page would lose something. */
+  setHasUnsaved: (hasUnsaved: boolean) => void;
 }
 
 export const OwnerContext = createContext<Owner | undefined>(undefined);

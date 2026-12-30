@@ -10,7 +10,7 @@ It is a portfolio project, and every restaurant in it is made up. Payments run i
 
 - **Guests** compare menus and prices, reserve a table without an account, pay a deposit where the restaurant asks for one, and order and pay by scanning a QR code. If a day is full, they join a waitlist.
 - **Staff** see who arrives next, seat guests, take orders and close bills on a live view of the room. A 4-digit PIN records who did what.
-- **Owners** edit the menu, the tables, the hours and the staff, and see reports and who changed what.
+- **Owners** edit the menu, the tables and the hours, manage the staff, and see reports and who changed what.
 - **The kitchen** gets each order at once, and the guest's phone shows when it is ready.
 
 ## How it is built

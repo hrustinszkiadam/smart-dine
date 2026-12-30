@@ -10,7 +10,8 @@ import {
   zoomView,
 } from './geometry';
 
-const DRAG_THRESHOLD = 6;
+/** In pixels. Less than this is a tap. */
+export const DRAG_THRESHOLD = 6;
 const UNMEASURED: Size = { width: 800, height: 560 };
 
 export function usePlanView(bounds: Box, align?: 'top') {

@@ -2,18 +2,18 @@ import type { Money } from '@smartdine/contracts';
 
 /** Forints have no decimals here, because a menu doesn't show them. */
 const patterns = {
-  HUF: /^\d{1,6}$/,
-  EUR: /^\d{1,6}([.,]\d{1,2})?$/,
+  HUF: /^(\d{1,3}\s\d{3}|\d{1,6})$/,
+  EUR: /^(\d{1,3}\s\d{3}|\d{1,6})([.,]\d{1,2})?$/,
 };
 
-/** Undefined when it isn't a price. "1,990" is refused, because it could mean two things. */
+/** Undefined when it isn't a price. "1,990" and "12 50" are refused, because they could mean two things. */
 export function parsePrice(
   text: string,
   currency: Money['currency'],
 ): number | undefined {
-  const digits = text.replace(/\s/g, '');
-  if (!patterns[currency].test(digits)) return undefined;
-  return Math.round(Number(digits.replace(',', '.')) * 100);
+  const price = text.trim();
+  if (!patterns[currency].test(price)) return undefined;
+  return Math.round(Number(price.replace(/\s/, '').replace(',', '.')) * 100);
 }
 
 export function priceText({ amount, currency }: Money): string {

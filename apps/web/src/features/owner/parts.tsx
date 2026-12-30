@@ -1,11 +1,12 @@
 import type { Locale, Translated } from '@smartdine/contracts';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { Field, Input, Textarea } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ownerProblem } from './owner-data';
+import { ownerProblem, useIsSaving } from './owner-data';
 
 export function PageTitle({
   title,
@@ -83,6 +84,46 @@ export function Problem({ error }: { error: Error | null }) {
       </Notice>
     )
   );
+}
+
+/** Can't be closed while it saves, because nobody would see that it failed. */
+export function FormDialog({
+  trigger,
+  title,
+  children,
+}: {
+  trigger: ReactNode;
+  title: string;
+  children: (close: () => void) => ReactNode;
+}) {
+  const t = useTranslations('Owner');
+  const isSaving = useIsSaving();
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Dialog
+      trigger={trigger}
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (open || !isSaving()) setIsOpen(open);
+      }}
+      title={title}
+      closeLabel={t('close')}
+    >
+      {children(() => setIsOpen(false))}
+    </Dialog>
+  );
+}
+
+/** Once the errors are shown, the first one may be far above the button. */
+export function focusFirstError(form: HTMLElement) {
+  requestAnimationFrame(() =>
+    form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus(),
+  );
+}
+
+/** For when the button that had the focus is gone. Radix first tries to give the focus back to it. */
+export function focusSoon(id: string) {
+  setTimeout(() => document.getElementById(id)?.focus(), 50);
 }
 
 export type Draft = Record<Locale, string>;

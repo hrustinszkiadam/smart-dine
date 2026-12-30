@@ -4,14 +4,18 @@ import type {
   Restaurant,
 } from '@smartdine/contracts';
 import { Maximize, Plus, Redo2, Undo2, ZoomIn } from 'lucide-react';
+import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
-import { boundsOf, type Point } from '@/features/floor-plan/geometry';
+import { boundsOf, type Point, reachOf } from '@/features/floor-plan/geometry';
 import { RoomDrawing } from '@/features/floor-plan/room-drawing';
 import { TableDrawing } from '@/features/floor-plan/table-drawing';
-import { usePlanView } from '@/features/floor-plan/use-plan-view';
+import {
+  DRAG_THRESHOLD,
+  usePlanView,
+} from '@/features/floor-plan/use-plan-view';
 import { api, ApiError } from '@/lib/api/browser';
 import { changeFloorPlan } from '@/lib/api/generated';
 import { cn } from '@/lib/cn';
@@ -26,6 +30,7 @@ import {
   newTable,
   placeTable,
   rotate,
+  startHistory,
   wrongLabels,
 } from './plan-draft';
 import { TablePanel } from './table-panel';
@@ -39,31 +44,26 @@ const arrows: Record<string, Point> = {
 
 interface PlanEditorProps {
   restaurant: Restaurant;
-  wasSaved: boolean;
-  onRestart: (saved: boolean) => void;
+  reload: () => Promise<Restaurant>;
 }
 
 export function PlanEditor({
   restaurant: { room, tables: current },
-  wasSaved,
-  onRestart,
+  reload,
 }: PlanEditorProps) {
   const t = useTranslations('Owner.tables');
   const common = useTranslations('Owner');
   const plan = useTranslations('FloorPlan');
   // Loading the restaurant again must not change what the owner is editing
-  const [saved] = useState(current);
-  const [history, change] = useReducer(changeHistory, {
-    past: [],
-    tables: saved,
-    future: [],
-  });
+  const [history, change] = useReducer(changeHistory, current, startHistory);
   const [selectedId, setSelectedId] = useState<string>();
   /** The table under the finger. It becomes a step in the history when it is let go. */
   const [dragged, setDragged] = useState<FloorTable>();
+  const [wasSaved, setWasSaved] = useState(false);
   const nextId = useRef(0);
+  const undoButton = useRef<HTMLButtonElement>(null);
 
-  const { tables } = history;
+  const { saved, tables } = history;
   const shown = tables.map((table) =>
     table.id === dragged?.id ? dragged : table,
   );
@@ -77,21 +77,34 @@ export function PlanEditor({
   const saving = useOwnerChange((body: FloorPlanChange, path) =>
     changeFloorPlan({ client: api, path, body }),
   );
+  const restarting = useMutation({
+    mutationFn: reload,
+    networkMode: 'always',
+    onSuccess: (restaurant) => {
+      saving.reset();
+      setSelectedId(undefined);
+      change({ saved: restaurant.tables });
+    },
+  });
   const isOutdated =
     saving.error instanceof ApiError && saving.error.code === 'OUTDATED';
+  // Until the new plan is here, an edit would be lost
+  const isBusy = saving.isPending || saving.isSuccess || restarting.isPending;
+  const isLocked = !hasChanges || wrong.size > 0 || saving.isSuccess;
 
   const update = (table: FloorTable) => {
     const old = tables.find(({ id }) => id === table.id);
     if (old === table) return;
-    change(tables.map((other) => (other === old ? table : other)));
+    change({ tables: tables.map((other) => (other === old ? table : other)) });
   };
   const remove = (id: string) => {
-    change(tables.filter((table) => table.id !== id));
+    change({ tables: tables.filter((table) => table.id !== id) });
     setSelectedId(undefined);
+    undoButton.current?.focus();
   };
   const add = () => {
     const table = newTable(room, tables, `new-${nextId.current++}`);
-    change([...tables, table]);
+    change({ tables: [...tables, table] });
     setSelectedId(table.id);
   };
 
@@ -118,7 +131,7 @@ export function PlanEditor({
 
   const onShortcut = (event: React.KeyboardEvent) => {
     const isInput = event.target instanceof HTMLInputElement;
-    if (isInput || !(event.ctrlKey || event.metaKey)) return;
+    if (isBusy || isInput || !(event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
     if (key !== 'z' && key !== 'y') return;
     event.preventDefault();
@@ -130,49 +143,75 @@ export function PlanEditor({
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="mt-8 flex flex-col gap-4" onKeyDown={onShortcut}>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="secondary" onClick={add} className="px-4">
+        <Button
+          variant="secondary"
+          aria-disabled={isBusy || undefined}
+          onClick={() => {
+            if (!isBusy) add();
+          }}
+          className="px-4"
+        >
           <Plus aria-hidden size={20} strokeWidth={1.75} />
           {t('add')}
         </Button>
         <IconButton
+          ref={undoButton}
           label={t('undo')}
-          aria-disabled={history.past.length === 0 || undefined}
-          onClick={() => change('undo')}
+          aria-disabled={history.past.length === 0 || isBusy || undefined}
+          onClick={() => {
+            if (!isBusy) change('undo');
+          }}
         >
           <Undo2 aria-hidden size={20} strokeWidth={1.75} />
         </IconButton>
         <IconButton
           label={t('redo')}
-          aria-disabled={history.future.length === 0 || undefined}
-          onClick={() => change('redo')}
+          aria-disabled={history.future.length === 0 || isBusy || undefined}
+          onClick={() => {
+            if (!isBusy) change('redo');
+          }}
         >
           <Redo2 aria-hidden size={20} strokeWidth={1.75} />
         </IconButton>
         <output className="text-on-bg-muted max-sm:order-last max-sm:basis-full sm:ml-auto">
-          {hasChanges ? common('unsaved') : wasSaved && common('saved')}
+          {isBusy
+            ? null
+            : hasChanges
+              ? common('unsaved')
+              : wasSaved && common('saved')}
         </output>
         <Button
           className="max-sm:ml-auto max-sm:px-5"
-          disabled={!hasChanges || wrong.size > 0}
-          isLoading={saving.isPending}
-          onClick={() =>
-            saving.mutate(changes, { onSuccess: () => onRestart(true) })
-          }
+          aria-disabled={isLocked || undefined}
+          isLoading={saving.isPending || restarting.isPending}
+          onClick={() => {
+            if (isLocked) return;
+            saving.mutate(changes, {
+              onSuccess: () => {
+                setWasSaved(true);
+                restarting.mutate();
+              },
+            });
+          }}
         >
           {common('save')}
         </Button>
       </div>
-      {isOutdated ? (
+      {isOutdated || restarting.isError ? (
         <Notice
           tone="danger"
           role="alert"
           action={
-            <Button variant="secondary" onClick={() => onRestart(false)}>
+            <Button
+              variant="secondary"
+              isLoading={restarting.isPending}
+              onClick={() => restarting.mutate()}
+            >
               {t('startOver')}
             </Button>
           }
         >
-          {t('outdated')}
+          {t(isOutdated ? 'outdated' : 'notReloaded')}
         </Notice>
       ) : (
         <Problem error={saving.error} />
@@ -184,7 +223,10 @@ export function PlanEditor({
             : t('labelTwice', { labels: [...wrong].join(', ') })}
         </Notice>
       )}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div
+        inert={isBusy}
+        className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+      >
         <EditablePlan
           room={room}
           tables={shown}
@@ -269,7 +311,14 @@ function EditablePlan({
   const plan = usePlanView(bounds, 'top');
   const { scale, x, y } = plan.view;
   /** Where in the table it was grabbed, so that it doesn't jump. */
-  const grip = useRef<Point>(undefined);
+  const grip = useRef<{ from: Point; isDragging: boolean }>(undefined);
+
+  const selected = tables.find(({ id }) => id === selectedId);
+  const { reveal } = plan;
+  // The arrow keys and the buttons can move a table out of a zoomed plan
+  useEffect(() => {
+    if (selected && !grip.current) reveal(reachOf(selected));
+  }, [selected, reveal]);
 
   const pointOf = (event: React.PointerEvent) => {
     const box = plan.ref.current!.getBoundingClientRect();
@@ -320,7 +369,10 @@ function EditablePlan({
                   isCrowded: String(crowded.has(table.id)),
                 })}
                 className="group cursor-move touch-none outline-none"
-                onFocus={() => onSelect(table.id)}
+                onFocus={() => {
+                  onSelect(table.id);
+                  if (!grip.current) reveal(reachOf(table));
+                }}
                 onKeyDown={(event) => onKeyDown(event, table)}
                 onPointerDown={(event) => {
                   if (event.button !== 0) return;
@@ -329,18 +381,30 @@ function EditablePlan({
                   onSelect(table.id);
                   const point = pointOf(event);
                   grip.current = {
-                    x: point.x - table.x,
-                    y: point.y - table.y,
+                    from: { x: point.x - table.x, y: point.y - table.y },
+                    isDragging: false,
                   };
                   event.currentTarget.setPointerCapture(event.pointerId);
                 }}
                 onPointerMove={(event) => {
                   if (!grip.current) return;
                   const point = pointOf(event);
-                  onDrag(table, {
-                    x: point.x - grip.current.x,
-                    y: point.y - grip.current.y,
-                  });
+                  const place = {
+                    x: point.x - grip.current.from.x,
+                    y: point.y - grip.current.from.y,
+                  };
+                  const travelled = Math.hypot(
+                    place.x - table.x,
+                    place.y - table.y,
+                  );
+                  // A finger never stands quite still
+                  if (
+                    !grip.current.isDragging &&
+                    travelled * scale < DRAG_THRESHOLD
+                  )
+                    return;
+                  grip.current.isDragging = true;
+                  onDrag(table, place);
                 }}
                 onPointerUp={drop}
                 onPointerCancel={drop}
@@ -366,7 +430,16 @@ function EditablePlan({
         <IconButton
           label={t('zoomIn')}
           aria-disabled={plan.atMax || undefined}
-          onClick={() => plan.zoom(1.4)}
+          onClick={() => {
+            // Zooming around the selected table keeps it on the screen
+            plan.zoom(
+              1.4,
+              selected && {
+                x: selected.x * scale + x,
+                y: selected.y * scale + y,
+              },
+            );
+          }}
         >
           <ZoomIn aria-hidden size={20} strokeWidth={1.75} />
         </IconButton>

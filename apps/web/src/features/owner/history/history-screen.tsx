@@ -4,6 +4,7 @@ import {
   type AuditEntry,
   type AuditQuery,
   type Locale,
+  settingsActions,
   translate,
   type Translated,
 } from '@smartdine/contracts';
@@ -139,9 +140,11 @@ function Entry({
   const locale = useLocale();
   const money = (amount: number) =>
     formatMoney({ amount, currency: details.currency ?? currency }, locale);
+  const isSetting = settingsActions.some((setting) => setting === action);
   const who = action.startsWith('restaurant.')
     ? 'SmartDine'
-    : (employee ?? account ?? t('formerAccount'));
+    : // An owner can change settings on a device that somebody else has unlocked
+      ((isSetting ? account : (employee ?? account)) ?? t('formerAccount'));
 
   return (
     <li className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[11rem_minmax(0,1fr)]">

@@ -15,6 +15,7 @@ import {
   reservations,
   restaurants,
   tables,
+  tableSessions,
   tabs,
   ticketItems,
   tickets,
@@ -218,4 +219,115 @@ it('goes away with its restaurant', async () => {
   await database.db.delete(restaurants).where(eq(restaurants.id, restaurantId));
   expect(await database.db.select().from(ticketItems)).toEqual([]);
   expect(await database.db.select().from(auditLog)).toEqual([]);
+});
+
+describe('a phone at a table', () => {
+  const phone: Tenant = {
+    userId: null,
+    restaurantId: null,
+    tableTokenHash: 'its-hash',
+  };
+  const asPhone = <T>(work: Parameters<typeof withTenant<T>>[2]) =>
+    withTenant(database.db, phone, work);
+  let tabId: string;
+
+  beforeEach(async () => {
+    const { db } = database;
+    tabId = first(await db.select().from(tabs)).id;
+    await db
+      .insert(tableSessions)
+      .values({ restaurantId, tabId, tokenHash: 'its-hash' });
+    await db
+      .update(restaurants)
+      .set({ isPublished: false })
+      .where(eq(restaurants.id, restaurantId));
+    const other = first(
+      await db
+        .insert(tables)
+        .values({
+          restaurantId,
+          label: '2',
+          seats: 2,
+          shape: 'round',
+          x: 0,
+          y: 0,
+          width: 80,
+          height: 80,
+        })
+        .returning(),
+    );
+    tableId = other.id;
+    const tab = await openTab();
+    await db
+      .insert(tickets)
+      .values({ restaurantId, tabId: tab.id, number: 1, source: 'staff' });
+  });
+
+  it('reads its own bill, its restaurant and the menu', async () => {
+    const seen = await asPhone(async (tx) => [
+      (await tx.select().from(tabs)).map(({ id }) => id),
+      (await tx.select().from(tickets)).map(({ id }) => id),
+      (await tx.select().from(ticketItems)).length,
+      (await tx.select().from(menuItems)).length,
+      (await tx.select().from(restaurants).where(eq(restaurants.slug, 'mine')))
+        .length,
+    ]);
+    expect(seen).toEqual([[tabId], [ticketId], 1, 1, 1]);
+  });
+
+  it('sees nothing else of the restaurant', async () => {
+    for (const table of [reservations, employees, auditLog, tableSessions]) {
+      expect(await asPhone((tx) => tx.select().from(table))).toEqual([]);
+    }
+  });
+
+  const add = (values: Partial<typeof tickets.$inferInsert>) =>
+    asPhone((tx) =>
+      tx
+        .insert(tickets)
+        .values({
+          restaurantId,
+          tabId,
+          number: 2,
+          source: 'guest',
+          ...values,
+        })
+        .returning(),
+    );
+
+  it('adds only orders of guests, and only to its own bill', async () => {
+    const [otherTab] = (await database.db.select().from(tabs)).filter(
+      ({ id }) => id !== tabId,
+    );
+    for (const values of [
+      { source: 'staff' as const },
+      { tabId: otherTab!.id },
+    ]) {
+      await expect(add(values)).rejects.toMatchObject({
+        cause: { code: '42501' },
+      });
+    }
+    expect(await add({})).toHaveLength(1);
+  });
+
+  it('can lock its bill but not change it or its orders', async () => {
+    const locked = await asPhone((tx) => tx.select().from(tabs).for('update'));
+    expect(locked).toHaveLength(1);
+    await expect(
+      asPhone((tx) => tx.update(tabs).set({ paidWith: 'cash' })),
+    ).rejects.toMatchObject({ cause: { code: '42501' } });
+    await asPhone((tx) => tx.update(ticketItems).set({ price: 0 }));
+    expect(await database.db.select().from(ticketItems)).toEqual([
+      expect.objectContaining({ price: 100 }),
+    ]);
+  });
+
+  it('loses everything when the bill is closed', async () => {
+    await database.db
+      .update(tabs)
+      .set({ status: 'closed', closedAt: new Date() });
+    for (const table of [tabs, tickets, ticketItems, menuItems]) {
+      expect(await asPhone((tx) => tx.select().from(table))).toEqual([]);
+    }
+  });
 });

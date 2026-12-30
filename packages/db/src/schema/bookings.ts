@@ -99,7 +99,7 @@ export const reservations = pgTable(
     pgPolicy('reservations_guest_hold', {
       for: 'insert',
       to: appRole,
-      withCheck: sql`${isOwn} AND status = 'held' AND restaurant_id IN (SELECT id FROM restaurants WHERE is_published)`,
+      withCheck: sql`${isOwn} AND status = 'held' AND restaurant_id IN (SELECT id FROM restaurants)`,
     }),
     pgPolicy('reservations_guest_update', {
       for: 'update',

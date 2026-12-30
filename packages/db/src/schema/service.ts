@@ -30,6 +30,9 @@ import { menuItems, restaurantId, tables } from './restaurants.js';
 
 const isMember = sql`restaurant_id = (SELECT app_restaurant_id())`;
 
+const isGuestTab = sql`tab_id = (SELECT app_tab_id())`;
+const isOnGuestTab = sql`ticket_id IN (SELECT id FROM tickets WHERE ${isGuestTab})`;
+
 const memberPolicy = (table: string) =>
   pgPolicy(`${table}_member`, {
     for: 'all',
@@ -138,6 +141,39 @@ export const tabs = pgTable(
       sql`(${table.status} = 'closed') = (${table.closedAt} IS NOT NULL) AND (${table.status} = 'paying') = (${table.payingSince} IS NOT NULL)`,
     ),
     memberPolicy('tabs'),
+    pgPolicy('tabs_guest_read', {
+      for: 'select',
+      to: appRole,
+      using: sql`id = (SELECT app_tab_id())`,
+    }),
+    // Ordering locks the bill, which PostgreSQL allows only where an update could be allowed
+    pgPolicy('tabs_guest_lock', {
+      for: 'update',
+      to: appRole,
+      using: sql`id = (SELECT app_tab_id())`,
+      withCheck: sql`false`,
+    }),
+  ],
+);
+
+/** Lets a phone see and add to one bill until it is closed. The token itself is never saved. */
+export const tableSessions = pgTable(
+  'table_sessions',
+  {
+    id: id(),
+    restaurantId: restaurantId(),
+    tabId: uuid('tab_id').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('table_sessions_tab_idx').on(table.tabId),
+    foreignKey({
+      name: 'table_sessions_tab_fk',
+      columns: [table.tabId, table.restaurantId],
+      foreignColumns: [tabs.id, tabs.restaurantId],
+    }),
+    memberPolicy('table_sessions'),
   ],
 );
 
@@ -150,6 +186,8 @@ export const tickets = pgTable(
     /** Counts the rounds of one tab. */
     number: integer().notNull(),
     source: text().$type<TicketSource>().notNull(),
+    /** Tells a guest's repeated request from a new order. */
+    requestId: text('request_id'),
     version: integer().notNull().default(1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -157,6 +195,7 @@ export const tickets = pgTable(
   (table) => [
     unique('tickets_id_restaurant').on(table.id, table.restaurantId),
     unique('tickets_number').on(table.tabId, table.number),
+    unique('tickets_request').on(table.tabId, table.requestId),
     index('tickets_restaurant_idx').on(table.restaurantId, table.createdAt),
     foreignKey({
       name: 'tickets_tab_fk',
@@ -165,6 +204,16 @@ export const tickets = pgTable(
     }),
     check('tickets_source', sql`${table.source} IN ('staff', 'guest')`),
     memberPolicy('tickets'),
+    pgPolicy('tickets_guest_read', {
+      for: 'select',
+      to: appRole,
+      using: isGuestTab,
+    }),
+    pgPolicy('tickets_guest_add', {
+      for: 'insert',
+      to: appRole,
+      withCheck: sql`${isGuestTab} AND source = 'guest'`,
+    }),
   ],
 );
 
@@ -209,6 +258,16 @@ export const ticketItems = pgTable(
     check('ticket_items_quantity', sql`${table.quantity} BETWEEN 1 AND 50`),
     check('ticket_items_price', sql`${table.price} >= 0`),
     memberPolicy('ticket_items'),
+    pgPolicy('ticket_items_guest_read', {
+      for: 'select',
+      to: appRole,
+      using: isOnGuestTab,
+    }),
+    pgPolicy('ticket_items_guest_add', {
+      for: 'insert',
+      to: appRole,
+      withCheck: sql`${isOnGuestTab} AND status = 'queued'`,
+    }),
   ],
 );
 
@@ -234,7 +293,7 @@ export const outbox = pgTable(
       for: 'insert',
       to: appRole,
       // Guests also cause events, by booking or cancelling
-      withCheck: sql`${isMember} OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)`,
+      withCheck: sql`${isMember} OR restaurant_id IN (SELECT id FROM restaurants)`,
     }),
   ],
 );

@@ -50,6 +50,13 @@
       "when": 1798594765498,
       "tag": "0006_forget_order_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798635938327,
+      "tag": "0007_table_sessions",
+      "breakpoints": true
     }
   ]
 }

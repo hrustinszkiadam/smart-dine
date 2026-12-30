@@ -1,3 +1,4 @@
+export * from './demo.js';
 export * from './employee.js';
 export * from './floor.js';
 export * from './health.js';
@@ -10,6 +11,7 @@ export * from './problem.js';
 export * from './reservation.js';
 export * from './restaurant.js';
 export * from './service.js';
+export * from './table-session.js';
 export * from './transitions.js';
 export * from './translated.js';
 export * from './user.js';

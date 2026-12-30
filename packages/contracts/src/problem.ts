@@ -25,6 +25,10 @@ export const errorCodes = [
   'WRONG_PIN',
   /** Another active employee of the restaurant has this PIN. */
   'PIN_TAKEN',
+  /** The QR code is wrong, or its bill has been closed. */
+  'TABLE_CLOSED',
+  /** Too many demo restaurants exist right now. */
+  'DEMO_BUSY',
   'INTERNAL',
   'NOT_READY',
 ] as const;

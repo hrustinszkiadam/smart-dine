@@ -85,3 +85,21 @@ Next.js's `opengraph-image` file would put `/en` in the address, which redirects
 ## Public pages load more JavaScript than planned
 
 The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and the Next.js router alone take about 120 KB of it. Lighthouse CI warns about this size and fails on every other target from the plan.
+
+## Sign-in
+
+- Better Auth is mounted directly, and only the six routes in `authRoutes` answer. The rest of its routes would be reachable without anyone having thought about them.
+- Guests need no account. Holding a table signs them in anonymously, and signing in with Google or GitHub later moves their reservations over.
+- With the cookie of an ended session, Better Auth 1.7 answers a sign-in with 200 but removes the new cookie. The access guard therefore clears a dead cookie, and the site asks `GET /me` before signing anyone in.
+- The rate limiter is a few lines on the Redis connection the API already has, instead of `@upstash/ratelimit`, which needs Upstash's HTTP address and doesn't run against a local Redis. When Redis is down, requests go through without a limit.
+
+## Booking
+
+- A hold lasts 10 minutes. After that, it can still be confirmed as long as nobody else has taken the table, because a slow typist does no harm.
+- A transaction locks the guest first and then the tables in the order of their ids, so that two guests who swap tables can't wait for each other. The exclusion constraint has the last word.
+- Party, day, time and table are in the page's address. What the guest types is in the tab's session storage. Both survive a reload and a change of language.
+- An unknown restaurant's booking page answers its first visit with 200 and the not-found page. It can't be fully static, because it depends on today's date, and search engines are told not to index it.
+
+## Hourly cleanup
+
+`vercel.json` calls `POST /api/v1/maintenance/cleanup` every hour. It expires old holds, removes guests' details 30 days after their visit, and deletes ended sessions and the anonymous accounts that nobody can open any more.

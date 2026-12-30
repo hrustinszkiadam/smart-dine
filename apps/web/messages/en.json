@@ -885,7 +885,7 @@
     },
     "about": {
       "guest": "Reserves a table on the floor plan, then orders from it by phone.",
-      "floor": "See every table’s state, take orders and close bills.",
+      "floor": "Sees every table’s state, takes orders and closes bills.",
       "kitchen": "Gets each order at once, and tells the guest when it’s ready."
     },
     "guest": {
@@ -894,6 +894,7 @@
       "table": "At table {label}"
     },
     "pins": "PINs to switch employee: {list}",
+    "tableClosed": "The bill of table {label} is closed, so nobody can order there any more. Press “Start over” for a fresh evening.",
     "kitchenHint": "Orders arrive here by themselves",
     "phone": {
       "open": "Use your phone",

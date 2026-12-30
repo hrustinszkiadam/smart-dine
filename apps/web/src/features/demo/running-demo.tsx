@@ -75,10 +75,12 @@ export function RunningDemo({
             </Button>
           }
           title={t('phone.title')}
-          description={t('phone.text', { label: table.label })}
+          description={t(table.isOpen ? 'phone.text' : 'tableClosed', {
+            label: table.label,
+          })}
           closeLabel={t('close')}
         >
-          <TableLink token={table.token} />
+          {table.isOpen && <TableLink token={table.token} />}
         </Dialog>
         <ConfirmDialog
           trigger={
@@ -111,7 +113,7 @@ export function RunningDemo({
       {!isGuideHidden && (
         <Guide
           done={done}
-          table={table.label}
+          table={table}
           panel={panel}
           guestView={guestView}
           onGo={(next) => {
@@ -158,8 +160,13 @@ export function RunningDemo({
                     className="h-11 max-xl:w-full"
                   />
                 )}
-                {name === 'floor' && (
-                  <p className="type-small text-on-bg-muted">
+                {name !== 'guest' && (
+                  <p
+                    className={cn(
+                      'type-small text-on-bg-muted',
+                      name === 'kitchen' && 'xl:hidden',
+                    )}
+                  >
                     {t('pins', {
                       list: employees
                         .map((employee) => `${employee.name} ${employee.pin}`)
@@ -168,7 +175,7 @@ export function RunningDemo({
                   </p>
                 )}
                 {name === 'kitchen' && (
-                  <p className="type-small text-on-bg-muted">
+                  <p className="type-small text-on-bg-muted max-xl:hidden">
                     {t('kitchenHint')}
                   </p>
                 )}

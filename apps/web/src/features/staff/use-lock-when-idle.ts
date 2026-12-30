@@ -6,10 +6,12 @@ const checkMs = 5000;
 
 /** The next person at the kiosk shouldn't work under the name of the last one. */
 export function useLockWhenIdle() {
-  const { lock } = useStaff();
+  const { lock, isDemo } = useStaff();
   const lockKiosk = useEffectEvent(lock);
 
   useEffect(() => {
+    // Its visitor is the only employee, and is often busy on another screen
+    if (isDemo) return;
     let touchedAt = Date.now();
     // Timers stand still while a tablet sleeps, so the clock decides
     const isIdle = () => Date.now() - touchedAt >= lockMs;
@@ -28,5 +30,5 @@ export function useLockWhenIdle() {
         window.removeEventListener(input, onInput, true);
       }
     };
-  }, []);
+  }, [isDemo]);
 }

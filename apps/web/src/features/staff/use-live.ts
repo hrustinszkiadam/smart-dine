@@ -1,35 +1,52 @@
-import type { LiveEvent } from '@smartdine/contracts';
-import { useQueryClient } from '@tanstack/react-query';
+import { type LiveEvent, liveEvents } from '@smartdine/contracts';
+import { type QueryKey, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 
 const quietMs = 3000;
-const idleMs = 10 * 60_000;
+const idleMinutes = 10;
+const checkMs = 30_000;
 const hiddenMs = 60_000;
 const retryMs = { min: 1000, spread: 4000 };
-
-/** What each event makes outdated. */
-const screens: Record<LiveEvent, string[]> = {
-  'tables.changed': ['floor'],
-  'tickets.changed': ['floor', 'kitchen'],
-};
 
 export type Connection =
   | { state: 'connecting' | 'connected' }
   /** `paused` saves the server's memory while nobody uses the screen. */
   | { state: 'lost' | 'paused'; since: Date };
 
+interface LiveOptions {
+  /** What the server checks: a membership at this restaurant. */
+  auth: { restaurantId: string };
+  /** The queries that each event makes outdated. */
+  outdates: Record<LiveEvent, QueryKey[]>;
+  idleMinutes?: number;
+  onRefused: () => void;
+}
+
 /**
- * Loads the staff screens again when something changes at the restaurant. Events can get lost,
+ * Loads a screen again when something changes at the restaurant. Events can get lost,
  * so everything is also loaded after each connect.
  */
-export function useLive(restaurantId: string, onRefused: () => void) {
+export function useLive({
+  auth: { restaurantId },
+  outdates,
+  idleMinutes: limit = idleMinutes,
+  onRefused,
+}: LiveOptions) {
   const queryClient = useQueryClient();
   const [connection, setConnection] = useState<Connection>({
     state: 'connecting',
   });
   const resume = useRef(() => {});
   const refuse = useEffectEvent(onRefused);
+  const reload = useEffectEvent((events: LiveEvent[]) => {
+    for (const queryKey of events.flatMap((event) => outdates[event])) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  });
+  const isIdleSince = useEffectEvent(
+    (time: number) => Date.now() - time >= limit * 60_000,
+  );
 
   useEffect(() => {
     const socket = io('/live', {
@@ -40,18 +57,12 @@ export function useLive(restaurantId: string, onRefused: () => void) {
       forceNew: true,
     });
     let lostAt: Date | undefined;
+    let usedAt = Date.now();
+    let isPaused = false;
     const timers: Partial<
-      Record<
-        'quiet' | 'idle' | 'hidden' | 'retry',
-        ReturnType<typeof setTimeout>
-      >
+      Record<'quiet' | 'hidden' | 'retry', ReturnType<typeof setTimeout>>
     > = {};
 
-    const reload = (names: string[]) => {
-      for (const name of names) {
-        void queryClient.invalidateQueries({ queryKey: [name, restaurantId] });
-      }
-    };
     const lose = () => {
       if (lostAt) return;
       const since = new Date();
@@ -72,12 +83,13 @@ export function useLive(restaurantId: string, onRefused: () => void) {
       clearTimeout(timers.quiet);
       clearTimeout(timers.retry);
       lostAt ??= new Date();
+      isPaused = true;
       socket.disconnect();
       setConnection({ state: 'paused', since: lostAt });
     };
     const stayAwake = () => {
-      clearTimeout(timers.idle);
-      timers.idle = setTimeout(pause, idleMs);
+      usedAt = Date.now();
+      isPaused = false;
       if (socket.active) return;
       if (lostAt) setConnection({ state: 'lost', since: lostAt });
       socket.connect();
@@ -92,7 +104,7 @@ export function useLive(restaurantId: string, onRefused: () => void) {
       clearTimeout(timers.quiet);
       lostAt = undefined;
       setConnection({ state: 'connected' });
-      reload(['floor', 'kitchen']);
+      reload([...liveEvents]);
     });
     socket.on('disconnect', (reason) => {
       if (reason === 'io client disconnect') return;
@@ -106,12 +118,15 @@ export function useLive(restaurantId: string, onRefused: () => void) {
       if (message === 'UNAUTHENTICATED' || message === 'FORBIDDEN') refuse();
       else retry();
     });
-    for (const [event, names] of Object.entries(screens)) {
+    for (const event of liveEvents) {
       socket.on(event, () => {
         stayAwake();
-        reload(names);
+        reload([event]);
       });
     }
+    const idleCheck = setInterval(() => {
+      if (!isPaused && isIdleSince(usedAt)) pause();
+    }, checkMs);
 
     lose();
     stayAwake();
@@ -122,10 +137,11 @@ export function useLive(restaurantId: string, onRefused: () => void) {
     return () => {
       for (const input of inputs) window.removeEventListener(input, stayAwake);
       document.removeEventListener('visibilitychange', onVisibility);
+      clearInterval(idleCheck);
       for (const timer of Object.values(timers)) clearTimeout(timer);
       socket.disconnect();
     };
-  }, [queryClient, restaurantId]);
+  }, [restaurantId]);
 
   return { connection, resume: () => resume.current() };
 }

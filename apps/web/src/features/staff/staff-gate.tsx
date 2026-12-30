@@ -146,9 +146,20 @@ function OpenKiosk({
   children: ReactNode;
 } & Pick<Staff, 'ask' | 'lock'>) {
   const queryClient = useQueryClient();
-  const live = useLive(restaurantId, () =>
-    queryClient.invalidateQueries({ queryKey: ['me'] }),
-  );
+  const isKitchen = usePathname().endsWith('/kitchen');
+  const live = useLive({
+    auth: { restaurantId },
+    outdates: {
+      'tables.changed': [['floor', restaurantId]],
+      'tickets.changed': [
+        ['floor', restaurantId],
+        ['kitchen', restaurantId],
+      ],
+    },
+    // Nobody touches a kitchen screen between two orders
+    ...(isKitchen && { idleMinutes: 60 }),
+    onRefused: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
+  });
 
   return (
     <StaffContext

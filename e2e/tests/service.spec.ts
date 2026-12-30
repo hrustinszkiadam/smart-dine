@@ -67,7 +67,6 @@ async function cook(kitchen: Page, label: string, round: number) {
 }
 
 async function payByCard(page: Page, label: string) {
-  await page.getByRole('button', { name: 'Guests want to pay' }).click();
   await page.getByRole('link', { name: 'Cashier' }).click();
   await page
     .getByRole('button', { name: new RegExp(`^Table ${label}\\b`) })
@@ -147,6 +146,7 @@ test('the kitchen gets an order that was sent while it had no connection', async
   await expect(page.getByText(/^Served/)).toHaveCount(2);
   await expectNoViolations(page);
 
+  await page.getByRole('button', { name: 'Guests want to pay' }).click();
   await payByCard(page, label);
 });
 
@@ -215,5 +215,62 @@ test('an order whose answer got lost is cooked once', async ({
   ).toBeVisible();
   await cook(kitchen, label, 1);
   await expect(page.getByText(/^Served/)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Guests want to pay' }).click();
   await payByCard(page, label);
+});
+
+test('a guest orders by qr code and follows the order on the phone', async ({
+  page,
+  kiosk,
+  browser,
+  baseURL,
+  extraHTTPHeaders,
+}) => {
+  await page.goto(staffPage('floor'));
+  await enterPin(page, kiosk.pin);
+  const label = await seatWalkIn(page);
+  await page.getByRole('button', { name: 'Order by phone' }).click();
+  await expect(
+    page.getByRole('img', { name: 'QR code of the table' }),
+  ).toBeVisible();
+  const link = page.getByRole('link', { name: 'Open on this device' });
+  const address = (await link.getAttribute('href'))!;
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+
+  const device = await browser.newContext({
+    baseURL,
+    extraHTTPHeaders,
+    viewport: { width: 390, height: 844 },
+  });
+  const phone = await device.newPage();
+  await phone.goto(address);
+  const heading = phone.getByRole('heading', { name: `Table ${label}` });
+  await expect(heading).toBeVisible();
+  const dish = phone.getByRole('listitem').getByRole('button').first();
+  await expect(dish).toBeVisible();
+  await expectNoViolations(phone);
+  await dish.click();
+  await phone.getByRole('button', { name: 'Review the order' }).click();
+  await phone.getByRole('button', { name: 'Send to the kitchen' }).click();
+  await expect(phone.getByText('The kitchen has your order')).toBeVisible();
+  await expectNoViolations(phone);
+  await phone.reload();
+  await expect(heading).toBeVisible();
+
+  const kitchen = await kiosk.openDevice();
+  await kitchen.goto(staffPage('kitchen'));
+  await enterPin(kitchen, kiosk.pin);
+  const ticket = (step: string) => ticketButton(kitchen, step, label, 1);
+  await press(ticket('Start preparing'), ticket('Mark ready'));
+  await press(ticket('Mark ready'), ticket('Mark served'));
+  await expect(phone.getByText('Ready, on its way to you')).toBeVisible();
+  await press(ticket('Mark served'), ticket('Served'));
+
+  await page.getByRole('button', { name: 'Guests want to pay' }).click();
+  await phone.getByRole('tab', { name: 'Menu' }).click();
+  await expect(phone.getByText('You’ve asked for the bill')).toBeVisible();
+  await payByCard(page, label);
+  await expect(phone.getByText('This code no longer works')).toBeVisible();
+  await expectNoViolations(phone);
+  await device.close();
 });

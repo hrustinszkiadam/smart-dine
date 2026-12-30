@@ -136,8 +136,8 @@ export const tabChangeSchema = z.object({
 export type TabChange = z.infer<typeof tabChangeSchema>;
 
 export const tabCloseSchema = z.object({
-  /** Null only for a table that ordered nothing. */
-  paidWith: z.enum(paymentMethods).exclude(['online']).nullable(),
+  /** Left out only for a table that ordered nothing. */
+  paidWith: z.enum(paymentMethods).exclude(['online']).optional(),
   /** The total on the screen, so that nobody closes a bill they haven't seen. */
   total: z.number().int().min(0),
 });

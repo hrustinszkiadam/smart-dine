@@ -130,7 +130,10 @@ function Order({
       menu={menu}
       currency={currency}
       lines={lines}
-      onChange={onChange}
+      onChange={(next) => {
+        if (next.length === 0) delete attemptsRef.current[tabId];
+        onChange(next);
+      }}
       isSending={sending.isPending}
       problem={
         sending.isError ? problems(serviceProblem(sending.error)) : undefined

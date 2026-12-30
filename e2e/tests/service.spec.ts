@@ -1,0 +1,155 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import type { Locator, Page } from '@playwright/test';
+import { expect } from './booking.js';
+import { enterPin, staffPage, test } from './staff.js';
+
+test.slow();
+
+const isFree = /, Free, /;
+
+/** Both screens ignore a second press within 0.6 seconds, which only a test is quick enough for. */
+async function press(button: Locator, result: Locator) {
+  await expect(async () => {
+    await button.click({ timeout: 1000 });
+    await expect(result).toBeVisible({ timeout: 700 });
+  }).toPass({ timeout: 10_000 });
+}
+
+async function seatWalkIn(page: Page) {
+  const tables = page.getByRole('listbox', { name: 'Tables on the floor' });
+  const table = tables.getByRole('option', { name: isFree }).first();
+  const label = /^Table (\w+)/.exec((await table.getAttribute('aria-label'))!)!;
+  await table.click();
+  await page.getByRole('button', { name: /^Seat \d guests?$/ }).click();
+  await expect(page.getByRole('button', { name: 'Take order' })).toBeVisible();
+  return label[1]!;
+}
+
+async function order(page: Page, open: string) {
+  const dialog = page.getByRole('dialog');
+  await press(page.getByRole('button', { name: open }), dialog);
+  const dish = dialog
+    .getByRole('listitem')
+    .getByRole('button')
+    .and(page.locator(':enabled'))
+    .first();
+  await dish.click();
+  await dish.click();
+  const review = dialog.getByRole('button', { name: 'Review the order' });
+  if (await review.isVisible()) await review.click();
+  await dialog.getByLabel('Note for the kitchen').fill('no onions');
+  await dialog.getByRole('button', { name: 'Send to the kitchen' }).click();
+  await expect(dialog).toBeHidden();
+}
+
+/** Going offline leaves a websocket that is already open alone, so this closes it too. */
+async function closeSocketsWhenOffline(page: Page) {
+  await page.addInitScript(() => {
+    const open: WebSocket[] = [];
+    window.WebSocket = class extends WebSocket {
+      constructor(...parameters: ConstructorParameters<typeof WebSocket>) {
+        super(...parameters);
+        open.push(this);
+      }
+    };
+    window.addEventListener('offline', () => {
+      for (const socket of open.splice(0)) socket.close();
+    });
+  });
+}
+
+/** Why the plan's tables skip one rule is in docs/decisions.md. */
+async function expectNoViolations(page: Page) {
+  const rule = 'label-content-name-mismatch';
+  const everything = await new AxeBuilder({ page })
+    .disableRules(rule)
+    .analyze();
+  const names = await new AxeBuilder({ page })
+    .withRules(rule)
+    .exclude('[data-table]')
+    .analyze();
+  expect([...everything.violations, ...names.violations]).toEqual([]);
+}
+
+test('the kitchen gets an order that was sent while it had no connection', async ({
+  page,
+  kiosk,
+}) => {
+  await page.goto(staffPage('floor'));
+  await enterPin(page, kiosk.pin);
+  await expect(page.getByText(kiosk.employee)).toBeVisible();
+  await expect(page.getByText('Live', { exact: true })).toBeVisible();
+  const label = await seatWalkIn(page);
+
+  const kitchen = await kiosk.openDevice();
+  await closeSocketsWhenOffline(kitchen);
+  await kitchen.goto(staffPage('kitchen'));
+  await enterPin(kitchen, kiosk.pin);
+  await expect(kitchen.getByText('Connected', { exact: true })).toBeVisible();
+  const ticket = (step: string, round: number) =>
+    kitchen.getByRole('button', {
+      name: `${step}: table ${label}, round ${round}`,
+      exact: true,
+    });
+
+  await order(page, 'Take order');
+  await expect(ticket('Start preparing', 1)).toBeVisible();
+
+  await kitchen.context().setOffline(true);
+  const warning = kitchen.getByText('No connection. This screen may be');
+  await expect(warning).toBeVisible();
+  await order(page, 'Take another order');
+  await expect(page.getByText('Round 2 is in the kitchen.')).toBeVisible();
+  await expect(ticket('Start preparing', 2)).toBeHidden();
+
+  await kitchen.context().setOffline(false);
+  await expect(ticket('Start preparing', 2)).toBeVisible({ timeout: 20_000 });
+  await expect(warning).toBeHidden();
+  await expectNoViolations(kitchen);
+
+  await ticket('Start preparing', 1).click();
+  await kitchen.getByRole('button', { name: `Undo table ${label}` }).click();
+  await expect(ticket('Start preparing', 1)).toBeVisible();
+  for (const round of [1, 2]) {
+    await press(ticket('Start preparing', round), ticket('Mark ready', round));
+    await press(ticket('Mark ready', round), ticket('Mark served', round));
+    await press(ticket('Mark served', round), ticket('Served', round));
+  }
+  await expect(page.getByText(/^Served/)).toHaveCount(2);
+  await expectNoViolations(page);
+
+  await page.getByRole('button', { name: 'Guests want to pay' }).click();
+  await page.getByRole('link', { name: 'Cashier' }).click();
+  await page
+    .getByRole('button', { name: new RegExp(`^Table ${label}\\b`) })
+    .click();
+  await expectNoViolations(page);
+  await page.getByRole('button', { name: 'Paid by card' }).click();
+  await page.getByRole('button', { name: 'Close the bill' }).click();
+  await expect(page.getByRole('heading', { name: 'Open bills' })).toBeFocused();
+});
+
+test('a kiosk works only for the person with the PIN', async ({
+  page,
+  kiosk,
+}) => {
+  await page.goto(staffPage('floor'));
+  await expect(page.getByText('Enter your PIN')).toBeVisible();
+  await expectNoViolations(page);
+  const wrong = String((Number(kiosk.pin) + 1) % 10_000).padStart(4, '0');
+  await enterPin(page, wrong);
+  await expect(page.getByText('That PIN isn’t right')).toBeVisible();
+
+  await page.keyboard.type(kiosk.pin);
+  await page.getByRole('button', { name: /^Lock, Teszt Elek/ }).click();
+  await expect(page.getByText('Enter your PIN')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Enter your PIN')).toBeVisible();
+});
+
+test('a stranger sees no staff screen', async ({ page }) => {
+  await page.goto(staffPage('floor'));
+  await expect(
+    page.getByRole('heading', { name: 'For the restaurant’s staff' }),
+  ).toBeVisible();
+});

@@ -14,6 +14,7 @@ import {
   primaryKey,
   smallint,
   text,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './auth.js';
@@ -72,6 +73,7 @@ export const reservations = pgTable(
     updatedAt: updatedAt(),
   },
   (table) => [
+    unique('reservations_id_restaurant').on(table.id, table.restaurantId),
     index('reservations_restaurant_idx').on(table.restaurantId, table.startsAt),
     index('reservations_user_idx').on(table.userId, table.startsAt),
     foreignKey({

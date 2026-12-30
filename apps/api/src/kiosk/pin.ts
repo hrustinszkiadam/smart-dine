@@ -8,7 +8,7 @@ export const kioskCookie = 'smartdine.kiosk';
 const kioskHours = 12;
 export const kioskMilliseconds = kioskHours * 60 * 60 * 1000;
 
-interface Unlocked {
+export interface Unlocked {
   restaurantId: string;
   sessionId: string;
   employeeId: string;

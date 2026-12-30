@@ -9,7 +9,7 @@ import { DATABASE } from '../common/database.module.js';
 import { RateLimiter } from '../common/rate-limiter.js';
 import { ENV, type Env } from '../config/env.js';
 import { record } from './audit.js';
-import { createKioskToken, hashPin } from './pin.js';
+import { hashPin } from './pin.js';
 
 const { employees } = schema;
 
@@ -23,8 +23,8 @@ export class KioskService {
     private readonly rateLimiter: RateLimiter,
   ) {}
 
-  async unlock(actor: Actor, pin: string) {
-    const { restaurantId, userId, sessionId } = actor;
+  async unlock(actor: Actor, pin: string): Promise<Employee> {
+    const { restaurantId, userId } = actor;
     const attempts = `pin:${restaurantId}:${userId}`;
     // Counted before looking, so that many guesses at once don't slip through
     if ((await this.rateLimiter.consume(attempts, wrongPins)) !== null) {
@@ -49,13 +49,7 @@ export class KioskService {
     });
     if (!employee) throw new CodedException(403, 'WRONG_PIN');
     await this.rateLimiter.refund(attempts);
-
-    const token = createKioskToken(this.env.BETTER_AUTH_SECRET, {
-      restaurantId,
-      sessionId,
-      employeeId: employee.id,
-    });
-    return { employee, token };
+    return employee;
   }
 
   async addEmployee(

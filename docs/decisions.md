@@ -116,6 +116,7 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 ## Live updates
 
 - Events say only that tables or tickets changed. The screen then loads its state over REST, so a lost, repeated or late event does no harm.
+- An event counts as handled only once Redis has it. Socket.IO doesn't report that, so the API asks Redis a question on the same connection and waits for the answer.
 - A screen that nobody has touched for 10 minutes and that got no event disconnects, as the plan wants. In a quiet kitchen this hides new orders, so the screen says so across its full width.
 - `next start` redirects an address that ends in a slash, which breaks a websocket. Both sides therefore leave Socket.IO's trailing slash out.
 

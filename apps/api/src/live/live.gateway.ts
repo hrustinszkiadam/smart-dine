@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises';
 import { Inject } from '@nestjs/common';
 import { type OnGatewayInit, WebSocketGateway } from '@nestjs/websockets';
 import type { LiveEvent } from '@smartdine/contracts';
@@ -10,6 +11,7 @@ import type { Auth } from '../auth/auth.js';
 import { roleAt } from '../auth/membership.js';
 import { DATABASE } from '../common/database.module.js';
 
+const redisTimeoutMs = 5000;
 const handshakeSchema = z.object({ restaurantId: z.uuid() });
 
 /** One room for each restaurant. A connection counts as open only once it is in its room. */
@@ -32,9 +34,16 @@ export class LiveGateway implements OnGatewayInit<Namespace> {
     });
   }
 
-  /** Reaches the screens on every instance. */
-  send(restaurantId: string, event: LiveEvent) {
+  /** Reaches the screens on every instance, and fails if Redis doesn't take the event. */
+  async send(restaurantId: string, event: LiveEvent) {
     this.namespace.to(restaurantId).emit(event);
+    // Socket.IO doesn't say when Redis has the event, but this answer comes after it
+    await Promise.race([
+      this.namespace.adapter.serverCount(),
+      setTimeout(redisTimeoutMs, undefined, { ref: false }).then(() => {
+        throw new Error('Redis did not answer');
+      }),
+    ]);
   }
 
   private async join(socket: Socket) {

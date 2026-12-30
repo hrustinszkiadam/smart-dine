@@ -44,14 +44,17 @@ export class OutboxService {
         hasEvents = true;
       }),
     );
-    if (hasEvents) {
-      waitUntil(
-        this.process().catch((error: unknown) =>
-          this.logger.error('Events have to wait', describeError(error)),
-        ),
-      );
-    }
+    if (hasEvents) this.processSoon();
     return result;
+  }
+
+  /** Handles everything that is due without delaying the answer. */
+  processSoon() {
+    waitUntil(
+      this.process().catch((error: unknown) =>
+        this.logger.error('Events have to wait', describeError(error)),
+      ),
+    );
   }
 
   /** Handles everything that is due. */
@@ -90,7 +93,7 @@ export class OutboxService {
 
   private async handle(event: Event) {
     try {
-      this.deliver(event);
+      await this.deliver(event);
       await this.db
         .update(outbox)
         .set({ processedAt: sql`now()`, lastError: null })
@@ -104,9 +107,9 @@ export class OutboxService {
     }
   }
 
-  private deliver({ restaurantId, type }: Event) {
+  private async deliver({ restaurantId, type }: Event) {
     const event = liveEvents.find((name) => name === type);
     if (!event) throw new Error(`Nothing handles ${type}`);
-    this.live.send(restaurantId, event);
+    await this.live.send(restaurantId, event);
   }
 }

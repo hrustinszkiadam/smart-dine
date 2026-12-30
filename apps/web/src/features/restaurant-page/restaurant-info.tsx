@@ -5,6 +5,7 @@ import { groupOpeningHours } from '@/features/restaurants/opening-hours';
 import { clockTime } from '@/lib/clock-time';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/money';
+import { weekdayName } from '@/lib/weekday';
 import { MapLink } from './map-link';
 
 export function RestaurantInfo({ restaurant }: { restaurant: Restaurant }) {
@@ -38,12 +39,7 @@ function OpeningHours({
   const t = useTranslations('Restaurant');
   const locale = useLocale();
   const format = useFormatter();
-  // 5 January 1970 was a Monday
-  const weekday = (day: number) =>
-    format.dateTime(new Date(Date.UTC(1970, 0, 4 + day)), {
-      weekday: 'long',
-      timeZone: 'UTC',
-    });
+  const weekday = (day: number) => weekdayName(format, day);
 
   return (
     <section aria-labelledby="hours" className="lg:col-span-4">

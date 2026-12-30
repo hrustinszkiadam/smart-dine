@@ -1,0 +1,382 @@
+import type {
+  FloorPlanChange,
+  FloorTable,
+  Restaurant,
+} from '@smartdine/contracts';
+import { Maximize, Plus, Redo2, Undo2, ZoomIn } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useReducer, useRef, useState } from 'react';
+import { Button, IconButton } from '@/components/ui/button';
+import { Notice } from '@/components/ui/notice';
+import { boundsOf, type Point } from '@/features/floor-plan/geometry';
+import { RoomDrawing } from '@/features/floor-plan/room-drawing';
+import { TableDrawing } from '@/features/floor-plan/table-drawing';
+import { usePlanView } from '@/features/floor-plan/use-plan-view';
+import { api, ApiError } from '@/lib/api/browser';
+import { changeFloorPlan } from '@/lib/api/generated';
+import { cn } from '@/lib/cn';
+import { useOwnerChange } from '../owner-data';
+import { Problem } from '../parts';
+import { useLeaveWarning } from '../use-leave-warning';
+import {
+  changeHistory,
+  changesOf,
+  findCrowded,
+  grid,
+  newTable,
+  placeTable,
+  rotate,
+  wrongLabels,
+} from './plan-draft';
+import { TablePanel } from './table-panel';
+
+const arrows: Record<string, Point> = {
+  ArrowUp: { x: 0, y: -grid },
+  ArrowDown: { x: 0, y: grid },
+  ArrowLeft: { x: -grid, y: 0 },
+  ArrowRight: { x: grid, y: 0 },
+};
+
+interface PlanEditorProps {
+  restaurant: Restaurant;
+  wasSaved: boolean;
+  onRestart: (saved: boolean) => void;
+}
+
+export function PlanEditor({
+  restaurant: { room, tables: current },
+  wasSaved,
+  onRestart,
+}: PlanEditorProps) {
+  const t = useTranslations('Owner.tables');
+  const common = useTranslations('Owner');
+  const plan = useTranslations('FloorPlan');
+  // Loading the restaurant again must not change what the owner is editing
+  const [saved] = useState(current);
+  const [history, change] = useReducer(changeHistory, {
+    past: [],
+    tables: saved,
+    future: [],
+  });
+  const [selectedId, setSelectedId] = useState<string>();
+  /** The table under the finger. It becomes a step in the history when it is let go. */
+  const [dragged, setDragged] = useState<FloorTable>();
+  const nextId = useRef(0);
+
+  const { tables } = history;
+  const shown = tables.map((table) =>
+    table.id === dragged?.id ? dragged : table,
+  );
+  const selected = shown.find(({ id }) => id === selectedId);
+  const crowded = findCrowded(room, shown);
+  const wrong = wrongLabels(tables);
+  const changes = changesOf(saved, tables);
+  const hasChanges = Object.values(changes).some(({ length }) => length > 0);
+  useLeaveWarning(hasChanges);
+
+  const saving = useOwnerChange((body: FloorPlanChange, path) =>
+    changeFloorPlan({ client: api, path, body }),
+  );
+  const isOutdated =
+    saving.error instanceof ApiError && saving.error.code === 'OUTDATED';
+
+  const update = (table: FloorTable) => {
+    const old = tables.find(({ id }) => id === table.id);
+    if (old === table) return;
+    change(tables.map((other) => (other === old ? table : other)));
+  };
+  const remove = (id: string) => {
+    change(tables.filter((table) => table.id !== id));
+    setSelectedId(undefined);
+  };
+  const add = () => {
+    const table = newTable(room, tables, `new-${nextId.current++}`);
+    change([...tables, table]);
+    setSelectedId(table.id);
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent, table: FloorTable) => {
+    const step = arrows[event.key];
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (step) {
+      const far = event.shiftKey ? 5 : 1;
+      update(
+        placeTable(room, table, {
+          x: table.x + step.x * far,
+          y: table.y + step.y * far,
+        }),
+      );
+    } else if (event.key === 'r' || event.key === 'R') {
+      update(rotate(table, event.shiftKey ? -15 : 15));
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      remove(table.id);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  };
+
+  const onShortcut = (event: React.KeyboardEvent) => {
+    const isInput = event.target instanceof HTMLInputElement;
+    if (isInput || !(event.ctrlKey || event.metaKey)) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    event.preventDefault();
+    change(key === 'y' || event.shiftKey ? 'redo' : 'undo');
+  };
+
+  return (
+    // The shortcuts repeat what the buttons do
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div className="mt-8 flex flex-col gap-4" onKeyDown={onShortcut}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="secondary" onClick={add} className="px-5">
+          <Plus aria-hidden size={20} strokeWidth={1.75} />
+          {t('add')}
+        </Button>
+        <IconButton
+          label={t('undo')}
+          aria-disabled={history.past.length === 0 || undefined}
+          onClick={() => change('undo')}
+        >
+          <Undo2 aria-hidden size={20} strokeWidth={1.75} />
+        </IconButton>
+        <IconButton
+          label={t('redo')}
+          aria-disabled={history.future.length === 0 || undefined}
+          onClick={() => change('redo')}
+        >
+          <Redo2 aria-hidden size={20} strokeWidth={1.75} />
+        </IconButton>
+        <output className="ml-auto text-on-bg-muted">
+          {hasChanges ? common('unsaved') : wasSaved && common('saved')}
+        </output>
+        <Button
+          disabled={!hasChanges || wrong.size > 0}
+          isLoading={saving.isPending}
+          onClick={() =>
+            saving.mutate(changes, { onSuccess: () => onRestart(true) })
+          }
+        >
+          {common('save')}
+        </Button>
+      </div>
+      {isOutdated ? (
+        <Notice
+          tone="danger"
+          role="alert"
+          action={
+            <Button variant="secondary" onClick={() => onRestart(false)}>
+              {t('startOver')}
+            </Button>
+          }
+        >
+          {t('outdated')}
+        </Notice>
+      ) : (
+        <Problem error={saving.error} />
+      )}
+      {wrong.size > 0 && (
+        <Notice tone="danger" role="alert">
+          {wrong.has('')
+            ? t('labelMissing')
+            : t('labelTwice', { labels: [...wrong].join(', ') })}
+        </Notice>
+      )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <EditablePlan
+          room={room}
+          tables={shown}
+          selectedId={selectedId}
+          crowded={crowded}
+          onSelect={setSelectedId}
+          onKeyDown={onKeyDown}
+          onDrag={(table, place) =>
+            setDragged(placeTable(room, dragged ?? table, place))
+          }
+          onDrop={() => {
+            if (dragged) {
+              const before = tables.find(({ id }) => id === dragged.id);
+              if (before?.x !== dragged.x || before.y !== dragged.y)
+                update(dragged);
+            }
+            setDragged(undefined);
+          }}
+        />
+        <div className="flex flex-col gap-4">
+          {selected ? (
+            <TablePanel
+              key={selected.id}
+              room={room}
+              table={selected}
+              onChange={update}
+              onRemove={() => remove(selected.id)}
+            />
+          ) : (
+            <p className="text-on-bg-muted">{t('choose')}</p>
+          )}
+          {crowded.size > 0 && (
+            <Notice tone="warning">
+              {t('crowded', {
+                count: crowded.size,
+                labels: shown
+                  .filter(({ id }) => crowded.has(id))
+                  .map(({ label }) => label)
+                  .join(', '),
+              })}
+            </Notice>
+          )}
+          <p className="type-small text-on-bg-muted">{t('keys')}</p>
+        </div>
+      </div>
+      <output className="sr-only">
+        {selected &&
+          t('position', {
+            table: plan('table', { label: selected.label }),
+            x: selected.x,
+            y: selected.y,
+          })}
+      </output>
+    </div>
+  );
+}
+
+interface EditablePlanProps {
+  room: Restaurant['room'];
+  tables: FloorTable[];
+  selectedId?: string;
+  crowded: Set<string>;
+  onSelect: (id: string) => void;
+  onKeyDown: (event: React.KeyboardEvent, table: FloorTable) => void;
+  onDrag: (table: FloorTable, place: Point) => void;
+  onDrop: () => void;
+}
+
+function EditablePlan({
+  room,
+  tables,
+  selectedId,
+  crowded,
+  onSelect,
+  onKeyDown,
+  onDrag,
+  onDrop,
+}: EditablePlanProps) {
+  const t = useTranslations('FloorPlan');
+  const edit = useTranslations('Owner.tables');
+  const bounds = useMemo(() => boundsOf(room.outline, 12), [room]);
+  const plan = usePlanView(bounds, 'top');
+  const { scale, x, y } = plan.view;
+  /** Where in the table it was grabbed, so that it doesn't jump. */
+  const grip = useRef<Point>(undefined);
+
+  const pointOf = (event: React.PointerEvent) => {
+    const box = plan.ref.current!.getBoundingClientRect();
+    return {
+      x: (event.clientX - box.left - x) / scale,
+      y: (event.clientY - box.top - y) / scale,
+    };
+  };
+  const drop = () => {
+    grip.current = undefined;
+    onDrop();
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        ref={plan.ref}
+        {...plan.handlers}
+        style={{ aspectRatio: `${bounds.width} / ${bounds.height}` }}
+        className={cn(
+          'relative max-h-[75dvh] min-h-64 w-full overflow-hidden',
+          plan.zoomed ? 'touch-none' : 'touch-pan-y',
+        )}
+      >
+        <svg
+          width="100%"
+          height="100%"
+          className={cn('absolute inset-0 block', !plan.ready && 'invisible')}
+        >
+          <g transform={`translate(${x} ${y}) scale(${scale})`}>
+            <RoomDrawing
+              room={room}
+              scale={scale}
+              labels={{ bar: t('bar'), kitchen: t('kitchen') }}
+            />
+            {tables.map((table) => (
+              <g
+                key={table.id}
+                data-table={table.id}
+                // SVG has no button element
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+                role="button"
+                tabIndex={0}
+                aria-pressed={table.id === selectedId}
+                aria-label={edit('describe', {
+                  table: t('table', { label: table.label }),
+                  seats: t('seats', { count: table.seats }),
+                  isCrowded: String(crowded.has(table.id)),
+                })}
+                className="group cursor-move touch-none outline-none"
+                onFocus={() => onSelect(table.id)}
+                onKeyDown={(event) => onKeyDown(event, table)}
+                onPointerDown={(event) => {
+                  if (event.button !== 0) return;
+                  // Otherwise the plan would move along
+                  event.stopPropagation();
+                  onSelect(table.id);
+                  const point = pointOf(event);
+                  grip.current = {
+                    x: point.x - table.x,
+                    y: point.y - table.y,
+                  };
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerMove={(event) => {
+                  if (!grip.current) return;
+                  const point = pointOf(event);
+                  onDrag(table, {
+                    x: point.x - grip.current.x,
+                    y: point.y - grip.current.y,
+                  });
+                }}
+                onPointerUp={drop}
+                onPointerCancel={drop}
+              >
+                <circle
+                  cx={table.x}
+                  cy={table.y}
+                  r={22 / scale}
+                  fill="transparent"
+                />
+                <TableDrawing
+                  item={{ table, status: 'free' }}
+                  selected={table.id === selectedId}
+                  scale={scale}
+                  hatch={table.id}
+                />
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <div className="flex justify-end gap-2">
+        <IconButton
+          label={t('zoomIn')}
+          aria-disabled={plan.atMax || undefined}
+          onClick={() => plan.zoom(1.4)}
+        >
+          <ZoomIn aria-hidden size={20} strokeWidth={1.75} />
+        </IconButton>
+        <IconButton
+          label={t('fit')}
+          aria-disabled={!plan.zoomed || undefined}
+          onClick={plan.fit}
+        >
+          <Maximize aria-hidden size={20} strokeWidth={1.75} />
+        </IconButton>
+      </div>
+    </div>
+  );
+}

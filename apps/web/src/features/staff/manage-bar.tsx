@@ -1,4 +1,4 @@
-import { Lock, WifiOff } from 'lucide-react';
+import { Lock, Settings, WifiOff } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
@@ -25,7 +25,7 @@ export function ManageBar({
 }: ManageBarProps) {
   const t = useTranslations('Manage');
   const format = useFormatter();
-  const { slug, restaurantName, employee, lock, connection, resume } =
+  const { slug, restaurantName, isOwner, employee, lock, connection, resume } =
     useStaff();
   const outdated = outdatedSince && {
     state: 'lost' as const,
@@ -104,6 +104,18 @@ export function ManageBar({
         <Lock aria-hidden size={18} strokeWidth={1.75} className="shrink-0" />
         <span className="truncate">{employee.name}</span>
       </Button>
+
+      {isOwner && (
+        <Button asChild variant="quiet" className="size-12 shrink-0 p-0">
+          <Link
+            href={`/manage/${slug}/menu`}
+            aria-label={t('settings')}
+            title={t('settings')}
+          >
+            <Settings aria-hidden size={20} strokeWidth={1.75} />
+          </Link>
+        </Button>
+      )}
 
       <nav aria-label={t('views')} className="flex max-lg:w-full lg:h-full">
         {views.map((name) => (

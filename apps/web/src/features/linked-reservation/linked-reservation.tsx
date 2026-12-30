@@ -211,7 +211,7 @@ function Offer({
 
   return (
     <>
-      {deposit && <DepositNotice />}
+      {deposit && <DepositNotice amount={deposit.amount} />}
       {error && (
         <Notice tone="danger" role="alert">
           {t(

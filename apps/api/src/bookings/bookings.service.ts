@@ -8,6 +8,7 @@ import {
   type Reservation,
   type ReservationList,
   type ReservationQuery,
+  reservationTransitions,
   statusesBefore,
   stayMinutes,
 } from '@smartdine/contracts';
@@ -134,7 +135,7 @@ export class BookingsService {
           and(
             eq(reservations.id, id),
             inArray(reservations.status, [
-              ...statusesBefore('confirmed'),
+              ...statusesBefore(reservationTransitions, 'confirmed'),
               'confirmed',
             ]),
             hasNotStarted,
@@ -161,7 +162,10 @@ export class BookingsService {
         .where(
           and(
             eq(reservations.id, id),
-            inArray(reservations.status, statusesBefore('cancelled')),
+            inArray(
+              reservations.status,
+              statusesBefore(reservationTransitions, 'cancelled'),
+            ),
             hasNotStarted,
           ),
         );

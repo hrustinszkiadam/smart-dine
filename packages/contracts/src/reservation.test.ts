@@ -1,14 +1,19 @@
 import { expect, it } from 'vitest';
-import {
-  guestDetailsSchema,
-  reservationTransitions,
-  statusesBefore,
-} from './reservation.js';
+import { guestDetailsSchema, reservationTransitions } from './reservation.js';
+import { statusesBefore } from './transitions.js';
 
 it('only lets a hold or a confirmed reservation be cancelled', () => {
-  expect(statusesBefore('cancelled')).toEqual(['held', 'confirmed']);
-  expect(statusesBefore('confirmed')).toEqual(['held', 'expired']);
-  expect(statusesBefore('seated')).toEqual(['confirmed']);
+  expect(statusesBefore(reservationTransitions, 'cancelled')).toEqual([
+    'held',
+    'confirmed',
+  ]);
+  expect(statusesBefore(reservationTransitions, 'confirmed')).toEqual([
+    'held',
+    'expired',
+  ]);
+  expect(statusesBefore(reservationTransitions, 'seated')).toEqual([
+    'confirmed',
+  ]);
 });
 
 it.each(['completed', 'cancelled', 'no_show'] as const)(

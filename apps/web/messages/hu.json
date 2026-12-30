@@ -664,7 +664,7 @@
     "bookings": {
       "title": "Foglalások",
       "text": "Amikor asztalt foglalsz, a foglalással együtt eltároljuk a nevedet, az e-mail-címedet, a telefonszámodat és a megjegyzésedet. Ezek annak az étteremnek szólnak, ahová foglalsz. Az itteni éttermek kitaláltak, így senki nem fog hívni vagy írni.",
-      "retention": "A nevedet és az elérhetőségeidet 30 nappal a foglalás után töröljük. Az asztal, az időpont és a létszám megmarad. Ha fiókkal jelentkeztél be, ezek a korábbi foglalásaid között maradnak, amíg nem törlöd a fiókodat.",
+      "retention": "A nevedet és az elérhetőségeidet 30 nappal a foglalás után töröljük. Az asztal, az időpont és a létszám megmarad. Ha fiókkal jelentkeztél be, ezek a korábbi foglalásaid között maradnak, amíg nem törlöd a fiókodat. Amikor az étteremben rendelsz, a személyzet megjegyzést írhat hozzá, vagy allergiát jelölhet. Ezeket is töröljük 30 nappal a látogatás után, vagy a fiókoddal együtt.",
       "draft": "Amíg kitöltöd az űrlapot, a böngésződ megőrzi, amit beírtál, egészen addig, amíg be nem zárod a lapot. Hozzánk csak akkor kerül, amikor foglalsz."
     },
     "accounts": {
@@ -674,7 +674,7 @@
     },
     "staff": {
       "title": "Az éttermek dolgozói",
-      "text": "Az éttermekben dolgozók nevét és 4 jegyű PIN-kódjának egy olyan titkosított változatát tároljuk, amelyből a PIN-kód nem fejthető vissza. A személyzeti képernyőkön végzett minden módosításnál, például vendégek leültetésekor, rendelés küldésekor vagy számla lezárásakor feljegyezzük, hogy ki, melyik fiókból és mikor végezte. Ezért a naplóért az étterem tulajdonosa felel, és addig marad meg, amíg az étterem a SmartDine-on van."
+      "text": "Az éttermekben dolgozók nevét és 4 jegyű PIN-kódjának egy titkosított változatát tároljuk, amelyet a szerver titkos kulcsa nélkül nem lehet megfejteni. A személyzeti képernyőkön végzett minden módosításnál, például vendégek leültetésekor, rendelés küldésekor vagy számla lezárásakor feljegyezzük, hogy ki, melyik fiókból és mikor végezte. Azt is, ha valaki a PIN-kódjával megnyit egy képernyőt. Ezért a naplóért az étterem tulajdonosa felel, és addig marad meg, amíg az étterem a SmartDine-on van."
     }
   },
   "MyReservations": {

@@ -664,7 +664,7 @@
     "bookings": {
       "title": "Reservations",
       "text": "When you reserve a table, we store your name, email address, phone number and note with the reservation. They are there for the restaurant you reserve at. The restaurants here are made up, so nobody will call or write to you.",
-      "retention": "Your name and contact details are removed from a reservation 30 days after it. The table, the time and the number of guests stay. If you signed in with an account, they stay in your list of past reservations until you delete it.",
+      "retention": "Your name and contact details are removed from a reservation 30 days after it. The table, the time and the number of guests stay. If you signed in with an account, they stay in your list of past reservations until you delete it. When you order at the restaurant, the staff can add a note or mark an allergy. We delete both 30 days after the visit too, or together with your account.",
       "draft": "While you fill in the form, your browser keeps what you typed until you close the tab. It reaches us only when you reserve."
     },
     "accounts": {
@@ -674,7 +674,7 @@
     },
     "staff": {
       "title": "Restaurant staff",
-      "text": "For the people who work at a restaurant, we store their name and a scrambled form of their 4-digit PIN, which we can’t turn back into the PIN. Next to every change on the staff screens, such as seating guests, sending an order or closing a bill, we record who made it, from which account, and when. The restaurant’s owner is responsible for this record, and it stays as long as the restaurant is on SmartDine."
+      "text": "For the people who work at a restaurant, we store their name and a scrambled form of their 4-digit PIN, which can’t be read without the server’s secret key. Next to every change on the staff screens, such as seating guests, sending an order or closing a bill, we record who made it, from which account, and when. We also record when someone opens a screen with their PIN. The restaurant’s owner is responsible for this record, and it stays as long as the restaurant is on SmartDine."
     }
   },
   "MyReservations": {

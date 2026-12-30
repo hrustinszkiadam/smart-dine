@@ -66,7 +66,9 @@ export function TableDetails({
 
   // What opened the details or was just pressed may be gone, which leaves the focus nowhere
   useEffect(() => {
-    if (document.activeElement === document.body) heading.current?.focus();
+    if (document.activeElement === document.body) {
+      heading.current?.focus({ preventScroll: true });
+    }
   });
 
   const pressedAt = useRef(-Infinity);

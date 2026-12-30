@@ -8,7 +8,7 @@ export type Problem = {
     type: string;
     title: string;
     status: number;
-    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'TABLE_CLOSED' | 'DEMO_BUSY' | 'INTERNAL' | 'NOT_READY';
+    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'TABLE_CLOSED' | 'INTERNAL' | 'NOT_READY';
     instance?: string;
     errors?: Array<{
         path: string;
@@ -43,7 +43,6 @@ export type GetMeResponses = {
             slug: string;
             name: string;
             role: 'staff' | 'owner';
-            isDemo: boolean;
         }>;
     };
 };
@@ -1240,112 +1239,3 @@ export type OrderFromTableResponses = {
 };
 
 export type OrderFromTableResponse = OrderFromTableResponses[keyof OrderFromTableResponses];
-
-export type GetDemoData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/demo';
-};
-
-export type GetDemoErrors = {
-    default: Problem;
-};
-
-export type GetDemoError = GetDemoErrors[keyof GetDemoErrors];
-
-export type GetDemoResponses = {
-    200: {
-        demo: {
-            restaurantId: string;
-            slug: string;
-            expiresAt: string;
-            table: {
-                label: string;
-                token: string;
-                isOpen: boolean;
-            };
-            employees: Array<{
-                name: string;
-                pin: string;
-            }>;
-            done: Array<'booked' | 'ordered' | 'cooked'>;
-        } | null;
-    };
-};
-
-export type GetDemoResponse = GetDemoResponses[keyof GetDemoResponses];
-
-export type CreateDemoData = {
-    body: {
-        locale: 'en' | 'hu';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/demo';
-};
-
-export type CreateDemoErrors = {
-    default: Problem;
-};
-
-export type CreateDemoError = CreateDemoErrors[keyof CreateDemoErrors];
-
-export type CreateDemoResponses = {
-    200: {
-        demo: {
-            restaurantId: string;
-            slug: string;
-            expiresAt: string;
-            table: {
-                label: string;
-                token: string;
-                isOpen: boolean;
-            };
-            employees: Array<{
-                name: string;
-                pin: string;
-            }>;
-            done: Array<'booked' | 'ordered' | 'cooked'>;
-        } | null;
-    };
-};
-
-export type CreateDemoResponse = CreateDemoResponses[keyof CreateDemoResponses];
-
-export type ResetDemoData = {
-    body: {
-        locale: 'en' | 'hu';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/demo/reset';
-};
-
-export type ResetDemoErrors = {
-    default: Problem;
-};
-
-export type ResetDemoError = ResetDemoErrors[keyof ResetDemoErrors];
-
-export type ResetDemoResponses = {
-    200: {
-        demo: {
-            restaurantId: string;
-            slug: string;
-            expiresAt: string;
-            table: {
-                label: string;
-                token: string;
-                isOpen: boolean;
-            };
-            employees: Array<{
-                name: string;
-                pin: string;
-            }>;
-            done: Array<'booked' | 'ordered' | 'cooked'>;
-        } | null;
-    };
-};
-
-export type ResetDemoResponse = ResetDemoResponses[keyof ResetDemoResponses];

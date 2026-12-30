@@ -3,7 +3,7 @@ import { SiteHeader } from '@/components/site/site-header';
 import { BookingHero } from '@/features/home/booking-hero';
 import { FreeTimes } from '@/features/home/free-times';
 import { RestaurantShowcase } from '@/features/home/restaurant-showcase';
-import { SampleDemo } from '@/features/home/sample-demo';
+import { SampleService } from '@/features/home/sample-service';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   sampleBookingTimes,
@@ -87,10 +87,7 @@ export default function HomeMockupPage() {
             }),
           )}
         />
-        <SampleDemo
-          title={t('demo.title')}
-          lead={t('demo.lead', { name: sampleVenue.name })}
-        />
+        <SampleService title={t('service.title')} lead={t('service.lead')} />
       </main>
       <SiteFooter links={designLinks} />
     </>

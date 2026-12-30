@@ -36,10 +36,9 @@
       "times": "Free times at {name}",
       "book": "Reserve {time} at {name}"
     },
-    "demo": {
+    "service": {
       "title": "For restaurants: reservations, orders and bills in one place",
-      "lead": "An order sent from a guest’s phone appears in the kitchen and on the bill at once. Try it in our demo restaurant, {name}, without signing up.",
-      "open": "Open the demo",
+      "lead": "An order sent from a guest’s phone appears in the kitchen and on the bill at once.",
       "cashier": "The staff",
       "cashierText": "Who is seated, who arrives next and who wants to pay",
       "floorLabel": "Floor plan showing which tables are free, reserved, seated and waiting to pay",
@@ -365,7 +364,6 @@
     "navigation": "Main",
     "footerNavigation": "Footer",
     "restaurants": "Restaurants",
-    "demo": "Demo",
     "signIn": "Sign in",
     "preferences": "Preferences",
     "privacy": "Privacy",
@@ -627,7 +625,6 @@
       "plan": "<b>The floor plans</b> are drawn as SVG from coordinates in centimeters, so the tables are to scale."
     },
     "code": "See the code on GitHub",
-    "demo": "Try it in the demo",
     "hard": {
       "title": "The hardest parts",
       "tables": "<b>Two guests never get the same table.</b> Requests for one table wait for each other, and a rule in the database rejects overlapping reservations even if the code is wrong.",
@@ -655,7 +652,7 @@
     "lead": "In short: we store what a reservation needs, delete it soon after, and show no ads or analytics.",
     "cookies": {
       "title": "Four cookies",
-      "text": "The first two are set only when you choose something in the menu, and last a year. The third is set when you reserve, sign in or open the demo, and lasts 30 days. The fourth is for the staff screens, also in the demo, and lasts 12 hours. The site needs all of them to do what you asked for, so there is no consent banner. You can delete them in your browser at any time.",
+      "text": "The first two are set only when you choose something in the menu, and last a year. The third is set when you reserve or sign in, and lasts 30 days. The fourth is for the staff screens and lasts 12 hours. The site needs all of them to do what you asked for, so there is no consent banner. You can delete them in your browser at any time.",
       "locale": "The language you chose: English or Hungarian.",
       "theme": "The theme you chose: light, dark or the same as your device.",
       "session": "Shows that the reservations are yours. Its full name starts with “smartdine” or “__Secure-smartdine”. While you sign in with Google, a second one with the same start is set for a few minutes.",
@@ -695,10 +692,9 @@
       "title": "Restaurant staff",
       "text": "For the people who work at a restaurant, we store their name and a scrambled form of their 4-digit PIN, which can’t be read without the server’s secret key. Next to every change on the staff screens, such as seating guests, sending an order or closing a bill, we record who made it, from which account, and when. We also record when someone opens a screen with their PIN. The restaurant’s owner is responsible for this record, and it stays as long as the restaurant is on SmartDine."
     },
-    "demo": {
-      "title": "The demo and ordering by phone",
-      "text": "The demo creates a private restaurant that belongs to an account only your browser can open. The guest’s details in it are made up, so you don’t need to enter your own. After 24 hours it is deleted with everything in it.",
-      "phone": "When you order with a QR code, you need no account and we set no cookie. The address of the page holds a key to your table’s bill, so anyone you send it to can order too. It stops working when the bill is closed. Until you send it, your order stays in your browser’s tab."
+    "phone": {
+      "title": "Ordering by phone",
+      "text": "When you order with a QR code, you need no account and we set no cookie. The address of the page holds a key to your table’s bill, so anyone you send it to can order too. It stops working when the bill is closed. Until you send it, your order stays in your browser’s tab."
     }
   },
   "MyReservations": {
@@ -857,81 +853,6 @@
       "itemUnavailable": "Something in your order has just run out. Remove it and send the rest.",
       "rateLimited": "Too many requests. Try again in a minute.",
       "failed": "Your order may not have arrived. Check the connection and send it again: it won’t be cooked twice."
-    }
-  },
-  "Demo": {
-    "title": "Demo",
-    "description": "Try SmartDine in your own demo restaurant: reserve a table, order from a phone and cook the order in the kitchen. No sign-up.",
-    "home": "SmartDine home page",
-    "close": "Close",
-    "start": {
-      "title": "Try SmartDine as a guest and as the restaurant",
-      "lead": "You get your own copy of the restaurant Füstös Kanál in the middle of an evening. Reserve a table and order as a guest, then see what the staff and the kitchen see.",
-      "open": "Open the demo",
-      "opening": "Setting the tables…",
-      "private": "No sign-up. Only you can see your restaurant, and it’s deleted after 24 hours."
-    },
-    "failed": "That didn’t work. Check the connection and try again.",
-    "tooMany": "Too many demos have been opened from your network in the last hour. Try again later.",
-    "busy": {
-      "text": "Every demo restaurant is in use right now. Try again in a few minutes, or watch how it works.",
-      "retry": "Try again",
-      "recording": "Recording of the demo, without sound"
-    },
-    "panel": {
-      "guest": "Guest",
-      "floor": "Staff",
-      "kitchen": "Kitchen"
-    },
-    "about": {
-      "guest": "Reserves a table, then orders by phone.",
-      "floor": "Sees every table’s status, takes orders and closes bills.",
-      "kitchen": "Gets each order at once, and tells the guest when it’s ready."
-    },
-    "guest": {
-      "label": "What the guest does",
-      "book": "Reserve",
-      "table": "At table {label}"
-    },
-    "pins": "PINs to switch staff: {list}",
-    "tableClosed": "The bill of table {label} is closed, so nobody can order there anymore. Press “Start over” for a fresh evening.",
-    "kitchenHint": "Orders arrive here by themselves",
-    "phone": {
-      "open": "Use your phone",
-      "title": "Order from your own phone",
-      "text": "Scan the code to sit down at table {label}. What you send appears on these screens."
-    },
-    "reset": {
-      "open": "Start over",
-      "title": "Start the evening over?",
-      "text": "You get a fresh restaurant. The reservations and orders you’ve made are deleted.",
-      "confirm": "Start over",
-      "keep": "Keep this one"
-    },
-    "guide": {
-      "label": "Guide",
-      "show": "Show the guide",
-      "hide": "Hide the guide",
-      "done": "Done",
-      "about": "How it’s built",
-      "finished": "That’s one order from the table to the kitchen and back. Look around: seat guests, take another order or close a bill.",
-      "steps": {
-        "booked": {
-          "title": "Reserve a table",
-          "text": "As the guest, reserve a table for today, at the earliest time. The staff’s screen shows it at once.",
-          "go": "To the reservation"
-        },
-        "ordered": {
-          "title": "Send an order",
-          "text": "You’ve arrived and sit at table {table}. Choose something from the menu and send it to the kitchen.",
-          "go": "To table {table}"
-        },
-        "cooked": {
-          "title": "Cook it",
-          "text": "Table {table} is at the end of the kitchen’s list. Start preparing it, then mark it ready, and watch the guest’s phone.",
-          "go": "To the kitchen"
-        }
-      }
     }
   }
 }

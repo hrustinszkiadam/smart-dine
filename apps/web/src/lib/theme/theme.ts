@@ -29,7 +29,7 @@ export function chooseTheme(theme: Theme) {
   others.close();
 }
 
-/** Other tabs, and the screens inside the demo page. */
+/** The site's other tabs. */
 export function followOtherPages() {
   const others = new BroadcastChannel(channel);
   others.addEventListener('message', applyTheme);

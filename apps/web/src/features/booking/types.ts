@@ -10,8 +10,6 @@ export interface BookingVenue {
   room: Room;
   tables: readonly FloorTable[];
   timeZone: string;
-  /** A visitor's private copy. It has no page of its own to link to. */
-  isDemo?: boolean;
 }
 
 export interface BookingDay {

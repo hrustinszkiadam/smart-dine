@@ -1,7 +1,6 @@
 export const siteLinks = {
   home: '/',
   restaurants: '/restaurants',
-  demo: '/demo',
   reservations: '/me/reservations',
   privacy: '/privacy',
   about: '/about',

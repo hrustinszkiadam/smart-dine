@@ -14,14 +14,6 @@ import { useDraft, type Hold } from './use-draft';
 
 const refreshMs = 30_000;
 const usualTime = '19:00';
-/** The staff's screen shows only the next hours, so a demo guest comes as soon as possible. */
-const demoTime = '00:00';
-/** Nobody should have to type, or leave, their own details in the demo. */
-const demoGuest = {
-  name: 'Kovács Anna',
-  email: 'anna@example.com',
-  phone: '+36 30 123 4567',
-};
 
 export type BookingProblem = 'notBookable' | 'ended' | 'rateLimited' | 'failed';
 
@@ -74,10 +66,9 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
     ),
   }));
   const freeSlots = slots.filter(({ isFree }) => isFree);
-  const wantedTime = venue.isDemo ? demoTime : usualTime;
   const slot = choices.time
     ? freeSlots.find(({ time }) => time === choices.time)
-    : (freeSlots.find(({ time }) => time >= wantedTime) ?? freeSlots.at(-1));
+    : (freeSlots.find(({ time }) => time >= usualTime) ?? freeSlots.at(-1));
   const time = hold || availability.isPending ? choices.time : slot?.time;
 
   const stopWith = (reason: BookingProblem, step?: BookingStep) => {
@@ -134,9 +125,8 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
       setLost(undefined);
       choose({ ...asked, time: held.time, tableId: table.id });
       const { details } = draft;
-      const known = venue.isDemo
-        ? demoGuest
-        : user && !user.isAnonymous
+      const known =
+        user && !user.isAnonymous
           ? { name: user.name, email: user.email }
           : undefined;
       changeDraft({

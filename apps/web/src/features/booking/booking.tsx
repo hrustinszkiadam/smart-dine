@@ -463,34 +463,19 @@ export function Booking({ venue, today, days }: BookingProps) {
   );
 }
 
-const titleRow = 'flex min-h-11 items-center gap-2';
-
 function BookingTitle({ venue }: { venue: BookingVenue }) {
-  const name = (
-    <>
-      <Logo />
-      <span lang={venue.lang}>{venue.name}</span>
-    </>
-  );
-
   return (
     <div className="flex items-center justify-between gap-2">
       <h1 className="type-title">
-        {venue.isDemo ? (
-          <span className={titleRow}>{name}</span>
-        ) : (
-          <Link
-            href={`/r/${venue.slug}`}
-            className={cn(
-              titleRow,
-              'rounded-md underline-offset-4 hover:underline',
-            )}
-          >
-            {name}
-          </Link>
-        )}
+        <Link
+          href={`/r/${venue.slug}`}
+          className="flex min-h-11 items-center gap-2 rounded-md underline-offset-4 hover:underline"
+        >
+          <Logo />
+          <span lang={venue.lang}>{venue.name}</span>
+        </Link>
       </h1>
-      {!venue.isDemo && <PreferencesMenu />}
+      <PreferencesMenu />
     </div>
   );
 }

@@ -1,10 +1,9 @@
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { codeUrl, siteLinks } from '@/components/site/site-links';
+import { codeUrl } from '@/components/site/site-links';
 import { textLink } from '@/components/site/styles';
 import { TextPage, TextSection } from '@/components/site/text-page';
-import { Link } from '@/i18n/navigation';
 import { pageMetadata } from '@/lib/page-metadata';
 
 export async function generateMetadata() {
@@ -46,9 +45,6 @@ export default function AboutPage() {
       </TextSection>
       <TextSection title={t('today.title')}>
         <p>{t('today.text')}</p>
-        <Link href={siteLinks.demo} className={textLink}>
-          {t('demo')}
-        </Link>
       </TextSection>
       <TextSection title={t('built.title')}>
         <p>{t.rich('built.web', { b })}</p>

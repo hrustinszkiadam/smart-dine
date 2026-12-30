@@ -5,7 +5,7 @@ import {
   open,
   type SeedRestaurant,
 } from '../build.js';
-import { photos } from '../photos.js';
+import { photos } from '@smartdine/contracts';
 import { gardenRoom } from '../rooms.js';
 
 export const kajlaVilla: SeedRestaurant = {

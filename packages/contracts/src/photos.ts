@@ -1,4 +1,5 @@
-import type { Locale, Photo } from '@smartdine/contracts';
+import type { Locale } from './locale.js';
+import type { Photo } from './restaurant.js';
 
 const photo = (file: string, alt: Record<Locale, string>): Photo => ({
   src: `/photos/${file}.jpg`,
@@ -75,3 +76,19 @@ export const photos = {
     hu: 'Tulipán alakú poharak sorban, mindegyikben egy kevés borostyánszínű bor',
   }),
 };
+
+/** What an owner can choose for a dish. */
+export const dishPhotos: Photo[] = [
+  photos.coffee,
+  photos.dumplings,
+  photos.gnocchi,
+  photos.grilledChicken,
+  photos.macaroni,
+  photos.mushroomPasta,
+  photos.pestoPasta,
+  photos.pizza,
+  photos.raguPasta,
+  photos.steak,
+  photos.tagliatelle,
+  photos.wineGlasses,
+];

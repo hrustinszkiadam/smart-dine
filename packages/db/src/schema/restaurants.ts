@@ -29,12 +29,12 @@ import {
 } from 'drizzle-orm/pg-core';
 import { appRole, createdAt, id, moment, updatedAt } from './columns.js';
 
-/** Everyone reads what belongs to a published restaurant. Only the restaurant itself changes it. */
+/** Whoever may read a restaurant may read this too. Only the restaurant itself changes it. */
 const publicContentPolicies = (table: string) => [
   pgPolicy(`${table}_read`, {
     for: 'select',
     to: appRole,
-    using: sql`restaurant_id = (SELECT app_restaurant_id()) OR restaurant_id IN (SELECT id FROM restaurants WHERE is_published)`,
+    using: sql`restaurant_id IN (SELECT id FROM restaurants)`,
   }),
   pgPolicy(`${table}_write`, {
     for: 'all',
@@ -88,7 +88,8 @@ export const restaurants = pgTable(
     pgPolicy('restaurants_read', {
       for: 'select',
       to: appRole,
-      using: sql`is_published OR id = (SELECT app_restaurant_id())`,
+      // Its members and the guests at its tables also read one that isn't published
+      using: sql`is_published OR id IN (SELECT restaurant_id FROM memberships WHERE user_id = (SELECT app_user_id())) OR id IN (SELECT restaurant_id FROM tabs WHERE id = (SELECT app_tab_id()))`,
     }),
     pgPolicy('restaurants_update', {
       for: 'update',

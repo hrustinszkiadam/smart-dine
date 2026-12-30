@@ -1,3 +1,5 @@
+export * from './audit.js';
+export * from './editing.js';
 export * from './employee.js';
 export * from './floor.js';
 export * from './health.js';
@@ -6,8 +8,10 @@ export * from './money.js';
 export * from './opening-hours.js';
 export * from './order.js';
 export * from './payment.js';
+export * from './photos.js';
 export * from './places.js';
 export * from './problem.js';
+export * from './report.js';
 export * from './reservation.js';
 export * from './restaurant.js';
 export * from './service.js';

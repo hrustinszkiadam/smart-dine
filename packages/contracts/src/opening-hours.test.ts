@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bookingStarts,
+  haveOverlap,
   openSpans,
   openState,
   type Schedule,
@@ -125,5 +126,32 @@ describe('bookingStarts', () => {
       '2027-03-28T01:00+01:00',
     ]);
     expect(starts('2027-10-30', night)).toHaveLength(9);
+  });
+});
+
+const period = (weekday: number, opens: string, closes: string) => ({
+  weekday,
+  opens,
+  closes,
+});
+
+describe('haveOverlap', () => {
+  it.each([
+    [[period(1, '11:00', '15:00'), period(1, '14:59', '22:00')]],
+    [[period(2, '01:00', '05:00'), period(1, '18:00', '02:00')]],
+    [[period(1, '01:00', '05:00'), period(7, '18:00', '02:00')]],
+    [[period(3, '10:00', '22:00'), period(3, '12:00', '13:00')]],
+  ])('finds periods that share a minute: %j', (periods) => {
+    expect(haveOverlap(periods)).toBe(true);
+  });
+
+  it.each([
+    [[]],
+    [[period(1, '00:00', '00:00')]],
+    [[period(1, '11:00', '15:00'), period(1, '15:00', '22:00')]],
+    [[period(7, '18:00', '02:00'), period(1, '02:00', '05:00')]],
+    [[1, 2, 3, 4, 5, 6, 7].map((day) => period(day, '00:00', '00:00'))],
+  ])('allows %j', (periods) => {
+    expect(haveOverlap(periods)).toBe(false);
   });
 });

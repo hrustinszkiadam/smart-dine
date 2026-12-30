@@ -25,6 +25,10 @@ export const errorCodes = [
   'WRONG_PIN',
   /** Another active employee of the restaurant has this PIN. */
   'PIN_TAKEN',
+  /** Guests are coming to the table or sit at it, so it can't be removed. */
+  'TABLE_IN_USE',
+  /** Nobody has signed in to SmartDine with this email address yet. */
+  'ACCOUNT_NOT_FOUND',
   /** The QR code is wrong, or its bill has been closed. */
   'TABLE_CLOSED',
   /** The reservation is confirmed only once its deposit is paid. */

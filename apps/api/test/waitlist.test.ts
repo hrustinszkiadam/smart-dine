@@ -13,7 +13,7 @@ import { createTestDatabase, type TestDatabase } from './database.js';
 import { testEnv } from './env.js';
 import { addRestaurant } from './restaurant.js';
 
-const { reservations, waitlistEntries } = schema;
+const { reservations, restaurants, waitlistEntries } = schema;
 
 const date = Temporal.Now.plainDateISO('Europe/Budapest').add({ days: 2 });
 const at = (time: string) =>
@@ -128,6 +128,29 @@ it('offers a free table right away', async () => {
   await cancelBooked();
   const waiting = await waitFor();
   await offerTo(waiting.email);
+});
+
+it('makes no offer for a hidden restaurant, but still for the others', async () => {
+  const hidden = await waitFor();
+  await database.db
+    .update(restaurants)
+    .set({ isPublished: false })
+    .where(eq(restaurants.id, restaurant.id));
+  await database.db
+    .update(reservations)
+    .set({ status: 'cancelled' })
+    .where(eq(reservations.id, booked.id));
+
+  restaurant = await addRestaurant(database, randomUUID());
+  booked = await book(restaurant.forSix);
+  const open = await waitFor();
+  await database.db
+    .update(reservations)
+    .set({ status: 'cancelled' })
+    .where(eq(reservations.id, booked.id));
+  await app.get(WaitlistService).checkAll();
+  await offerTo(open.email);
+  expect(await hidden.entries()).toMatchObject([{ status: 'waiting' }]);
 });
 
 it('offers one table to one guest at a time', async () => {

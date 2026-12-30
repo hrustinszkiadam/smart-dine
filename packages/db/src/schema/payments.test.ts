@@ -175,6 +175,11 @@ it('keeps an entry on the waitlist to its guest', async () => {
       tx.insert(waitlistEntries).values({ ...entry, userId: guest.userId! }),
     );
   await expect(join(stranger)).rejects.toMatchObject(refused);
+  const publish = (isPublished: boolean) =>
+    database.db.update(restaurants).set({ isPublished });
+  await publish(false);
+  await expect(join(guest)).rejects.toMatchObject(refused);
+  await publish(true);
   await join(guest);
   for (const who of [stranger, member]) {
     expect(

@@ -4,10 +4,10 @@ import { type Database, schema } from '@smartdine/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { anonymous } from 'better-auth/plugins/anonymous';
-import { eq } from 'drizzle-orm';
 import { describeError } from '../common/describe-error.js';
 import type { RateLimiter } from '../common/rate-limiter.js';
 import { type Env, siteOrigins } from '../config/env.js';
+import { moveBookings } from './move-bookings.js';
 
 const signInLimit = { window: 60, max: 10 };
 
@@ -133,14 +133,7 @@ export function createAuth(
     plugins: [
       anonymous({
         onLinkAccount: async ({ anonymousUser, newUser }) => {
-          await db
-            .update(schema.reservations)
-            .set({ userId: newUser.user.id })
-            .where(eq(schema.reservations.userId, anonymousUser.user.id));
-          await db
-            .update(schema.waitlistEntries)
-            .set({ userId: newUser.user.id })
-            .where(eq(schema.waitlistEntries.userId, anonymousUser.user.id));
+          await moveBookings(db, anonymousUser.user.id, newUser.user.id);
         },
       }),
     ],

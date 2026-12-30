@@ -8,7 +8,9 @@ import {
   isNotNull,
   isNull,
   lt,
+  ne,
   notExists,
+  or,
   sql,
 } from 'drizzle-orm';
 import { DATABASE } from '../common/database.module.js';
@@ -18,6 +20,9 @@ const {
   outbox,
   reservations,
   sessions,
+  tabs,
+  ticketItems,
+  tickets,
   users,
   verifications,
 } = schema;
@@ -62,6 +67,23 @@ export class CleanupService {
         and(
           isNotNull(reservations.guestName),
           lt(reservations.endsAt, daysAgo(30)),
+        ),
+      );
+    await this.db
+      .update(ticketItems)
+      .set({ note: '', hasAllergy: false })
+      .where(
+        and(
+          or(ne(ticketItems.note, ''), ticketItems.hasAllergy),
+          inArray(
+            ticketItems.ticketId,
+            this.db
+              .select({ id: tickets.id })
+              .from(tickets)
+              .innerJoin(tabs, eq(tabs.id, tickets.tabId))
+              .innerJoin(reservations, eq(reservations.id, tabs.reservationId))
+              .where(lt(reservations.endsAt, daysAgo(30))),
+          ),
         ),
       );
     await this.db

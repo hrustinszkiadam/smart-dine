@@ -5,14 +5,22 @@ import { floorSchema, kitchenSchema } from '@smartdine/contracts';
 import { schema } from '@smartdine/db';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { createClient } from './client.js';
 import { createApp } from './create-app.js';
 import { createTestDatabase, type TestDatabase } from './database.js';
 import { testEnv } from './env.js';
 import { addRestaurant } from './restaurant.js';
 import { addMenu, type Device, signInDevice } from './staff.js';
 
-const { auditLog, employees, reservations, restaurants, tabs, tickets } =
-  schema;
+const {
+  auditLog,
+  employees,
+  reservations,
+  restaurants,
+  tabs,
+  ticketItems,
+  tickets,
+} = schema;
 
 let app: INestApplication;
 let database: TestDatabase;
@@ -22,7 +30,9 @@ let device: Device;
 
 beforeAll(async () => {
   database = await createTestDatabase();
-  app = await createApp(testEnv({ DATABASE_URL: database.url }));
+  app = await createApp(
+    testEnv({ DATABASE_URL: database.url, CRON_SECRET: 'cron-secret' }),
+  );
   await app.init();
 });
 afterAll(async () => {
@@ -357,6 +367,65 @@ describe('the bill', () => {
 
   it('cannot be paid online by the cashier', async () => {
     expect((await close(tab, 'online', 7500)).status).toBe(400);
+  });
+});
+
+const orderedItem = async () => {
+  const id = await openTab();
+  await device
+    .order(id, [
+      {
+        menuItemId: menu.stew,
+        quantity: 1,
+        note: 'Anna, nut allergy',
+        hasAllergy: true,
+      },
+    ])
+    .expect(201);
+  await close(id, 'cash', 3000).expect(204);
+  return id;
+};
+const itemsOf = (tabId: string) =>
+  database.db
+    .select({ note: ticketItems.note, hasAllergy: ticketItems.hasAllergy })
+    .from(ticketItems)
+    .innerJoin(tickets, eq(tickets.id, ticketItems.ticketId))
+    .where(eq(tickets.tabId, tabId));
+const changeReservation = async (
+  tabId: string,
+  values: Partial<Record<'userId' | 'startsAt' | 'endsAt', unknown>>,
+) => {
+  const [tab] = await database.db.select().from(tabs).where(eq(tabs.id, tabId));
+  await database.db
+    .update(reservations)
+    .set(values as object)
+    .where(eq(reservations.id, tab!.reservationId));
+};
+const forgotten = [{ note: '', hasAllergy: false }];
+
+describe('what an order says about its guest', () => {
+  it('is forgotten after 30 days', async () => {
+    const [recent, old] = [await orderedItem(), await orderedItem()];
+    await changeReservation(old, {
+      startsAt: sql`now() - interval '32 days'`,
+      endsAt: sql`now() - interval '31 days'`,
+    });
+    await createClient(app)
+      .post('/api/v1/maintenance/cleanup')
+      .set('Authorization', 'Bearer cron-secret')
+      .expect(204);
+    expect(await itemsOf(old)).toEqual(forgotten);
+    expect(await itemsOf(recent)).toEqual([
+      { note: 'Anna, nut allergy', hasAllergy: true },
+    ]);
+  });
+
+  it('is forgotten with their account', async () => {
+    const tabId = await orderedItem();
+    const guest = createClient(app);
+    await changeReservation(tabId, { userId: await guest.signIn() });
+    await guest.post('/api/auth/delete-user').expect(200);
+    expect(await itemsOf(tabId)).toEqual(forgotten);
   });
 });
 

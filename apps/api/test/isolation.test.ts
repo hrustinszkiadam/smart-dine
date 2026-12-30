@@ -13,11 +13,16 @@ import { addRestaurant } from './restaurant.js';
 import { addMenu, signInDevice } from './staff.js';
 
 const {
+  closures,
+  employees,
   memberships,
+  menuCategories,
+  menuItems,
   reservations,
   tabs,
   ticketItems,
   tickets,
+  users,
   waitlistEntries,
 } = schema;
 
@@ -62,7 +67,29 @@ const groups = {
     'cancelCheckout',
     'createTableSession',
   ],
-  owner: ['addEmployee'],
+  owner: [
+    'listEmployees',
+    'addEmployee',
+    'changeEmployee',
+    'deactivateEmployee',
+    'addCategory',
+    'renameCategory',
+    'removeCategory',
+    'addItem',
+    'changeItem',
+    'removeItem',
+    'reorderMenu',
+    'replaceOpeningHours',
+    'addClosure',
+    'removeClosure',
+    'changeFloorPlan',
+    'listMembers',
+    'addMember',
+    'removeMember',
+    'getReport',
+    'listHistory',
+  ],
+  admin: ['listManagedRestaurants', 'publishRestaurant'],
   table: [
     'getTableSession',
     'getTableMenu',
@@ -74,7 +101,7 @@ const groups = {
 
 interface Operation {
   id: string;
-  method: 'get' | 'post' | 'patch' | 'delete';
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete';
   path: string;
 }
 
@@ -90,6 +117,8 @@ let tabId: string;
 let ticketId: string;
 let itemId: string;
 let nextPin = 2000;
+/** Rows that the owner's endpoints may change and remove. */
+let spare: Awaited<ReturnType<typeof addSpareRows>>;
 let guest: Client;
 let otherGuest: Client;
 let staff: Client;
@@ -124,6 +153,19 @@ const inGroup = (group: keyof typeof groups) =>
 const bodies = (): Record<string, object> => ({
   unlockKiosk: { pin: '1234' },
   addEmployee: { name: 'Someone', pin: String(nextPin++) },
+  changeEmployee: { name: 'Someone Else' },
+  addCategory: { name: { en: 'Added' } },
+  renameCategory: { name: { en: 'Renamed' } },
+  addItem: { ...newDish, categoryId: spare.categoryId },
+  changeItem: { price: 100 },
+  reorderMenu: spare.order,
+  replaceOpeningHours: {
+    openingHours: [{ weekday: 1, opens: '12:00', closes: '22:00' }],
+  },
+  addClosure: { date: spare.closedDate, reason: null },
+  changeFloorPlan: { added: [], changed: [], removed: [] },
+  addMember: { email: spare.email, role: 'staff' },
+  publishRestaurant: { isPublished: true },
   seatWalkIn: { tableId, partySize: 2 },
   placeOrder: { tabId, items: [{ menuItemId, quantity: 1 }] },
   moveTicket: { status: 'preparing', version: 1 },
@@ -136,6 +178,73 @@ const bodies = (): Record<string, object> => ({
   joinWaitlist: { ...wanted, details: someone },
 });
 
+const newDish = {
+  name: { en: 'Spare dish' },
+  description: null,
+  price: 1000,
+  allergens: [],
+  photo: null,
+  isAvailable: true,
+};
+
+async function addSpareRows() {
+  const { db } = database;
+  const name = randomUUID();
+  const [category] = await db
+    .insert(menuCategories)
+    .values({ restaurantId, name: { en: 'Spare' }, position: 9 })
+    .returning();
+  const [item] = await db
+    .insert(menuItems)
+    .values({
+      ...newDish,
+      restaurantId,
+      categoryId: category!.id,
+      position: 9,
+    })
+    .returning();
+  const [employee] = await db
+    .insert(employees)
+    .values({ restaurantId, name, pinHash: name })
+    .returning();
+  const [user] = await db
+    .insert(users)
+    .values({ name, email: `${name}@example.com`, emailVerified: true })
+    .returning();
+  await db
+    .insert(memberships)
+    .values({ userId: user!.id, restaurantId, role: 'staff' });
+  const closedDate = '2030-01-01';
+  await db
+    .insert(closures)
+    .values({ restaurantId, date: closedDate })
+    .onConflictDoNothing();
+  const categories = await db
+    .select()
+    .from(menuCategories)
+    .where(eq(menuCategories.restaurantId, restaurantId));
+  const items = await db
+    .select()
+    .from(menuItems)
+    .where(eq(menuItems.restaurantId, restaurantId));
+  return {
+    categoryId: category!.id,
+    menuItemId: item!.id,
+    employeeId: employee!.id,
+    userId: user!.id,
+    email: user!.email,
+    closedDate,
+    order: {
+      categories: categories.map(({ id }) => ({
+        id,
+        itemIds: items
+          .filter(({ categoryId }) => categoryId === id)
+          .map((own) => own.id),
+      })),
+    },
+  };
+}
+
 function call(client: Client, { id, method, path }: Operation) {
   const url = path
     .replace('{restaurantId}', restaurantId)
@@ -144,6 +253,12 @@ function call(client: Client, { id, method, path }: Operation) {
     .replace('{ticketId}', ticketId)
     .replace('{itemId}', itemId)
     .replace('{tabId}', tabId)
+    .replace('{categoryId}', spare.categoryId)
+    .replace('{menuItemId}', spare.menuItemId)
+    .replace('{employeeId}', spare.employeeId)
+    .replace('{userId}', spare.userId)
+    .replace('{date}', spare.closedDate)
+    .replace('{managedId}', restaurantId)
     .replace(
       '{id}',
       path.includes('/reservations/{id}')
@@ -152,9 +267,12 @@ function call(client: Client, { id, method, path }: Operation) {
           ? entryId
           : restaurantId,
     );
-  const request = client[method](
-    `${url}${/Availability|DayReservations/.test(id) ? `?date=${date}` : ''}`,
-  );
+  const query: Record<string, string> = {
+    getAvailability: `?date=${date}`,
+    listDayReservations: `?date=${date}`,
+    getReport: `?from=${date}&until=${date}`,
+  };
+  const request = client[method](`${url}${query[id] ?? ''}`);
   if (id === 'holdTable') {
     return request.set('Idempotency-Key', randomUUID()).send({
       tableId,
@@ -261,6 +379,7 @@ beforeAll(async () => {
   const [ticket] = (await kiosk.kitchen()).tickets;
   ticketId = ticket.id;
   itemId = ticket.items[0].id;
+  spare = await addSpareRows();
 });
 afterAll(async () => {
   await app.close();
@@ -352,10 +471,33 @@ it('opens the endpoints of a restaurant only to its members', async () => {
     }
   }
   for (const operation of inGroup('owner')) {
-    expect((await call(staff, operation)).status).toBe(403);
-    expect((await call(owner, operation)).status).toBe(201);
+    expect((await call(staff, operation)).status, operation.id).toBe(403);
+    spare = await addSpareRows();
+    const { status } = await call(owner, operation);
+    expect.soft([200, 201, 204], operation.id).toContain(status);
   }
   expect(await readService()).toEqual(before);
+});
+
+it('opens the endpoints of the platform only to its admins', async () => {
+  for (const operation of inGroup('admin')) {
+    for (const client of [guest, staff, owner]) {
+      expect((await call(client, operation)).status, operation.id).toBe(403);
+    }
+  }
+  const admin = createClient(app);
+  const userId = await admin.signIn();
+  await database.db
+    .update(users)
+    .set({ isAdmin: true })
+    .where(eq(users.id, userId));
+  for (const operation of inGroup('admin')) {
+    const { status } = await call(admin, operation);
+    expect.soft([200, 204], operation.id).toContain(status);
+  }
+  for (const operation of inGroup('owner')) {
+    expect((await call(admin, operation)).status, operation.id).toBe(403);
+  }
 });
 
 it('opens the kiosk endpoints only with a PIN', async () => {

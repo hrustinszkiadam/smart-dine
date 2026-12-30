@@ -8,7 +8,7 @@ export type Problem = {
     type: string;
     title: string;
     status: number;
-    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'TABLE_CLOSED' | 'DEPOSIT_REQUIRED' | 'NOT_PAYABLE' | 'PAYING_ONLINE' | 'ALREADY_PAID' | 'ALREADY_WAITING' | 'INTERNAL' | 'NOT_READY';
+    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'TABLE_IN_USE' | 'ACCOUNT_NOT_FOUND' | 'TABLE_CLOSED' | 'DEPOSIT_REQUIRED' | 'NOT_PAYABLE' | 'PAYING_ONLINE' | 'ALREADY_PAID' | 'ALREADY_WAITING' | 'INTERNAL' | 'NOT_READY';
     instance?: string;
     errors?: Array<{
         path: string;
@@ -38,6 +38,7 @@ export type GetMeResponses = {
             isAnonymous: boolean;
         } | null;
         providers: Array<'google'>;
+        isAdmin: boolean;
         memberships: Array<{
             restaurantId: string;
             slug: string;
@@ -1018,6 +1019,32 @@ export type LockKioskResponses = {
 
 export type LockKioskResponse = LockKioskResponses[keyof LockKioskResponses];
 
+export type ListEmployeesData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/employees';
+};
+
+export type ListEmployeesErrors = {
+    default: Problem;
+};
+
+export type ListEmployeesError = ListEmployeesErrors[keyof ListEmployeesErrors];
+
+export type ListEmployeesResponses = {
+    200: {
+        items: Array<{
+            id: string;
+            name: string;
+        }>;
+    };
+};
+
+export type ListEmployeesResponse = ListEmployeesResponses[keyof ListEmployeesResponses];
+
 export type AddEmployeeData = {
     body: {
         name: string;
@@ -1044,6 +1071,53 @@ export type AddEmployeeResponses = {
 };
 
 export type AddEmployeeResponse = AddEmployeeResponses[keyof AddEmployeeResponses];
+
+export type DeactivateEmployeeData = {
+    body?: never;
+    path: {
+        employeeId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/employees/{employeeId}';
+};
+
+export type DeactivateEmployeeErrors = {
+    default: Problem;
+};
+
+export type DeactivateEmployeeError = DeactivateEmployeeErrors[keyof DeactivateEmployeeErrors];
+
+export type DeactivateEmployeeResponses = {
+    204: void;
+};
+
+export type DeactivateEmployeeResponse = DeactivateEmployeeResponses[keyof DeactivateEmployeeResponses];
+
+export type ChangeEmployeeData = {
+    body: {
+        name?: string;
+        pin?: string;
+    };
+    path: {
+        employeeId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/employees/{employeeId}';
+};
+
+export type ChangeEmployeeErrors = {
+    default: Problem;
+};
+
+export type ChangeEmployeeError = ChangeEmployeeErrors[keyof ChangeEmployeeErrors];
+
+export type ChangeEmployeeResponses = {
+    204: void;
+};
+
+export type ChangeEmployeeResponse = ChangeEmployeeResponses[keyof ChangeEmployeeResponses];
 
 export type GetFloorData = {
     body?: never;
@@ -1691,3 +1765,563 @@ export type LeaveWaitlistResponses = {
 };
 
 export type LeaveWaitlistResponse = LeaveWaitlistResponses[keyof LeaveWaitlistResponses];
+
+export type AddCategoryData = {
+    body: {
+        name: {
+            en?: string;
+            hu?: string;
+        };
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/menu/categories';
+};
+
+export type AddCategoryErrors = {
+    default: Problem;
+};
+
+export type AddCategoryError = AddCategoryErrors[keyof AddCategoryErrors];
+
+export type AddCategoryResponses = {
+    201: {
+        id: string;
+    };
+};
+
+export type AddCategoryResponse = AddCategoryResponses[keyof AddCategoryResponses];
+
+export type RemoveCategoryData = {
+    body?: never;
+    path: {
+        categoryId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/menu/categories/{categoryId}';
+};
+
+export type RemoveCategoryErrors = {
+    default: Problem;
+};
+
+export type RemoveCategoryError = RemoveCategoryErrors[keyof RemoveCategoryErrors];
+
+export type RemoveCategoryResponses = {
+    204: void;
+};
+
+export type RemoveCategoryResponse = RemoveCategoryResponses[keyof RemoveCategoryResponses];
+
+export type RenameCategoryData = {
+    body: {
+        name: {
+            en?: string;
+            hu?: string;
+        };
+    };
+    path: {
+        categoryId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/menu/categories/{categoryId}';
+};
+
+export type RenameCategoryErrors = {
+    default: Problem;
+};
+
+export type RenameCategoryError = RenameCategoryErrors[keyof RenameCategoryErrors];
+
+export type RenameCategoryResponses = {
+    204: void;
+};
+
+export type RenameCategoryResponse = RenameCategoryResponses[keyof RenameCategoryResponses];
+
+export type AddItemData = {
+    body: {
+        name: {
+            en?: string;
+            hu?: string;
+        };
+        description: {
+            en?: string;
+            hu?: string;
+        } | null;
+        price: number;
+        allergens: Array<'celery' | 'crustaceans' | 'eggs' | 'fish' | 'gluten' | 'lupin' | 'milk' | 'molluscs' | 'mustard' | 'nuts' | 'peanuts' | 'sesame' | 'soy' | 'sulphites'>;
+        photo: string | null;
+        isAvailable: boolean;
+        categoryId: string;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/menu/items';
+};
+
+export type AddItemErrors = {
+    default: Problem;
+};
+
+export type AddItemError = AddItemErrors[keyof AddItemErrors];
+
+export type AddItemResponses = {
+    201: {
+        id: string;
+    };
+};
+
+export type AddItemResponse = AddItemResponses[keyof AddItemResponses];
+
+export type RemoveItemData = {
+    body?: never;
+    path: {
+        menuItemId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/menu/items/{menuItemId}';
+};
+
+export type RemoveItemErrors = {
+    default: Problem;
+};
+
+export type RemoveItemError = RemoveItemErrors[keyof RemoveItemErrors];
+
+export type RemoveItemResponses = {
+    204: void;
+};
+
+export type RemoveItemResponse = RemoveItemResponses[keyof RemoveItemResponses];
+
+export type ChangeItemData = {
+    body: {
+        name?: {
+            en?: string;
+            hu?: string;
+        };
+        description?: {
+            en?: string;
+            hu?: string;
+        } | null;
+        price?: number;
+        allergens?: Array<'celery' | 'crustaceans' | 'eggs' | 'fish' | 'gluten' | 'lupin' | 'milk' | 'molluscs' | 'mustard' | 'nuts' | 'peanuts' | 'sesame' | 'soy' | 'sulphites'>;
+        photo?: string | null;
+        isAvailable?: boolean;
+    };
+    path: {
+        menuItemId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/menu/items/{menuItemId}';
+};
+
+export type ChangeItemErrors = {
+    default: Problem;
+};
+
+export type ChangeItemError = ChangeItemErrors[keyof ChangeItemErrors];
+
+export type ChangeItemResponses = {
+    204: void;
+};
+
+export type ChangeItemResponse = ChangeItemResponses[keyof ChangeItemResponses];
+
+export type ReorderMenuData = {
+    body: {
+        categories: Array<{
+            id: string;
+            itemIds: Array<string>;
+        }>;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/menu/order';
+};
+
+export type ReorderMenuErrors = {
+    default: Problem;
+};
+
+export type ReorderMenuError = ReorderMenuErrors[keyof ReorderMenuErrors];
+
+export type ReorderMenuResponses = {
+    204: void;
+};
+
+export type ReorderMenuResponse = ReorderMenuResponses[keyof ReorderMenuResponses];
+
+export type ReplaceOpeningHoursData = {
+    body: {
+        openingHours: Array<{
+            weekday: number;
+            opens: string;
+            closes: string;
+        }>;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/opening-hours';
+};
+
+export type ReplaceOpeningHoursErrors = {
+    default: Problem;
+};
+
+export type ReplaceOpeningHoursError = ReplaceOpeningHoursErrors[keyof ReplaceOpeningHoursErrors];
+
+export type ReplaceOpeningHoursResponses = {
+    204: void;
+};
+
+export type ReplaceOpeningHoursResponse = ReplaceOpeningHoursResponses[keyof ReplaceOpeningHoursResponses];
+
+export type AddClosureData = {
+    body: {
+        date: string;
+        reason: {
+            en?: string;
+            hu?: string;
+        } | null;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/closures';
+};
+
+export type AddClosureErrors = {
+    default: Problem;
+};
+
+export type AddClosureError = AddClosureErrors[keyof AddClosureErrors];
+
+export type AddClosureResponses = {
+    201: {
+        reservations: number;
+    };
+};
+
+export type AddClosureResponse = AddClosureResponses[keyof AddClosureResponses];
+
+export type RemoveClosureData = {
+    body?: never;
+    path: {
+        date: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/closures/{date}';
+};
+
+export type RemoveClosureErrors = {
+    default: Problem;
+};
+
+export type RemoveClosureError = RemoveClosureErrors[keyof RemoveClosureErrors];
+
+export type RemoveClosureResponses = {
+    204: void;
+};
+
+export type RemoveClosureResponse = RemoveClosureResponses[keyof RemoveClosureResponses];
+
+export type ChangeFloorPlanData = {
+    body: {
+        added: Array<{
+            label: string;
+            seats: number;
+            shape: 'round' | 'square' | 'rectangle';
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+            rotation: number;
+        }>;
+        changed: Array<{
+            label: string;
+            seats: number;
+            shape: 'round' | 'square' | 'rectangle';
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+            rotation: number;
+            id: string;
+        }>;
+        removed: Array<string>;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/floor-plan';
+};
+
+export type ChangeFloorPlanErrors = {
+    default: Problem;
+};
+
+export type ChangeFloorPlanError = ChangeFloorPlanErrors[keyof ChangeFloorPlanErrors];
+
+export type ChangeFloorPlanResponses = {
+    204: void;
+};
+
+export type ChangeFloorPlanResponse = ChangeFloorPlanResponses[keyof ChangeFloorPlanResponses];
+
+export type ListMembersData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/members';
+};
+
+export type ListMembersErrors = {
+    default: Problem;
+};
+
+export type ListMembersError = ListMembersErrors[keyof ListMembersErrors];
+
+export type ListMembersResponses = {
+    200: {
+        items: Array<{
+            userId: string;
+            name: string;
+            email: string;
+            role: 'staff' | 'owner';
+        }>;
+    };
+};
+
+export type ListMembersResponse = ListMembersResponses[keyof ListMembersResponses];
+
+export type AddMemberData = {
+    body: {
+        email: string;
+        role: 'staff' | 'owner';
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/members';
+};
+
+export type AddMemberErrors = {
+    default: Problem;
+};
+
+export type AddMemberError = AddMemberErrors[keyof AddMemberErrors];
+
+export type AddMemberResponses = {
+    204: void;
+};
+
+export type AddMemberResponse = AddMemberResponses[keyof AddMemberResponses];
+
+export type RemoveMemberData = {
+    body?: never;
+    path: {
+        userId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/members/{userId}';
+};
+
+export type RemoveMemberErrors = {
+    default: Problem;
+};
+
+export type RemoveMemberError = RemoveMemberErrors[keyof RemoveMemberErrors];
+
+export type RemoveMemberResponses = {
+    204: void;
+};
+
+export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses];
+
+export type GetReportData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query: {
+        from: string;
+        until: string;
+    };
+    url: '/api/v1/restaurants/{restaurantId}/reports';
+};
+
+export type GetReportErrors = {
+    default: Problem;
+};
+
+export type GetReportError = GetReportErrors[keyof GetReportErrors];
+
+export type GetReportResponses = {
+    200: {
+        guests: number;
+        visits: number;
+        dueReservations: number;
+        noShows: number;
+        revenue: {
+            amount: number;
+            currency: 'HUF' | 'EUR';
+        };
+        bills: number;
+        days: Array<{
+            date: string;
+            guests: number;
+            revenue: number;
+        }>;
+        hours: Array<{
+            weekday: number;
+            hour: number;
+            guests: number;
+        }>;
+    };
+};
+
+export type GetReportResponse = GetReportResponses[keyof GetReportResponses];
+
+export type ListHistoryData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query?: {
+        about?: 'service' | 'settings';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/restaurants/{restaurantId}/audit-log';
+};
+
+export type ListHistoryErrors = {
+    default: Problem;
+};
+
+export type ListHistoryError = ListHistoryErrors[keyof ListHistoryErrors];
+
+export type ListHistoryResponses = {
+    200: {
+        items: Array<{
+            id: string;
+            action: 'kiosk.unlocked' | 'reservation.seated' | 'reservation.no_show' | 'walk_in.seated' | 'table_code.created' | 'order.placed' | 'ticket.moved' | 'item.voided' | 'tab.changed' | 'tab.closed' | 'payment.canceled' | 'employee.added' | 'employee.renamed' | 'employee.pin_replaced' | 'employee.deactivated' | 'account.added' | 'account.removed' | 'menu.category_added' | 'menu.category_renamed' | 'menu.category_removed' | 'menu.item_added' | 'menu.item_changed' | 'menu.item_removed' | 'menu.reordered' | 'hours.changed' | 'closure.added' | 'closure.removed' | 'floor_plan.changed' | 'restaurant.published' | 'restaurant.hidden';
+            createdAt: string;
+            employee: string | null;
+            account: string | null;
+            table: string | null;
+            details: {
+                name?: string | {
+                    en?: string;
+                    hu?: string;
+                };
+                previousName?: string | {
+                    en?: string;
+                    hu?: string;
+                };
+                from?: string;
+                to?: string;
+                partySize?: number;
+                paidWith?: string;
+                total?: number;
+                currency?: 'HUF' | 'EUR';
+                date?: string;
+                role?: string;
+                fields?: Array<string>;
+                before?: {
+                    price?: number;
+                    isAvailable?: boolean;
+                    name?: {
+                        en?: string;
+                        hu?: string;
+                    };
+                };
+                after?: {
+                    price?: number;
+                    isAvailable?: boolean;
+                    name?: {
+                        en?: string;
+                        hu?: string;
+                    };
+                };
+                added?: Array<string>;
+                changed?: Array<string>;
+                removed?: Array<string>;
+            };
+        }>;
+        nextCursor: string | null;
+    };
+};
+
+export type ListHistoryResponse = ListHistoryResponses[keyof ListHistoryResponses];
+
+export type ListManagedRestaurantsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/restaurants';
+};
+
+export type ListManagedRestaurantsErrors = {
+    default: Problem;
+};
+
+export type ListManagedRestaurantsError = ListManagedRestaurantsErrors[keyof ListManagedRestaurantsErrors];
+
+export type ListManagedRestaurantsResponses = {
+    200: {
+        items: Array<{
+            id: string;
+            slug: string;
+            name: string;
+            city: string;
+            isPublished: boolean;
+        }>;
+    };
+};
+
+export type ListManagedRestaurantsResponse = ListManagedRestaurantsResponses[keyof ListManagedRestaurantsResponses];
+
+export type PublishRestaurantData = {
+    body: {
+        isPublished: boolean;
+    };
+    path: {
+        managedId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/restaurants/{managedId}';
+};
+
+export type PublishRestaurantErrors = {
+    default: Problem;
+};
+
+export type PublishRestaurantError = PublishRestaurantErrors[keyof PublishRestaurantErrors];
+
+export type PublishRestaurantResponses = {
+    204: void;
+};
+
+export type PublishRestaurantResponse = PublishRestaurantResponses[keyof PublishRestaurantResponses];

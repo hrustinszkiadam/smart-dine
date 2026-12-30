@@ -70,6 +70,7 @@ describe('GET /me', () => {
     expect(body).toEqual({
       user: null,
       providers: ['google'],
+      isAdmin: false,
       memberships: [],
     });
   });

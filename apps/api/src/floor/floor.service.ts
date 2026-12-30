@@ -13,7 +13,18 @@ import {
   type Transaction,
   withTenant,
 } from '@smartdine/db';
-import { and, asc, eq, gt, inArray, lt, lte, ne, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  ne,
+  sql,
+} from 'drizzle-orm';
 import type { Actor } from '../auth/access.js';
 import { CodedException } from '../common/coded.exception.js';
 import { violates } from '../common/database-errors.js';
@@ -53,7 +64,9 @@ export class FloorService {
       const plan = await tx
         .select()
         .from(tables)
-        .where(eq(tables.restaurantId, restaurantId))
+        .where(
+          and(eq(tables.restaurantId, restaurantId), isNull(tables.removedAt)),
+        )
         .orderBy(sql`length(${tables.label})`, asc(tables.label));
       const visits = await tx
         .select({
@@ -127,15 +140,19 @@ export class FloorService {
   async seatWalkIn(actor: Actor, { tableId, partySize }: WalkIn) {
     const { restaurantId } = actor;
     await this.occupy(actor, async (tx) => {
+      await lockTable(tx, tableId);
       const [place] = await tx
         .select({ locale: restaurants.defaultLocale })
         .from(tables)
         .innerJoin(restaurants, eq(restaurants.id, tables.restaurantId))
         .where(
-          and(eq(tables.id, tableId), eq(tables.restaurantId, restaurantId)),
+          and(
+            eq(tables.id, tableId),
+            eq(tables.restaurantId, restaurantId),
+            isNull(tables.removedAt),
+          ),
         );
       if (!place) throw new NotFoundException();
-      await lockTable(tx, tableId);
       const next = tx
         .select({ startsAt: sql`min(${reservations.startsAt})` })
         .from(reservations)

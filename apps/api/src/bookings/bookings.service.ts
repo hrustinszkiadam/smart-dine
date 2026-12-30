@@ -30,6 +30,7 @@ import {
   gte,
   inArray,
   isNotNull,
+  isNull,
   lt,
   ne,
   notInArray,
@@ -395,21 +396,7 @@ export class BookingsService {
     { tableId, startsAt, partySize, locale }: NewReservation,
   ): Promise<Reservation> {
     const schedule = await readSchedule(tx, restaurantId);
-    const [table] = await tx
-      .select({ seats: tables.seats })
-      .from(tables)
-      .where(
-        and(eq(tables.id, tableId), eq(tables.restaurantId, restaurantId)),
-      );
     const start = Temporal.Instant.from(startsAt);
-    if (
-      !table ||
-      table.seats < partySize ||
-      !isBookable(schedule, start, Temporal.Now.instant())
-    ) {
-      throw new CodedException(409, 'NOT_BOOKABLE');
-    }
-
     const isOwnHold = and(
       eq(reservations.userId, userId),
       eq(reservations.status, 'held'),
@@ -424,6 +411,25 @@ export class BookingsService {
       ...previous.map((hold) => hold.tableId),
     ]);
     for (const id of [...involved].toSorted()) await lock(tx, `table:${id}`);
+
+    // Only now, because the owner may have removed the table while this waited
+    const [table] = await tx
+      .select({ seats: tables.seats })
+      .from(tables)
+      .where(
+        and(
+          eq(tables.id, tableId),
+          eq(tables.restaurantId, restaurantId),
+          isNull(tables.removedAt),
+        ),
+      );
+    if (
+      !table ||
+      table.seats < partySize ||
+      !isBookable(schedule, start, Temporal.Now.instant())
+    ) {
+      throw new CodedException(409, 'NOT_BOOKABLE');
+    }
 
     const givenUp = await tx
       .update(reservations)

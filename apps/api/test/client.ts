@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { appOrigin } from './env.js';
 
-type Method = 'get' | 'post' | 'patch' | 'delete';
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 /** A browser of its own: it has its own address and keeps its own cookies. */
 export function createClient(app: INestApplication) {
@@ -14,6 +14,7 @@ export function createClient(app: INestApplication) {
   const client = {
     get: (path: string) => send('get', path),
     post: (path: string, body: object = {}) => send('post', path).send(body),
+    put: (path: string, body: object = {}) => send('put', path).send(body),
     patch: (path: string, body: object = {}) => send('patch', path).send(body),
     delete: (path: string) => send('delete', path),
     /** Returns the id of the new user. */

@@ -13,6 +13,7 @@ Differences from the original plan are recorded in `docs/decisions.md`. Read it 
 | `pnpm dev`                                         | Web on 3000, API on 4000                                           |
 | `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | Static checks                                                      |
 | `pnpm test`, `pnpm test:db`                        | Unit tests; tests against real PostgreSQL and Redis (needs Docker) |
+| `pnpm --filter @smartdine/stand-ins start`         | Payments and emails without accounts (values in `.env.example`)    |
 | `pnpm generate:client`                             | Regenerate the web app's API client                                |
 | `pnpm db:generate`                                 | Write a migration after a schema change                            |
 
@@ -23,6 +24,7 @@ Differences from the original plan are recorded in `docs/decisions.md`. Read it 
 - `packages/contracts`: Zod schemas, enums, transitions and event types for both apps.
 - `packages/db`: Drizzle schema, migrations, seed and database roles.
 - `tools/api-client`: client generator, the only package on TypeScript 6.
+- `tools/stand-ins`: answers like Stripe and Resend, for tests and local work.
 - `e2e`: Playwright.
 
 ## Rules
@@ -30,7 +32,7 @@ Differences from the original plan are recorded in `docs/decisions.md`. Read it 
 - Relative imports end in `.js` everywhere except `apps/web`.
 - In NestJS, import injected classes as values. `import type` breaks injection.
 - Every table with a `restaurant_id` needs a row-level security policy.
-- Requests use the restricted `smartdine_app` role. Only migrations, the outbox and the cleanup use the owner role.
+- Requests use the restricted `smartdine_app` role. Only migrations, the outbox and its handlers, the hourly run and what Stripe reports use the owner role.
 - Never use `drizzle-kit push`. Migrations must work with the previous deployed version.
 - Money is an integer in the smallest unit plus a currency. Totals are calculated, never stored.
 - The API returns error codes, never sentences for users.

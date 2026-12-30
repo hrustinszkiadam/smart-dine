@@ -13,8 +13,14 @@ import {
 } from 'drizzle-orm';
 import { DATABASE } from '../common/database.module.js';
 
-const { idempotencyKeys, reservations, sessions, users, verifications } =
-  schema;
+const {
+  idempotencyKeys,
+  outbox,
+  reservations,
+  sessions,
+  users,
+  verifications,
+} = schema;
 
 const daysAgo = (days: number) => sql`now() - make_interval(days => ${days})`;
 
@@ -61,6 +67,7 @@ export class CleanupService {
     await this.db
       .delete(idempotencyKeys)
       .where(lt(idempotencyKeys.createdAt, daysAgo(1)));
+    await this.db.delete(outbox).where(lt(outbox.processedAt, daysAgo(1)));
     await this.db.delete(sessions).where(lt(sessions.expiresAt, sql`now()`));
     await this.db
       .delete(verifications)

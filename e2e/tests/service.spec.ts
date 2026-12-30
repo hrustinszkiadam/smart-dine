@@ -47,6 +47,25 @@ async function order(page: Page, open: string) {
   await expect(dialog).toBeHidden();
 }
 
+function ticketButton(
+  kitchen: Page,
+  step: string,
+  label: string,
+  round: number,
+) {
+  return kitchen.getByRole('button', {
+    name: `${step}: table ${label}, round ${round}`,
+    exact: true,
+  });
+}
+
+async function cook(kitchen: Page, label: string, round: number) {
+  const ticket = (step: string) => ticketButton(kitchen, step, label, round);
+  await press(ticket('Start preparing'), ticket('Mark ready'));
+  await press(ticket('Mark ready'), ticket('Mark served'));
+  await press(ticket('Mark served'), ticket('Served'));
+}
+
 async function payByCard(page: Page, label: string) {
   await page.getByRole('button', { name: 'Guests want to pay' }).click();
   await page.getByRole('link', { name: 'Cashier' }).click();
@@ -104,10 +123,7 @@ test('the kitchen gets an order that was sent while it had no connection', async
   await enterPin(kitchen, kiosk.pin);
   await expect(kitchen.getByText('Connected', { exact: true })).toBeVisible();
   const ticket = (step: string, round: number) =>
-    kitchen.getByRole('button', {
-      name: `${step}: table ${label}, round ${round}`,
-      exact: true,
-    });
+    ticketButton(kitchen, step, label, round);
 
   await order(page, 'Take order');
   await expect(ticket('Start preparing', 1)).toBeVisible();
@@ -127,11 +143,7 @@ test('the kitchen gets an order that was sent while it had no connection', async
   await ticket('Start preparing', 1).click();
   await kitchen.getByRole('button', { name: `Undo table ${label}` }).click();
   await expect(ticket('Start preparing', 1)).toBeVisible();
-  for (const round of [1, 2]) {
-    await press(ticket('Start preparing', round), ticket('Mark ready', round));
-    await press(ticket('Mark ready', round), ticket('Mark served', round));
-    await press(ticket('Mark served', round), ticket('Served', round));
-  }
+  for (const round of [1, 2]) await cook(kitchen, label, round);
   await expect(page.getByText(/^Served/)).toHaveCount(2);
   await expectNoViolations(page);
 
@@ -194,5 +206,14 @@ test('an order whose answer got lost is cooked once', async ({
   await dialog.getByRole('button', { name: 'Send to the kitchen' }).click();
   await expect(page.getByText('Round 1 is in the kitchen.')).toBeVisible();
   await expect(page.getByText(/^Queued/)).toHaveCount(1);
+
+  const kitchen = await kiosk.openDevice();
+  await kitchen.goto(staffPage('kitchen'));
+  await enterPin(kitchen, kiosk.pin);
+  await expect(
+    ticketButton(kitchen, 'Start preparing', label, 1),
+  ).toBeVisible();
+  await cook(kitchen, label, 1);
+  await expect(page.getByText(/^Served/)).toHaveCount(1);
   await payByCard(page, label);
 });

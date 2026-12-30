@@ -25,9 +25,10 @@ import {
   text,
   time,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { appRole, createdAt, id, updatedAt } from './columns.js';
+import { appRole, createdAt, id, moment, updatedAt } from './columns.js';
 
 /** Whoever may read a restaurant may read this too. Only the restaurant itself changes it. */
 const publicContentPolicies = (table: string) => [
@@ -83,14 +84,20 @@ export const restaurants = pgTable(
     pgPolicy('restaurants_read', {
       for: 'select',
       to: appRole,
-      // Its members and the guests at its tables also read one that isn't published
-      using: sql`is_published OR id IN (SELECT restaurant_id FROM memberships WHERE user_id = (SELECT app_user_id())) OR id IN (SELECT restaurant_id FROM tabs WHERE id = (SELECT app_tab_id()))`,
+      // Its members, its guests and the platform's admins also read one that isn't published
+      using: sql`is_published OR id IN (SELECT restaurant_id FROM memberships WHERE user_id = (SELECT app_user_id())) OR id IN (SELECT restaurant_id FROM tabs WHERE id = (SELECT app_tab_id())) OR id IN (SELECT app_visited_restaurant_ids()) OR (SELECT app_is_admin())`,
     }),
     pgPolicy('restaurants_update', {
       for: 'update',
       to: appRole,
       using: sql`id = (SELECT app_restaurant_id())`,
       withCheck: sql`id = (SELECT app_restaurant_id())`,
+    }),
+    pgPolicy('restaurants_admin_update', {
+      for: 'update',
+      to: appRole,
+      using: sql`(SELECT app_is_admin())`,
+      withCheck: sql`(SELECT app_is_admin())`,
     }),
   ],
 );
@@ -147,9 +154,13 @@ export const tables = pgTable(
     width: integer().notNull(),
     height: integer().notNull(),
     rotation: smallint().notNull().default(0),
+    /** Past reservations and bills still refer to a table that is gone. */
+    removedAt: moment('removed_at'),
   },
   (table) => [
-    unique('tables_label').on(table.restaurantId, table.label),
+    uniqueIndex('tables_label')
+      .on(table.restaurantId, table.label)
+      .where(sql`${table.removedAt} IS NULL`),
     unique('tables_id_restaurant').on(table.id, table.restaurantId),
     check('tables_seats', sql`${table.seats} BETWEEN 1 AND 20`),
     check('tables_size', sql`${table.width} > 0 AND ${table.height} > 0`),

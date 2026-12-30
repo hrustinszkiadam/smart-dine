@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { pgRole, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const appRole = pgRole('smartdine_app').existing();
@@ -10,3 +11,6 @@ export const updatedAt = () =>
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date());
+
+/** Guests of a hidden restaurant can still read it, but only its members make new reservations. */
+export const isBookable = sql`(restaurant_id IN (SELECT id FROM restaurants WHERE is_published) OR restaurant_id IN (SELECT restaurant_id FROM memberships WHERE user_id = (SELECT app_user_id())))`;

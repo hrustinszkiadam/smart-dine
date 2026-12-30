@@ -4,7 +4,6 @@ export const publicPages = [
   '/restaurants/in/budapest',
   '/restaurants/cuisine/italian',
   '/r/fustos-kanal',
-  '/demo',
   '/about',
   '/privacy',
 ];

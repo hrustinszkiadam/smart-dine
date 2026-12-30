@@ -102,6 +102,7 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
   });
 
   const holding = useMutation({
+    networkMode: 'always',
     mutationFn: async ({
       table,
       slot: { startsAt },
@@ -170,6 +171,7 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
   });
 
   const confirming = useMutation({
+    networkMode: 'always',
     mutationFn: ({ reservationId }: Hold) =>
       answerOf(
         confirmReservation({
@@ -203,7 +205,11 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
     onMutate: () => setProblem(undefined),
     onSuccess: ({ url }) => {
       // The next reservation in this tab starts from the beginning
-      changeDraft({ step: 'party' });
+      window.addEventListener(
+        'pagehide',
+        () => changeDraft({ step: 'party' }),
+        { once: true },
+      );
       window.location.assign(url);
     },
     onError: (error, held) => handleFailure(error, lostOf(held)),

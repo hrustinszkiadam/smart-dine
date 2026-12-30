@@ -16,7 +16,7 @@ export function WaitlistSection() {
     queryFn: ({ signal }) => answerOf(listMyWaitlist({ client: api, signal })),
   });
 
-  if (waitlist.isError) {
+  if (waitlist.isError && !waitlist.data) {
     return (
       <Notice tone="danger" role="alert">
         {t('waitlist.failed')}

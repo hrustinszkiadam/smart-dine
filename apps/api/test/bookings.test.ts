@@ -279,6 +279,21 @@ describe('a hold that ran out', () => {
     expect((await confirm(anna, body.id)).body.status).toBe('confirmed');
   });
 
+  it('can still be confirmed after the cleanup has expired it', async () => {
+    const { body } = await hold(anna);
+    await runOutHolds();
+    await cleanUp('cron-secret');
+    expect((await confirm(anna, body.id)).body.status).toBe('confirmed');
+  });
+
+  it('takes corrected details when the confirmation is repeated', async () => {
+    const { id } = await book(anna);
+    const again = await confirm(anna, id, { ...guest, note: 'Nut allergy' });
+    expect(again.status).toBe(200);
+    const [row] = await database.db.select().from(reservations);
+    expect(row).toMatchObject({ status: 'confirmed', note: 'Nut allergy' });
+  });
+
   it('is lost once someone else takes the table', async () => {
     const { body } = await hold(anna);
     await runOutHolds();
@@ -407,6 +422,15 @@ describe('my reservations', () => {
 });
 
 describe('the hourly cleanup', () => {
+  it('does not wait for a guest who is booking', async () => {
+    await hold(anna);
+    await runOutHolds();
+    await database.db.transaction(async (tx) => {
+      await tx.select().from(reservations).for('update');
+      expect((await cleanUp('cron-secret')).status).toBe(204);
+    });
+  });
+
   it('only answers to its secret', async () => {
     expect((await cleanUp('wrong')).status).toBe(401);
     expect((await cleanUp('cron-secret')).status).toBe(204);

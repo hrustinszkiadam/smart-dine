@@ -99,6 +99,8 @@ export class BookingsController {
 
   @Post('reservations/:id/confirm')
   @HttpCode(200)
+  // Keeps one visitor from filling restaurants, and leaves room for a shared address
+  @Limit({ max: 40, seconds: 60 * 60 })
   @ApiOperation({ summary: 'Turn a hold into a reservation' })
   @ApiOkResponse({ standardSchema: reservationSchema })
   @SerializeOptions({ schema: reservationSchema })

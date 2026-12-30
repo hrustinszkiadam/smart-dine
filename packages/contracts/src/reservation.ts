@@ -32,7 +32,8 @@ export const reservationTransitions: Record<
   completed: [],
   cancelled: [],
   no_show: [],
-  expired: [],
+  // Nobody else may have wanted the table
+  expired: ['confirmed'],
 };
 
 /** The statuses that may change to this one. */

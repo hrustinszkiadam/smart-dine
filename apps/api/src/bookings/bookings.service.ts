@@ -102,19 +102,29 @@ export class BookingsService {
     }
   }
 
-  confirm(tenant: UserTenant, id: string, details: GuestDetails) {
+  /** May be repeated, for example with corrected details after a lost answer. */
+  async confirm(tenant: UserTenant, id: string, details: GuestDetails) {
+    try {
+      return await this.confirmOwn(tenant, id, details);
+    } catch (error) {
+      if (isOverlap(error)) throw new CodedException(409, 'HOLD_EXPIRED');
+      throw error;
+    }
+  }
+
+  private confirmOwn(tenant: UserTenant, id: string, details: GuestDetails) {
     return withTenant(this.db, tenant, async (tx): Promise<Reservation> => {
       const current = await ownReservation(tx, tenant.userId, id);
-      if (current.status === 'confirmed') return current;
 
       // A hold that ran out is still good as long as nobody else took the table
       await lock(tx, `table:${current.table.id}`);
+      await tx.execute(sql`SELECT expire_holds(${current.table.id})`);
       const updated = await tx
         .update(reservations)
         .set({
           status: 'confirmed',
           holdExpiresAt: null,
-          confirmedAt: sql`now()`,
+          confirmedAt: sql`coalesce(${reservations.confirmedAt}, now())`,
           guestName: details.name,
           guestEmail: details.email,
           guestPhone: details.phone,
@@ -123,7 +133,10 @@ export class BookingsService {
         .where(
           and(
             eq(reservations.id, id),
-            inArray(reservations.status, statusesBefore('confirmed')),
+            inArray(reservations.status, [
+              ...statusesBefore('confirmed'),
+              'confirmed',
+            ]),
             hasNotStarted,
           ),
         )

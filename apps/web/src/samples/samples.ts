@@ -261,45 +261,7 @@ export const sampleFloor: SampleFloorTable[] = [
   },
 ];
 
-export interface SampleArrival {
-  id: string;
-  time: string;
-  name: string;
-  guests: number;
-  table?: string;
-  lateMinutes?: number;
-  note?: Localized;
-}
-
-export const sampleArrivals: SampleArrival[] = [
-  {
-    id: 'a1',
-    time: '18:30',
-    name: 'Oliver Brandt',
-    guests: 8,
-    table: '9',
-    lateMinutes: 12,
-    note: { en: 'Birthday, bringing a cake', hu: 'Születésnap, hoznak tortát' },
-  },
-  { id: 'a2', time: '18:45', name: 'Nagy Réka', guests: 4, table: '15' },
-  {
-    id: 'a3',
-    time: '19:00',
-    name: 'Kovács-Szentgyörgyi Bernadett',
-    guests: 4,
-    table: '6',
-    note: { en: 'High chair', hu: 'Etetőszék kell' },
-  },
-  { id: 'a4', time: '19:30', name: 'Lucía Ferrer', guests: 3, table: '8' },
-  { id: 'a5', time: '20:30', name: 'Tóth Márk', guests: 2, table: '2' },
-];
-
-export const sampleWaitlist = [
-  { id: 'w1', name: 'Emma Lindqvist', guests: 2, since: '18:31' },
-  { id: 'w2', name: 'Farkas Dániel', guests: 5, since: '18:38' },
-];
-
-/** The open order of table 12, which the floor mockup opens. */
+/** The open order of table 12. */
 export const sampleOrder: {
   quantity: number;
   name: Localized;
@@ -332,47 +294,6 @@ export const sampleOrder: {
     price: huf(7900),
   },
 ];
-
-type SampleOrder = typeof sampleOrder;
-
-const line = (
-  quantity: number,
-  en: string,
-  hu: string,
-  price: number,
-): SampleOrder[number] => ({ quantity, name: { en, hu }, price: huf(price) });
-
-const goulash = (quantity: number) =>
-  line(quantity, 'Goulash soup', 'Gulyásleves', 2490);
-const dumplings = (quantity: number) =>
-  line(quantity, 'Somló sponge dumplings', 'Somlói galuska', 2290);
-const lemonade = (quantity: number) =>
-  line(quantity, 'Elderflower lemonade', 'Bodzás limonádé', 1190);
-
-/** The open orders of the sample floor, by table. */
-export const sampleOrders: Record<string, SampleOrder> = {
-  '1': [
-    goulash(1),
-    line(1, 'Baked goat cheese, beetroot', 'Sült kecskesajt céklával', 3290),
-  ],
-  '3': [
-    line(1, 'Goose leg, red cabbage', 'Libacomb párolt káposztával', 6890),
-    line(2, 'Wild mushroom soup', 'Erdei gombaleves', 2690),
-    dumplings(4),
-  ],
-  '5': [goulash(2), lemonade(2)],
-  '7': [
-    goulash(3),
-    line(2, 'Fried cheese, tartare sauce', 'Rántott sajt tartárral', 3990),
-    lemonade(5),
-  ],
-  '10': [
-    line(2, 'Tenderloin with bone marrow', 'Bélszín csontvelővel', 8990),
-    line(2, 'Pickles from the cellar', 'Pincei savanyúság', 1290),
-  ],
-  '12': sampleOrder,
-  '13': [dumplings(3), lemonade(3)],
-};
 
 export type SampleTicketState = 'queued' | 'preparing' | 'ready';
 

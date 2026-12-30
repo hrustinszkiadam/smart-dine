@@ -51,6 +51,7 @@ function inOrder(visits: readonly Visit[]) {
 
 function Bills({ floor }: { floor: Floor }) {
   const t = useTranslations('Cashier');
+  const views = useTranslations('Manage');
   const service = useTranslations('Floor');
   const locale = useLocale();
   const format = useFormatter();
@@ -74,6 +75,7 @@ function Bills({ floor }: { floor: Floor }) {
     <div className="flex min-h-dvh flex-col md:h-dvh md:min-h-0">
       <ManageBar view="cashier" now={now} timeZone={timeZone} />
       <main className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <h1 className="sr-only">{views('cashier')}</h1>
         <section
           aria-labelledby="bills"
           className={cn(
@@ -81,14 +83,14 @@ function Bills({ floor }: { floor: Floor }) {
             selected && 'max-md:hidden',
           )}
         >
-          <h1
+          <h2
             id="bills"
             ref={heading}
             tabIndex={-1}
             className="type-heading outline-none"
           >
             {t('title')}
-          </h1>
+          </h2>
           {visits.length === 0 && (
             <p className="mt-2 text-on-bg-muted">{t('none')}</p>
           )}

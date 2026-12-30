@@ -53,7 +53,7 @@ export function OrderPad({ open, onOpenChange, ...order }: OrderPadProps) {
       <Primitive.Portal>
         <Primitive.Content
           aria-describedby={undefined}
-          className="fixed inset-0 z-40 flex flex-col bg-bg text-on-bg transition-opacity duration-200 starting:opacity-0"
+          className="fixed inset-0 z-40 flex flex-col bg-bg text-on-bg"
         >
           <header className="flex min-h-16 shrink-0 items-center gap-4 border-b border-line px-4">
             <Primitive.Title className="flex-1 type-title">

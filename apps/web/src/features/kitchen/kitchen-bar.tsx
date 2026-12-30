@@ -33,7 +33,7 @@ export function KitchenBar({
   const t = useTranslations('Kitchen');
   const format = useFormatter();
   const { employee, lock, connection } = useStaff();
-  const isOnline = connection.state === 'connected';
+  const isOnline = !('since' in connection);
   const Connection = isOnline ? Wifi : WifiOff;
 
   return (
@@ -86,7 +86,7 @@ export function KitchenBar({
         <p className="flex shrink-0 items-center gap-2 text-on-bg-muted">
           <Connection aria-hidden className="size-[1.1em]" />
           <span className="max-xl:sr-only">
-            {isOnline ? t('online') : t('offline')}
+            {t(isOnline ? connection.state : 'offline')}
           </span>
         </p>
         <time

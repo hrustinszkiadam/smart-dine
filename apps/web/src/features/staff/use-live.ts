@@ -15,7 +15,7 @@ const screens: Record<LiveEvent, string[]> = {
 };
 
 export type Connection =
-  | { state: 'connected' }
+  | { state: 'connecting' | 'connected' }
   /** `paused` saves the server's memory while nobody uses the screen. */
   | { state: 'lost' | 'paused'; since: Date };
 
@@ -26,7 +26,7 @@ export type Connection =
 export function useLive(restaurantId: string, onRefused: () => void) {
   const queryClient = useQueryClient();
   const [connection, setConnection] = useState<Connection>({
-    state: 'connected',
+    state: 'connecting',
   });
   const resume = useRef(() => {});
   const refuse = useEffectEvent(onRefused);
@@ -34,6 +34,7 @@ export function useLive(restaurantId: string, onRefused: () => void) {
   useEffect(() => {
     const socket = io('/live', {
       path: '/api/socket.io',
+      addTrailingSlash: false,
       transports: ['websocket'],
       auth: { restaurantId },
       forceNew: true,

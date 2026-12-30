@@ -58,6 +58,8 @@ export class RedisIoAdapter extends IoAdapter {
     const server = super.createIOServer(port, {
       ...options,
       path: '/api/socket.io',
+      // Next.js, which passes the connection on in local work, redirects a trailing slash
+      addTrailingSlash: false,
       transports: ['websocket'],
       serveClient: false,
       allowRequest: (request, callback) =>

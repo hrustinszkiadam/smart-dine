@@ -252,7 +252,6 @@
       "ready": "<b>{count, number}</b> ready"
     },
     "more": "{count, number} more",
-    "online": "Connected",
     "offline": "Offline",
     "outOfDate": "No connection. This screen may be out of date. Last update {time}.",
     "empty": "No orders waiting",
@@ -263,7 +262,9 @@
     "voided": "Cancelled",
     "lock": "Lock, {name} is working",
     "paused": "Paused. New orders don’t appear. Last update {time}.",
-    "resume": "Resume"
+    "resume": "Resume",
+    "connecting": "Connecting…",
+    "connected": "Connected"
   },
   "Manage": {
     "views": "Views",
@@ -298,7 +299,8 @@
       "itemUnavailable": "Something in the order has just run out. Remove it and send the rest.",
       "rateLimited": "Too many requests. Try again in a minute.",
       "failed": "That didn’t work. Check the connection and try again."
-    }
+    },
+    "connecting": "Connecting…"
   },
   "Floor": {
     "title": "Floor",
@@ -617,7 +619,7 @@
     },
     "today": {
       "title": "What works today",
-      "text": "You can browse restaurants by city and cuisine, read their menus, look at their floor plans and reserve a table on them, in English and Hungarian. Ordering by phone and the screens for staff come next."
+      "text": "You can browse restaurants by city and cuisine, read their menus, look at their floor plans and reserve a table on them, in English and Hungarian. Staff seat guests, take orders and close bills on a live floor plan, and the kitchen follows along on its own screen. Ordering by phone comes next."
     },
     "built": {
       "title": "How it is built",
@@ -633,11 +635,12 @@
     "description": "What SmartDine stores when you reserve a table, for how long, and the services it runs on. There are no analytics and no ads.",
     "lead": "In short: we store what a reservation needs, delete it soon after, and show no ads or analytics.",
     "cookies": {
-      "title": "Three cookies",
-      "text": "The first two are set only when you choose something in the menu, and last a year. The third is set when you reserve or sign in, and lasts 30 days. The site needs all of them to do what you asked for, so there is no consent banner. You can delete them in your browser at any time.",
+      "title": "Four cookies",
+      "text": "The first two are set only when you choose something in the menu, and last a year. The third is set when you reserve or sign in, and lasts 30 days. The fourth is only for restaurant staff, and lasts 12 hours. The site needs all of them to do what you asked for, so there is no consent banner. You can delete them in your browser at any time.",
       "locale": "The language you chose: English or Hungarian.",
       "theme": "The theme you chose: light, dark or the same as your device.",
-      "session": "Shows that the reservations are yours. Its full name starts with “smartdine” or “__Secure-smartdine”. While you sign in with Google, a second one with the same start is set for a few minutes."
+      "session": "Shows that the reservations are yours. Its full name starts with “smartdine” or “__Secure-smartdine”. While you sign in with Google, a second one with the same start is set for a few minutes.",
+      "kiosk": "Shows which employee opened the staff screens with their PIN."
     },
     "search": {
       "title": "Searches",
@@ -668,6 +671,10 @@
       "title": "Accounts",
       "text": "You can reserve without signing in. We then create an account with no name or address that only your browser can open. If you sign in with Google, we get your name, email address and profile picture from it, and nothing that would let us use your Google account.",
       "delete": "You can delete either kind on the <link>My reservations</link> page. This cancels your upcoming reservations and removes your details from past ones. We keep an account until you delete it. One without a sign-in is deleted once its cookie has expired and its last reservation is over."
+    },
+    "staff": {
+      "title": "Restaurant staff",
+      "text": "For the people who work at a restaurant, we store their name and a scrambled form of their 4-digit PIN, which we can’t turn back into the PIN. Next to every change on the staff screens, such as seating guests, sending an order or closing a bill, we record who made it, from which account, and when. The restaurant’s owner is responsible for this record, and it stays as long as the restaurant is on SmartDine."
     }
   },
   "MyReservations": {
@@ -719,6 +726,10 @@
         "delete": "Delete my account",
         "deleteTitle": "Delete your account?"
       }
+    },
+    "work": {
+      "title": "Your restaurants",
+      "open": "Open {name}"
     }
   },
   "Cashier": {

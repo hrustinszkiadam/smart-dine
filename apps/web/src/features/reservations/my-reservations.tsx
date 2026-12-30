@@ -46,7 +46,7 @@ export function MyReservations() {
     );
   }
 
-  const { user, providers } = me.data;
+  const { user, providers, memberships } = me.data;
   return (
     <div className="mt-6 flex flex-col gap-10 md:mt-8">
       {hasSignInFailed && (
@@ -56,6 +56,24 @@ export function MyReservations() {
       )}
       {user ? (
         <>
+          {memberships.length > 0 && (
+            <section aria-labelledby="work" className="flex flex-col gap-4">
+              <h2 id="work" className="type-heading">
+                {t('work.title')}
+              </h2>
+              <ul className="flex flex-wrap gap-3">
+                {memberships.map(({ restaurantId, slug, name }) => (
+                  <li key={restaurantId}>
+                    <Button asChild variant="secondary">
+                      <Link href={`/manage/${slug}/floor`}>
+                        {t('work.open', { name })}
+                      </Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <ReservationList when="upcoming" />
           <ReservationList when="past" />
           <Account user={user} providers={providers} />

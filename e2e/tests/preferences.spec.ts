@@ -1,15 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-/** On a phone the preferences are part of the menu. */
-async function choose(page: Page, name: string) {
-  const option = page.getByRole('radio', { name });
-  if (!(await option.isVisible())) {
-    await page
-      .getByRole('button', { name: /^(Preferences|Beállítások|Menu|Menü)$/ })
-      .click();
-  }
-  await option.click();
-}
+import { expect, test } from '@playwright/test';
+import { choosePreference as choose } from './preferences.js';
 
 test('follows the device while no theme is chosen', async ({ page }) => {
   await page.goto('/');

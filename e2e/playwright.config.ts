@@ -7,6 +7,8 @@ const isCi = Boolean(process.env.CI);
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
+  // Leaves most of a developer's machine alone
+  workers: isCi ? undefined : 2,
   forbidOnly: isCi,
   retries: isCi ? 2 : 0,
   reporter: isCi ? [['github'], ['html', { open: 'never' }]] : 'list',

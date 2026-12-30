@@ -6,6 +6,8 @@ const pages = [
   ...inBothLanguages,
   '/restaurants?q=nothing-matches-this',
   '/r/no-such-restaurant',
+  '/r/fustos-kanal/book',
+  '/me/reservations',
 ];
 
 for (const theme of ['light', 'dark'] as const) {

@@ -259,6 +259,22 @@ describe('signing in with Google', () => {
     );
   });
 
+  it('keeps the running demo when the guest has an expired one', async () => {
+    fakeGoogle({ sub: '8', name: 'Kiss Éva', email: 'eva@example.com' });
+    const first = createClient(app);
+    const running = await openDemo(first);
+    await signInWithGoogle(first);
+    const second = createClient(app);
+    const expired = await openDemo(second);
+    await database.db
+      .update(schema.restaurants)
+      .set({ demoExpiresAt: new Date(Date.now() - 1000) })
+      .where(eq(schema.restaurants.slug, expired));
+    await signInWithGoogle(second);
+    const { body } = await second.get('/api/v1/demo').expect(200);
+    expect(body.demo.slug).toBe(running);
+  });
+
   it('returns to the site when the sign-in is no longer known', async () => {
     const callback = await createClient(app).get(
       '/api/auth/callback/google?code=code&state=unknown',

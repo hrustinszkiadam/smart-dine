@@ -4,7 +4,7 @@ import { type Database, schema } from '@smartdine/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { anonymous } from 'better-auth/plugins/anonymous';
-import { eq } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 import { describeError } from '../common/describe-error.js';
 import type { RateLimiter } from '../common/rate-limiter.js';
 import { deleteDemosOf } from '../demo/delete-demos.js';
@@ -145,7 +145,16 @@ export function createAuth(
             const [demo] = await tx
               .select({ id: schema.memberships.restaurantId })
               .from(schema.memberships)
-              .where(eq(schema.memberships.userId, guestId));
+              .innerJoin(
+                schema.restaurants,
+                eq(schema.restaurants.id, schema.memberships.restaurantId),
+              )
+              .where(
+                and(
+                  eq(schema.memberships.userId, guestId),
+                  gt(schema.restaurants.demoExpiresAt, sql`now()`),
+                ),
+              );
             if (!demo) return;
             // A visitor has one demo, and the one they have just used wins
             await deleteDemosOf(tx, userId);

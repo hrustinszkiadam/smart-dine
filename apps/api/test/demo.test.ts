@@ -134,6 +134,12 @@ it('follows what the visitor does', async () => {
     .set({ status: 'ready' })
     .where(inArray(ticketItems.ticketId, ordered));
   expect((await currentDemo())!.done).toEqual(['booked', 'ordered', 'cooked']);
+
+  await database.db
+    .update(ticketItems)
+    .set({ status: 'voided' })
+    .where(inArray(ticketItems.ticketId, ordered));
+  expect((await currentDemo())!.done).toEqual(['booked']);
 });
 
 it('starts again from the beginning', async () => {

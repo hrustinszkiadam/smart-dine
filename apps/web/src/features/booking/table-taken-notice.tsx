@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import type { Alternative } from './alternatives';
@@ -21,10 +22,14 @@ export function TableTakenNotice({
   isBusy,
 }: TableTakenNoticeProps) {
   const t = useTranslations('Booking.taken');
+  const title = useRef<HTMLParagraphElement>(null);
+
+  // The button that had the focus is disabled now
+  useEffect(() => title.current?.focus(), []);
 
   return (
     <Notice tone="warning" role="alert">
-      <p className="font-semibold">
+      <p ref={title} tabIndex={-1} className="font-semibold outline-none">
         {t('title', { label: lostLabel, time: formatTime(lostTime) })}
       </p>
       <p className="type-small text-muted">

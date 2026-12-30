@@ -453,7 +453,7 @@
     "problem": {
       "notBookable": "Ez az időpont már nem foglalható. Válassz másikat.",
       "ended": "Már nem tartjuk neked ezt az asztalt. Válassz újra asztalt.",
-      "rateLimited": "Túl sok próbálkozás rövid idő alatt. Várj egy percet, aztán próbáld újra.",
+      "rateLimited": "Túl sok próbálkozás rövid idő alatt. Várj egy kicsit, aztán próbáld újra.",
       "failed": "Ez nem sikerült. Nézd meg, van-e internetkapcsolatod, és próbáld újra."
     }
   },
@@ -641,7 +641,7 @@
     "bookings": {
       "title": "Foglalások",
       "text": "Amikor asztalt foglalsz, a foglalással együtt eltároljuk a nevedet, az e-mail-címedet, a telefonszámodat és a megjegyzésedet. Ezek annak az étteremnek szólnak, ahová foglalsz. Az itteni éttermek kitaláltak, így senki nem fog hívni vagy írni.",
-      "retention": "A nevedet és az elérhetőségeidet 30 nappal a foglalás után töröljük. Az asztal, az időpont és a létszám megmarad, de ezekből nem derül ki, ki voltál.",
+      "retention": "A nevedet és az elérhetőségeidet 30 nappal a foglalás után töröljük. Az asztal, az időpont és a létszám megmarad. Ha fiókkal jelentkeztél be, ezek a korábbi foglalásaid között maradnak, amíg nem törlöd a fiókodat.",
       "draft": "Amíg kitöltöd az űrlapot, a böngésződ megőrzi, amit beírtál, egészen addig, amíg be nem zárod a lapot. Hozzánk csak akkor kerül, amikor foglalsz."
     },
     "accounts": {
@@ -668,6 +668,7 @@
       "no_show": "Elmaradt"
     },
     "cancel": {
+      "done": "A foglalást lemondtad.",
       "open": "Lemondás",
       "label": "Lemondás: {name}, {day}",
       "title": "Lemondod ezt a foglalást?",

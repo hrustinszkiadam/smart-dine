@@ -1,5 +1,4 @@
 import { cityNames, type Reservation } from '@smartdine/contracts';
-import { useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -9,11 +8,16 @@ import { answerOf, api } from '@/lib/api/browser';
 import { cancelReservation } from '@/lib/api/generated';
 import { ConfirmDialog } from './confirm-dialog';
 
-export function ReservationCard({ reservation }: { reservation: Reservation }) {
+export function ReservationCard({
+  reservation,
+  onCancelled,
+}: {
+  reservation: Reservation;
+  onCancelled: () => unknown;
+}) {
   const t = useTranslations('MyReservations');
   const locale = useLocale();
   const format = useFormatter();
-  const queryClient = useQueryClient();
   const { id, status, startsAt, partySize, table, restaurant } = reservation;
   const { timeZone } = restaurant;
   const start = new Date(startsAt);
@@ -85,9 +89,7 @@ export function ReservationCard({ reservation }: { reservation: Reservation }) {
           onConfirm={() =>
             answerOf(cancelReservation({ client: api, path: { id } }))
           }
-          onDone={() =>
-            queryClient.invalidateQueries({ queryKey: ['reservations'] })
-          }
+          onDone={onCancelled}
         />
       )}
     </article>

@@ -1,6 +1,7 @@
 import type { Reservation, ReservationQuery } from '@smartdine/contracts';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { Link } from '@/i18n/navigation';
@@ -12,6 +13,9 @@ import { ReservationsSkeleton } from './reservations-skeleton';
 /** Shows nothing while the guest has no past reservations. */
 export function ReservationList({ when }: Pick<ReservationQuery, 'when'>) {
   const t = useTranslations('MyReservations');
+  const queryClient = useQueryClient();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [hasCancelled, setHasCancelled] = useState(false);
   const list = useInfiniteQuery({
     queryKey: ['reservations', when],
     queryFn: ({ pageParam, signal }) =>
@@ -26,6 +30,13 @@ export function ReservationList({ when }: Pick<ReservationQuery, 'when'>) {
     getNextPageParam: ({ nextCursor }) => nextCursor ?? undefined,
   });
 
+  const showCancelled = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['reservations'] });
+    setHasCancelled(true);
+    // The card that had the focus has left this list
+    heading.current?.focus();
+  };
+
   if (list.isPending) {
     return when === 'upcoming' ? <ReservationsSkeleton /> : null;
   }
@@ -35,14 +46,25 @@ export function ReservationList({ when }: Pick<ReservationQuery, 'when'>) {
 
   return (
     <section aria-labelledby={when} className="flex flex-col gap-4">
-      <h2 id={when} className="type-heading">
+      <h2
+        id={when}
+        ref={heading}
+        tabIndex={-1}
+        className="type-heading outline-none"
+      >
         {t(when)}
       </h2>
+      <output className="empty:hidden">
+        {hasCancelled && t('cancel.done')}
+      </output>
       {items.length > 0 && (
         <ul className="flex flex-col divide-y divide-line border-y border-line">
           {items.map((reservation) => (
             <li key={reservation.id}>
-              <ReservationCard reservation={reservation} />
+              <ReservationCard
+                reservation={reservation}
+                onCancelled={showCancelled}
+              />
             </li>
           ))}
         </ul>

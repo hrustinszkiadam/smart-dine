@@ -111,6 +111,8 @@ export const tabs = pgTable(
     paidWith: text('paid_with').$type<PaymentMethod>(),
     openedAt: moment('opened_at').notNull().defaultNow(),
     payingSince: moment('paying_since'),
+    /** The staff stopped the online payment, so no phone may start another one. */
+    paysCashier: boolean('pays_cashier').notNull().default(false),
     closedAt: moment('closed_at'),
     updatedAt: updatedAt(),
   },

@@ -64,6 +64,13 @@
       "when": 1798662929620,
       "tag": "0008_payments_and_waitlist",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798664938558,
+      "tag": "0009_pay_at_cashier",
+      "breakpoints": true
     }
   ]
 }

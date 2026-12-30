@@ -1,0 +1,1 @@
+ALTER TABLE "tabs" ADD COLUMN "pays_cashier" boolean DEFAULT false NOT NULL;

@@ -186,7 +186,10 @@ function OpenTable({
                 menu={menu}
                 currency={tab.total.currency}
                 lines={lines}
-                onChange={setLines}
+                onChange={(next) => {
+                  if (next.length === 0) setAttempt(undefined);
+                  setLines(next);
+                }}
                 isSending={sending.isPending}
                 problem={
                   sending.isError

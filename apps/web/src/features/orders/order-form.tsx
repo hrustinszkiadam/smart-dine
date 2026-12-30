@@ -29,7 +29,10 @@ export interface DraftLine {
   hasAllergy: boolean;
 }
 
-/** One try to send an order. The same order sent again keeps its key, so it cooks once. */
+/**
+ * One try to send an order. The same order sent again keeps its key, so it cooks once.
+ * Forget it once the order is empty, because the next one is meant to be new.
+ */
 export interface Attempt {
   order: string;
   key: string;

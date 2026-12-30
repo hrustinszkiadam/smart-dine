@@ -1,19 +1,18 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect } from './booking.js';
-import { enterPin, staffPage, test } from './staff.js';
+import {
+  cook,
+  enterPin,
+  press,
+  staffPage,
+  test,
+  ticketButton,
+} from './staff.js';
 
 test.slow();
 
 const isFree = /, Free, /;
-
-/** Both screens ignore a second press within 0.6 seconds, which only a test is quick enough for. */
-async function press(button: Locator, result: Locator) {
-  await expect(async () => {
-    await button.click({ timeout: 1000 });
-    await expect(result).toBeVisible({ timeout: 700 });
-  }).toPass({ timeout: 10_000 });
-}
 
 async function seatWalkIn(page: Page) {
   const tables = page.getByRole('listbox', { name: 'Tables on the floor' });
@@ -45,25 +44,6 @@ async function order(page: Page, open: string) {
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Send to the kitchen' }).click();
   await expect(dialog).toBeHidden();
-}
-
-function ticketButton(
-  kitchen: Page,
-  step: string,
-  label: string,
-  round: number,
-) {
-  return kitchen.getByRole('button', {
-    name: `${step}: table ${label}, round ${round}`,
-    exact: true,
-  });
-}
-
-async function cook(kitchen: Page, label: string, round: number) {
-  const ticket = (step: string) => ticketButton(kitchen, step, label, round);
-  await press(ticket('Start preparing'), ticket('Mark ready'));
-  await press(ticket('Mark ready'), ticket('Mark served'));
-  await press(ticket('Mark served'), ticket('Served'));
 }
 
 async function payByCard(page: Page, label: string) {

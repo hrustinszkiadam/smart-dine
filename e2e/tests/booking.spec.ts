@@ -1,6 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { AxeBuilder } from '@axe-core/playwright';
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import {
   askForTable,
   chooseAnyTable,
@@ -9,6 +8,7 @@ import {
   deleteGuest,
   detailsForm,
   expect,
+  expectAccessible,
   fillDetails,
   guest,
   takenNotice,
@@ -18,12 +18,12 @@ import { choosePreference } from './preferences.js';
 
 test.slow();
 
-const bookingPage = '/r/fustos-kanal/book';
+const bookingPage = '/r/rozsdas-bogracs/book';
 const booked = { name: 'Your table is reserved' };
 
 test('finds a restaurant, books a table and cancels it', async ({ page }) => {
   await page.goto('/restaurants');
-  await page.getByRole('link', { name: 'Füstös Kanál' }).click();
+  await page.getByRole('link', { name: 'Rozsdás Bogrács' }).click();
   await page.getByRole('link', { name: 'Reserve a table' }).click();
   await chooseQuietTime(page);
   await chooseAnyTable(page);
@@ -41,7 +41,7 @@ test('finds a restaurant, books a table and cancels it', async ({ page }) => {
     .getByRole('link', { name: 'See my reservations' })
     .filter({ visible: true })
     .click();
-  await page.getByRole('button', { name: /^Cancel: Füstös Kanál/ }).click();
+  await page.getByRole('button', { name: /^Cancel: Rozsdás Bogrács/ }).click();
   await page.getByRole('button', { name: 'Cancel the reservation' }).click();
   await expect(
     page.getByText('You have no upcoming reservations.'),
@@ -256,7 +256,9 @@ test('keeps what was typed when the language and the theme change', async ({
     'dark',
   );
   await later.goto('/hu/me/reservations');
-  await expect(later.getByRole('link', { name: 'Füstös Kanál' })).toBeVisible();
+  await expect(
+    later.getByRole('link', { name: 'Rozsdás Bogrács' }),
+  ).toBeVisible();
   await reopened.close();
 });
 
@@ -290,15 +292,4 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('dialog')).toBeVisible();
     await expectAccessible(page);
   });
-}
-
-async function expectAccessible(page: Page) {
-  // A button that is still fading in has less contrast than it ends up with
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every((animation) => !(animation instanceof CSSTransition)),
-  );
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
 }

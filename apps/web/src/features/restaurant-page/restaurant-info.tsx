@@ -4,6 +4,7 @@ import { sitePage } from '@/components/site/styles';
 import { groupOpeningHours } from '@/features/restaurants/opening-hours';
 import { clockTime } from '@/lib/clock-time';
 import { cn } from '@/lib/cn';
+import { formatMoney } from '@/lib/money';
 import { MapLink } from './map-link';
 
 export function RestaurantInfo({ restaurant }: { restaurant: Restaurant }) {
@@ -30,7 +31,7 @@ export function RestaurantInfo({ restaurant }: { restaurant: Restaurant }) {
 }
 
 function OpeningHours({
-  restaurant: { openingHours, closures },
+  restaurant: { openingHours, closures, depositPerGuest },
 }: {
   restaurant: Restaurant;
 }) {
@@ -99,6 +100,14 @@ function OpeningHours({
               );
             })}
           </ul>
+        </>
+      )}
+      {depositPerGuest && (
+        <>
+          <h3 className="mt-6 font-semibold">{t('depositTitle')}</h3>
+          <p className="mt-1">
+            {t('deposit', { amount: formatMoney(depositPerGuest, locale) })}
+          </p>
         </>
       )}
     </section>

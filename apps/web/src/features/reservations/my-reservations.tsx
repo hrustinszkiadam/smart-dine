@@ -11,6 +11,7 @@ import { Account } from './account';
 import { ReservationList } from './reservation-list';
 import { ReservationsSkeleton } from './reservations-skeleton';
 import { SignIn } from '@/features/account/sign-in';
+import { WaitlistSection } from './waitlist-section';
 
 export function MyReservations() {
   const t = useTranslations('MyReservations');
@@ -74,6 +75,7 @@ export function MyReservations() {
               </ul>
             </section>
           )}
+          <WaitlistSection />
           <ReservationList when="upcoming" />
           <ReservationList when="past" />
           <Account user={user} providers={providers} />

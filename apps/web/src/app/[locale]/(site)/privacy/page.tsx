@@ -24,6 +24,7 @@ export default function PrivacyPage() {
     <TextPage path="/privacy" title={t('title')} lead={t('lead')}>
       <TextSection id="bookings" title={t('bookings.title')}>
         <p>{t('bookings.text')}</p>
+        <p>{t('bookings.emails')}</p>
         <p>{t('bookings.retention')}</p>
         <p>{t('bookings.draft')}</p>
       </TextSection>
@@ -34,6 +35,9 @@ export default function PrivacyPage() {
             link: reservationsLink,
           })}
         </p>
+      </TextSection>
+      <TextSection title={t('payments.title')}>
+        <p>{t('payments.text')}</p>
       </TextSection>
       <TextSection title={t('phone.title')}>
         <p>{t('phone.text')}</p>
@@ -61,6 +65,8 @@ export default function PrivacyPage() {
             { name: 'Vercel', text: t('services.vercel') },
             { name: 'Neon', text: t('services.neon') },
             { name: 'Upstash', text: t('services.upstash') },
+            { name: 'Stripe', text: t('services.stripe') },
+            { name: 'Resend', text: t('services.resend') },
             { name: 'Google', text: t('services.google') },
           ]}
         />

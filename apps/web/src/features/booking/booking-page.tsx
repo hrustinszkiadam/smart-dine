@@ -13,6 +13,7 @@ async function getBookingMessages() {
   return {
     Booking: messages.Booking,
     FloorPlan: messages.FloorPlan,
+    Payments: messages.Payments,
     Preferences: messages.Preferences,
     Site: messages.Site,
   };

@@ -295,7 +295,9 @@
       "tableTaken": "Ez az asztal már foglalt.",
       "itemUnavailable": "A rendelésből valami épp elfogyott. Vedd ki, és küldd el a többit.",
       "rateLimited": "Túl sok kérés érkezett. Próbáld újra egy perc múlva.",
-      "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra."
+      "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra.",
+      "payingOnline": "A vendégek a telefonjukon fizetnek. Előbb állítsd le, vagy várj.",
+      "alreadyPaid": "A vendégek éppen most fizettek a telefonjukon."
     },
     "connecting": "Csatlakozás…"
   },
@@ -473,6 +475,28 @@
       "ended": "Már nem tartjuk fenn neked ezt az asztalt. Válassz újra.",
       "rateLimited": "Túl sok próbálkozás rövid idő alatt. Várj egy kicsit, aztán próbáld újra.",
       "failed": "Ez nem sikerült. Nézd meg, van-e internetkapcsolatod, és próbáld újra."
+    },
+    "payDeposit": "Befizetem a {amount} előleget",
+    "deposit": "Ez az étterem {amount} előleget kér.",
+    "waitlist": {
+      "open": "Feliratkozom a várólistára",
+      "title": "Feliratkozás a várólistára",
+      "text": "E-mailben szólunk, ha felszabadul egy asztal {count, plural, one {# főre} other {# főre}} ({day}), és 15 percig tartjuk neked.",
+      "hint": "Foglalt az az időpont, amit szeretnél?",
+      "from": "Ettől",
+      "until": "Eddig",
+      "join": "Feliratkozom",
+      "close": "Bezárás",
+      "joined": {
+        "title": "Felkerültél a várólistára",
+        "text": "Ha felszabadul egy asztal, írunk ide: {email}. A Foglalásaim oldalon bármikor leiratkozhatsz."
+      },
+      "problem": {
+        "already": "Erre a napra már feliratkoztál itt a várólistára.",
+        "notBookable": "Ezekre az időpontokra már nem lehet foglalni. Válassz másikat.",
+        "rateLimited": "Túl sok próbálkozás. Várj egy kicsit, aztán próbáld újra.",
+        "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra."
+      }
     }
   },
   "Restaurants": {
@@ -587,7 +611,9 @@
     "planLabel": "{name} alaprajza",
     "dayPair": "{from} és {to}",
     "shareImageAlt": "{name} és az alaprajza",
-    "reserve": "Asztalt foglalok"
+    "reserve": "Asztalt foglalok",
+    "deposit": "Fejenként {amount}, foglaláskor, online fizetve. Levonjuk a számládból.",
+    "depositTitle": "Előleg"
   },
   "Allergens": {
     "celery": "zeller",
@@ -667,7 +693,9 @@
       "vercel": "Itt fut a weboldal és az API. Mint minden tárhelyszolgáltató, látja az IP-címedet és azt, melyik oldalt kérted le, és korlátozott ideig naplózza is.",
       "neon": "Itt van az adatbázis a fent leírt foglalásokkal és fiókokkal.",
       "upstash": "Egy Redis-tárat futtat. Néhány percig számolja az egy IP-címről érkező kéréseket, hogy senki ne tudja elárasztani az oldalt.",
-      "google": "A Google csak akkor tudja meg, hogy a SmartDine-t használod, ha Google-fiókkal lépsz be."
+      "google": "A Google csak akkor tudja meg, hogy a SmartDine-t használod, ha Google-fiókkal lépsz be.",
+      "stripe": "Teszt módban ez a fizetési oldal. Megkapja az összeget, az étterem nevét és amit ott beírsz.",
+      "resend": "Ez küldi ki az e-mailjeinket, ezért megkapja az e-mail-címedet és a levél szövegét."
     },
     "links": {
       "title": "Hivatkozások más oldalakra",
@@ -679,9 +707,10 @@
     },
     "bookings": {
       "title": "Foglalások",
-      "text": "Amikor asztalt foglalsz, a foglalással együtt eltároljuk a nevedet, az e-mail-címedet, a telefonszámodat és a megjegyzésedet. Ezek annak az étteremnek szólnak, ahová foglalsz. Az itteni éttermek kitaláltak, így senki nem fog hívni vagy írni.",
+      "text": "Amikor asztalt foglalsz vagy várólistára iratkozol, eltároljuk a nevedet, az e-mail-címedet, a telefonszámodat és a megjegyzésedet. Ezek annak az étteremnek szólnak, ahová foglalsz. Az itteni éttermek kitaláltak, így senki nem fog hívni.",
       "retention": "A nevedet és az elérhetőségeidet 30 nappal a foglalás időpontja után töröljük. Az asztal, az időpont és a létszám megmarad. Ha fiókkal léptél be, ezek a korábbi foglalásaid között maradnak, amíg nem törlöd a fiókodat. Amikor az étteremben rendelsz, a személyzet megjegyzést írhat a rendeléshez, vagy allergiát jelölhet. Ezeket is töröljük 30 nappal a látogatás után, vagy a fiókoddal együtt.",
-      "draft": "Amíg kitöltöd az űrlapot, a böngésződ megőrzi, amit beírtál, egészen addig, amíg be nem zárod a lapot. Hozzánk csak akkor kerül, amikor foglalsz."
+      "draft": "Amíg kitöltöd az űrlapot, a böngésződ megőrzi, amit beírtál, egészen addig, amíg be nem zárod a lapot. Hozzánk csak akkor kerül, amikor foglalsz.",
+      "emails": "E-mailt csak a saját foglalásaidról küldünk: visszaigazolást, emlékeztetőt előző nap, értesítést lemondásról és visszatérítésről, vagy ha várólistán vagy, a felszabadult asztalról. A várólistás adataidat egy nappal a kért időpont után töröljük."
     },
     "accounts": {
       "title": "Fiókok",
@@ -695,6 +724,10 @@
     "phone": {
       "title": "Rendelés QR-kóddal",
       "text": "Ha QR-kóddal rendelsz, nem kell fiók, és sütit sem használunk hozzá. Az oldal címe egyben kulcs az asztalod számlájához, ezért akinek elküldöd, az is rendelhet. A számla lezárása után nem működik tovább. A rendelésed az elküldésig csak a böngésződ lapján van meg."
+    },
+    "payments": {
+      "title": "Fizetés",
+      "text": "Az előleget és az online számlát a Stripe oldalán, teszt módban fizeted ki. A kártyaszámot soha nem látjuk. Az összeget, az időpontot, a visszatérítést és a fizetés Stripe-azonosítóját a foglalással vagy a számlával együtt őrizzük meg."
     }
   },
   "MyReservations": {
@@ -750,6 +783,17 @@
     "work": {
       "title": "Az éttermeid",
       "open": "{name} megnyitása"
+    },
+    "waitlist": {
+      "title": "Várólista",
+      "when": "{day}, {from}–{until}",
+      "guests": "{count, plural, one {# fő} other {# fő}}",
+      "waiting": "E-mailben szólunk, ha felszabadul egy asztal.",
+      "offered": "Felszabadult egy asztal, és fenntartjuk neked.",
+      "see": "Megnézem az asztalt",
+      "leave": "Leiratkozom",
+      "leaveLabel": "Leiratkozom a várólistáról: {name}",
+      "failed": "Ez nem sikerült. Próbáld újra egy perc múlva."
     }
   },
   "Cashier": {
@@ -808,6 +852,21 @@
       "allergy": "A vendég allergiás",
       "contains": "Allergének: {list}",
       "ownAllergy": "Allergiás vagyok"
+    },
+    "deposit": "Előleg",
+    "due": "Fizetendő",
+    "online": {
+      "text": "A vendégek a telefonjukon fizetnek.",
+      "cancel": "Inkább itt fizetnek",
+      "title": "Leállítod az online fizetést?",
+      "description": "Ezután a vendégek csak itt tudnak fizetni.",
+      "confirm": "Leállítom",
+      "keep": "Hadd fizessenek"
+    },
+    "covered": {
+      "button": "Számla lezárása",
+      "title": "Lezárod a számlát?",
+      "text": "Az előleg fedezi a számlát ({label}. asztal), a maradékot a vendégek visszakapják. Nem vonható vissza."
     }
   },
   "SignIn": {
@@ -853,6 +912,85 @@
       "itemUnavailable": "A rendelésedből valami épp elfogyott. Vedd ki, és küldd el a többit.",
       "rateLimited": "Túl sok kérés érkezett. Próbáld újra egy perc múlva.",
       "failed": "Lehet, hogy nem ment át a rendelésed. Nézd meg a kapcsolatot, és küldd el újra: nem készül el kétszer."
+    },
+    "pay": {
+      "title": "Fizetés itt",
+      "start": "Fizetek: {amount}",
+      "covered": "Az előleged fedezi a számlát. Szólj a személyzetnek, ha indulnátok.",
+      "open": "Valaki az asztalodnál éppen online fizet, ezért a konyha nem vesz fel új rendelést.",
+      "continue": "Tovább a fizetéshez",
+      "stop": "Még nem fizetek",
+      "checking": "Ellenőrizzük a fizetésedet…",
+      "failed": "Nem sikerült megnyitni a fizetési oldalt. Próbáld újra, vagy fizess a személyzetnél.",
+      "stopFailed": "Ez nem sikerült. Lehet, hogy a fizetésed már átment."
+    },
+    "paid": {
+      "title": "Kifizetve. Köszönjük!",
+      "text": "A számlátok le van zárva, nincs más teendőd."
     }
+  },
+  "Payments": {
+    "title": "Előleg",
+    "rule": "Levonjuk a számládból, és visszakapod, ha legalább 24 órával előtte lemondod a foglalást.",
+    "test": "A fizetés teszt módban működik, így valódi pénz nem mozog. Fizess ezzel a kártyaszámmal, bármilyen jövőbeli dátummal és kóddal:",
+    "copy": "Kártyaszám másolása",
+    "copied": "Kimásolva",
+    "status": {
+      "paid": "{amount} előleg befizetve",
+      "returned": "{amount} előleg visszatérítve"
+    },
+    "cancel": {
+      "returned": "Visszakapod a befizetett {amount} előleget.",
+      "kept": "Már kevesebb mint 24 óra van hátra, ezért a befizetett {amount} előleg az étteremé marad."
+    }
+  },
+  "LinkedReservation": {
+    "pageTitle": "A foglalásod",
+    "loading": "A foglalásod betöltése…",
+    "invalid": {
+      "title": "Ehhez a linkhez nem tartozik foglalás",
+      "text": "Lehet, hogy hiányos a link, vagy a foglalást már törölték."
+    },
+    "failed": {
+      "title": "Nem sikerült betölteni a foglalásodat",
+      "text": "Nézd meg a kapcsolatot, és próbáld újra.",
+      "retry": "Újrapróbálom"
+    },
+    "title": {
+      "checking": "Ellenőrizzük a fizetésedet…",
+      "held": "Ezt az asztalt fenntartjuk neked",
+      "expired": "Már nem tartjuk fenn neked ezt az asztalt",
+      "returned": "Ezt az asztalt közben más foglalta le",
+      "confirmed": "Megvan a foglalásod",
+      "cancelled": "Ez a foglalás le van mondva",
+      "over": "Ez a foglalás már lezárult"
+    },
+    "text": {
+      "checking": "Ez általában néhány másodperc. Nyugodtan bezárhatod az oldalt: a foglalás él, amint a fizetés megérkezik.",
+      "held": "{until}-ig tartjuk. Addig foglald le.",
+      "expired": "Ha közben más nem foglalta le, még a tiéd lehet.",
+      "returned": "A fizetésed későn érkezett meg, ezért visszaküldjük a befizetett {amount} előleget.",
+      "confirmed": "A SmartDine portfólióprojekt, ezért az étterem nem valódi."
+    },
+    "fields": {
+      "when": "Időpont",
+      "guests": "Létszám",
+      "table": "Asztal",
+      "address": "Cím"
+    },
+    "accept": "Lefoglalom ezt az asztalt",
+    "decline": "Nem kérem",
+    "pay": "Befizetem a {amount} előleget",
+    "cancel": {
+      "open": "Lemondom a foglalást",
+      "title": "Lemondod ezt a foglalást?",
+      "text": "Ezután bárki más lefoglalhatja az asztalt.",
+      "keep": "Megtartom"
+    },
+    "problem": {
+      "taken": "Ezt az asztalt közben más lefoglalta.",
+      "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra."
+    },
+    "again": "Másik asztalt választok"
   }
 }

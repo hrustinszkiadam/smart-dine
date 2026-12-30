@@ -7,6 +7,7 @@ import {
   confirmReservation,
   getAvailability,
   holdTable,
+  payDeposit,
 } from '@/lib/api/generated';
 import type { BookingDay, BookingStep, BookingVenue } from './types';
 import { useChoices, type Choices } from './use-choices';
@@ -94,6 +95,12 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
     changeDraft({ hold: undefined, step: 'table' });
   };
 
+  const lostOf = ({ tableId, time: heldTime, startsAt }: Hold): Lost => ({
+    table: venue.tables.find(({ id }) => id === tableId)!,
+    time: heldTime,
+    startsAt,
+  });
+
   const holding = useMutation({
     mutationFn: async ({
       table,
@@ -135,6 +142,7 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
           reservationId: reservation.id,
           expiresAt: reservation.holdExpiresAt!,
           startsAt: held.startsAt,
+          deposit: reservation.deposit?.amount ?? null,
           ...asked,
           time: held.time,
           tableId: table.id,
@@ -179,12 +187,21 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
       });
       window.history.replaceState(null, '', `?booked=${id}`);
     },
-    onError: (error, held) =>
-      handleFailure(error, {
-        table: venue.tables.find(({ id }) => id === held.tableId)!,
-        time: held.time,
-        startsAt: held.startsAt,
-      }),
+    onError: (error, held) => handleFailure(error, lostOf(held)),
+  });
+
+  const paying = useMutation({
+    mutationFn: ({ reservationId }: Hold) =>
+      answerOf(
+        payDeposit({
+          client: api,
+          path: { id: reservationId },
+          body: draft.details,
+        }),
+      ),
+    onMutate: () => setProblem(undefined),
+    onSuccess: ({ url }) => window.location.assign(url),
+    onError: (error, held) => handleFailure(error, lostOf(held)),
   });
 
   // A second click can arrive before the button shows that it is busy
@@ -212,8 +229,9 @@ export function useBooking(venue: BookingVenue, days: readonly BookingDay[]) {
     holdTable: (wanted: TableAtTime) =>
       once(() => holding.mutate({ ...wanted, partySize, date })),
     isHolding: holding.isPending,
-    confirm: () => hold && once(() => confirming.mutate(hold)),
-    isConfirming: confirming.isPending,
+    confirm: () =>
+      hold && once(() => (hold.deposit ? paying : confirming).mutate(hold)),
+    isConfirming: confirming.isPending || paying.isPending,
   };
 }
 

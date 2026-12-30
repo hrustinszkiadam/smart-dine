@@ -1,3 +1,4 @@
+import type { Money } from '@smartdine/contracts';
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Choices } from './use-choices';
 import type { BookingStep, GuestDetails } from './types';
@@ -8,6 +9,8 @@ export interface Hold extends Chosen {
   reservationId: string;
   startsAt: string;
   expiresAt: string;
+  /** What has to be paid before the table is reserved. */
+  deposit: Money | null;
 }
 
 export interface Draft {
@@ -35,7 +38,7 @@ const parse = (saved: string | null): Draft =>
 /** What the guest typed, kept in this tab only, so that a new language or a reload loses nothing. */
 export function useDraft(slug: string) {
   // A new version of Draft needs a new key
-  const key = `booking:1:${slug}`;
+  const key = `booking:2:${slug}`;
   const saved = useSyncExternalStore(
     subscribe,
     () => sessionStorage.getItem(key),

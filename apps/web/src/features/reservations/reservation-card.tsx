@@ -3,6 +3,10 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  DepositStatus,
+  useDepositRule,
+} from '@/features/payments/deposit-status';
 import { Link } from '@/i18n/navigation';
 import { answerOf, api } from '@/lib/api/browser';
 import { cancelReservation } from '@/lib/api/generated';
@@ -18,7 +22,9 @@ export function ReservationCard({
   const t = useTranslations('MyReservations');
   const locale = useLocale();
   const format = useFormatter();
-  const { id, status, startsAt, partySize, table, restaurant } = reservation;
+  const { id, status, startsAt, partySize, table, restaurant, deposit } =
+    reservation;
+  const depositRule = useDepositRule(reservation);
   const { timeZone } = restaurant;
   const start = new Date(startsAt);
   const day = format.dateTime(start, {
@@ -69,6 +75,7 @@ export function ReservationCard({
         {(status === 'cancelled' || status === 'no_show') && (
           <p className="font-semibold">{t(`status.${status}`)}</p>
         )}
+        <DepositStatus deposit={deposit} />
       </div>
       {canCancel && (
         <ConfirmDialog
@@ -82,7 +89,10 @@ export function ReservationCard({
             </Button>
           }
           title={t('cancel.title')}
-          description={t('cancel.text', { name: restaurant.name, day, time })}
+          description={[
+            t('cancel.text', { name: restaurant.name, day, time }),
+            depositRule,
+          ].join(' ')}
           confirmLabel={t('cancel.confirm')}
           keepLabel={t('cancel.keep')}
           failedText={t('cancel.failed')}

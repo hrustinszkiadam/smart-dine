@@ -217,11 +217,12 @@ export function TableDetails({
       return (
         <>
           <PaymentButtons tab={tab} table={table.label} />
-          {button(
-            t('actions.reopen'),
-            () => onAction({ type: 'reopen', tabId }),
-            'quiet',
-          )}
+          {!tab.isPayingOnline &&
+            button(
+              t('actions.reopen'),
+              () => onAction({ type: 'reopen', tabId }),
+              'quiet',
+            )}
         </>
       );
     }

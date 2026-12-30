@@ -1,0 +1,286 @@
+'use client';
+
+import { cityNames, type Reservation } from '@smartdine/contracts';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useParams, useSearchParams } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Notice } from '@/components/ui/notice';
+import { DepositNotice } from '@/features/payments/deposit-notice';
+import {
+  DepositStatus,
+  useDepositRule,
+} from '@/features/payments/deposit-status';
+import { Link } from '@/i18n/navigation';
+import { answerOf, api, ApiError } from '@/lib/api/browser';
+import {
+  acceptOffer,
+  cancelLinkedReservation,
+  getLinkedReservation,
+  payLinkedDeposit,
+} from '@/lib/api/generated';
+import { localTime } from '@/lib/local-time';
+import { formatMoney } from '@/lib/money';
+
+const codeOf = (error: Error | null) =>
+  error instanceof ApiError ? error.code : undefined;
+
+/** Opens for anyone with the link: after paying, and from every email about the reservation. */
+export function LinkedReservation() {
+  const t = useTranslations('LinkedReservation');
+  const { token } = useParams<{ token: string }>();
+  const hasPaid = useSearchParams().has('paid');
+  // The guest is usually back before Stripe has reported the payment
+  const isChecking = (reservation: Reservation | undefined) =>
+    hasPaid && reservation?.deposit?.status === 'due';
+  const query = useQuery({
+    queryKey: ['reservation', token],
+    queryFn: ({ signal }) =>
+      answerOf(
+        getLinkedReservation({
+          client: api,
+          headers: { 'x-reservation-token': token },
+          signal,
+        }),
+      ),
+    refetchInterval: ({ state }) => isChecking(state.data) && 2000,
+  });
+
+  if (query.isPending) return <output>{t('loading')}</output>;
+  if (codeOf(query.error) === 'UNAUTHENTICATED') {
+    return (
+      <Message title={t('invalid.title')}>
+        <p>{t('invalid.text')}</p>
+      </Message>
+    );
+  }
+  if (!query.data) {
+    return (
+      <Message title={t('failed.title')}>
+        <p>{t('failed.text')}</p>
+        <Button isLoading={query.isFetching} onClick={() => query.refetch()}>
+          {t('failed.retry')}
+        </Button>
+      </Message>
+    );
+  }
+  return (
+    <Details
+      token={token}
+      reservation={query.data}
+      isChecking={isChecking(query.data)}
+    />
+  );
+}
+
+function Details({
+  token,
+  reservation,
+  isChecking,
+}: {
+  token: string;
+  reservation: Reservation;
+  isChecking: boolean;
+}) {
+  const t = useTranslations('LinkedReservation');
+  const locale = useLocale();
+  const format = useFormatter();
+  const { restaurant, table, startsAt, partySize, deposit } = reservation;
+  const { timeZone } = restaurant;
+  const state = isChecking ? 'checking' : stateOf(reservation);
+  const text = {
+    checking: t('text.checking'),
+    held:
+      reservation.holdExpiresAt &&
+      t('text.held', {
+        until: localTime(
+          format,
+          reservation.holdExpiresAt,
+          new Intl.DateTimeFormat().resolvedOptions().timeZone,
+        ),
+      }),
+    expired: t('text.expired'),
+    returned:
+      deposit &&
+      t('text.returned', { amount: formatMoney(deposit.amount, locale) }),
+    confirmed: t('text.confirmed'),
+    cancelled: null,
+    over: null,
+  }[state];
+  const facts = [
+    [
+      t('fields.when'),
+      `${format.dateTime(new Date(startsAt), {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        timeZone,
+      })}, ${localTime(format, startsAt, timeZone)}`,
+    ],
+    [t('fields.guests'), partySize],
+    [t('fields.table'), table.label],
+    [
+      t('fields.address'),
+      `${restaurant.address}, ${restaurant.postalCode} ${cityNames[restaurant.city][locale]}`,
+    ],
+  ];
+
+  return (
+    <Message title={t(`title.${state}`)}>
+      {text && <p>{text}</p>}
+      <div className="w-full">
+        <h2 className="type-title">
+          <Link
+            href={`/r/${restaurant.slug}`}
+            className="underline-offset-4 hover:underline"
+          >
+            {restaurant.name}
+          </Link>
+        </h2>
+        <dl className="mt-3 border-t border-line tabular-nums">
+          {facts.map(([term, value]) => (
+            <div
+              key={term}
+              className="flex justify-between gap-4 border-b border-line py-3"
+            >
+              <dt className="text-on-bg-muted">{term}</dt>
+              <dd className="text-right font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {state !== 'returned' && <DepositStatus deposit={deposit} />}
+      {(state === 'held' || state === 'expired') && (
+        <Offer token={token} reservation={reservation} />
+      )}
+      {state === 'confirmed' && (
+        <CancelReservation token={token} reservation={reservation} />
+      )}
+      {state === 'returned' && (
+        <Button asChild>
+          <Link href={`/r/${restaurant.slug}/book`}>{t('again')}</Link>
+        </Button>
+      )}
+    </Message>
+  );
+}
+
+function stateOf({ status, deposit, startsAt }: Reservation) {
+  if (status === 'cancelled') return 'cancelled';
+  if (deposit?.status === 'returned') return 'returned';
+  if (Date.parse(startsAt) <= Date.now()) return 'over';
+  if (status === 'held' || status === 'expired' || status === 'confirmed') {
+    return status;
+  }
+  return 'over';
+}
+
+function useReload(token: string) {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.invalidateQueries({ queryKey: ['reservation', token] });
+}
+
+/** Turns a held table into a reservation, after paying if the restaurant asks for it. */
+function Offer({
+  token,
+  reservation: { deposit },
+}: {
+  token: string;
+  reservation: Reservation;
+}) {
+  const t = useTranslations('LinkedReservation');
+  const locale = useLocale();
+  const reload = useReload(token);
+  const request = { client: api, headers: { 'x-reservation-token': token } };
+  const accepting = useMutation({
+    mutationFn: async () => {
+      if (!deposit) return answerOf(acceptOffer(request));
+      const { url } = await answerOf(payLinkedDeposit(request));
+      window.location.assign(url);
+    },
+    onSettled: reload,
+  });
+  const declining = useMutation({
+    mutationFn: () => answerOf(cancelLinkedReservation(request)),
+    onSettled: reload,
+  });
+  const error = accepting.error ?? declining.error;
+
+  return (
+    <>
+      {deposit && <DepositNotice />}
+      {error && (
+        <Notice tone="danger" role="alert">
+          {t(
+            codeOf(error) === 'HOLD_EXPIRED'
+              ? 'problem.taken'
+              : 'problem.failed',
+          )}
+        </Notice>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <Button
+          size="lg"
+          isLoading={accepting.isPending}
+          onClick={() => accepting.mutate()}
+        >
+          {deposit
+            ? t('pay', { amount: formatMoney(deposit.amount, locale) })
+            : t('accept')}
+        </Button>
+        <Button
+          size="lg"
+          variant="secondary"
+          isLoading={declining.isPending}
+          onClick={() => declining.mutate()}
+        >
+          {t('decline')}
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function CancelReservation({
+  token,
+  reservation,
+}: {
+  token: string;
+  reservation: Reservation;
+}) {
+  const t = useTranslations('LinkedReservation');
+  const depositRule = useDepositRule(reservation);
+  return (
+    <ConfirmDialog
+      trigger={<Button variant="secondary">{t('cancel.open')}</Button>}
+      title={t('cancel.title')}
+      description={[t('cancel.text'), depositRule].join(' ')}
+      confirmLabel={t('cancel.open')}
+      keepLabel={t('cancel.keep')}
+      failedText={t('problem.failed')}
+      onConfirm={() =>
+        answerOf(
+          cancelLinkedReservation({
+            client: api,
+            headers: { 'x-reservation-token': token },
+          }),
+        )
+      }
+      onDone={useReload(token)}
+    />
+  );
+}
+
+function Message({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex max-w-xl flex-col items-start gap-5">
+      <h1 aria-live="polite" className="type-heading">
+        {title}
+      </h1>
+      {children}
+    </div>
+  );
+}

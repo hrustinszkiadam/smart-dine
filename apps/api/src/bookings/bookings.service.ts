@@ -85,6 +85,7 @@ export class BookingsService {
       const freeTables = await readFreeTables(tx, restaurantId, starts);
       return {
         date,
+        hasWaitlist: Boolean(this.env.RESEND_API_KEY),
         slots: slots.map((slot, index) => ({
           startsAt: starts[index]!,
           time: slot.toPlainTime().toString({ smallestUnit: 'minute' }),

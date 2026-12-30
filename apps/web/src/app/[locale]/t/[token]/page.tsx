@@ -14,11 +14,19 @@ async function getTableMessages() {
   const {
     Allergens,
     Orders,
+    Payments,
     Preferences,
     Site,
     TableOrder: texts,
   } = await getMessages();
-  return { Allergens, Orders, Preferences, Site, TableOrder: texts };
+  return {
+    Allergens,
+    Orders,
+    Payments,
+    Preferences,
+    Site,
+    TableOrder: texts,
+  };
 }
 
 export default async function TablePage() {

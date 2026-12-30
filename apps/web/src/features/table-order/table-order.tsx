@@ -4,7 +4,7 @@ import type { GuestOrder, TableSession } from '@smartdine/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { type ReactNode, useState } from 'react';
 import { PreferencesMenu } from '@/components/site/preferences-menu';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,7 @@ import {
   orderFromTable,
 } from '@/lib/api/generated';
 import { useSavedState } from '@/lib/use-saved-state';
+import { PayBill } from './pay-bill';
 import { SentOrders } from './sent-orders';
 
 const timeoutMs = 15_000;
@@ -53,13 +54,14 @@ function useTable(token: string) {
 export function TableOrder() {
   const t = useTranslations('TableOrder');
   const { token } = useParams<{ token: string }>();
+  const isPaid = useSearchParams().has('paid');
   const table = useTable(token);
 
   if (table.isPending) return <TableLoading />;
   if (isClosed(table.error)) {
     return (
-      <Message title={t('closed.title')}>
-        <p>{t('closed.text')}</p>
+      <Message title={t(`${isPaid ? 'paid' : 'closed'}.title`)}>
+        <p>{t(`${isPaid ? 'paid' : 'closed'}.text`)}</p>
       </Message>
     );
   }
@@ -78,11 +80,12 @@ export function TableOrder() {
 
 function OpenTable({
   token,
-  session: { restaurant, table, tab },
+  session,
 }: {
   token: string;
   session: TableSession;
 }) {
+  const { restaurant, table, tab } = session;
   const t = useTranslations('TableOrder');
   const queryClient = useQueryClient();
   const [view, setView] = useState(tab.items.length > 0 ? 'sent' : 'menu');
@@ -200,12 +203,15 @@ function OpenTable({
               />
             ) : (
               <div className="p-4">
-                <Notice tone="info">{t('paying')}</Notice>
+                <Notice tone="info">
+                  {t(tab.isPayingOnline ? 'pay.open' : 'paying')}
+                </Notice>
               </div>
             )}
           </TabPanel>
           <TabPanel value="sent" className="min-h-0 flex-1 overflow-y-auto p-4">
             <SentOrders tab={tab} />
+            <PayBill token={token} session={session} onChange={reload} />
           </TabPanel>
         </Tabs>
       </main>

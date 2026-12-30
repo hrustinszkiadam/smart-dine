@@ -9,3 +9,5 @@ export {
   tables,
 } from './restaurants.js';
 export * from './service.js';
+export * from './payments.js';
+export * from './waitlist.js';

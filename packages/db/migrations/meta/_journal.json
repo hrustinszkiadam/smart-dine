@@ -57,6 +57,13 @@
       "when": 1798635938327,
       "tag": "0007_table_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798662929620,
+      "tag": "0008_payments_and_waitlist",
+      "breakpoints": true
     }
   ]
 }

@@ -146,12 +146,12 @@ export const tabs = pgTable(
       to: appRole,
       using: sql`id = (SELECT app_tab_id())`,
     }),
-    // Ordering locks the bill, which PostgreSQL allows only where an update could be allowed
+    // Paying on the phone locks the bill, and giving up opens it again
     pgPolicy('tabs_guest_lock', {
       for: 'update',
       to: appRole,
       using: sql`id = (SELECT app_tab_id())`,
-      withCheck: sql`false`,
+      withCheck: sql`id = (SELECT app_tab_id()) AND status IN ('open', 'paying') AND paid_with IS NULL`,
     }),
   ],
 );

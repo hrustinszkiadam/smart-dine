@@ -45,11 +45,9 @@ CREATE FUNCTION free_tables(wanted_restaurant uuid, starts timestamptz[], stay i
     GROUP BY slot.starts_at
   $$;--> statement-breakpoint
 -- The overlap constraint can't look at the clock, so outdated holds are expired before booking.
--- The lock makes bookings of one table queue up, because two of them could otherwise deadlock.
 CREATE FUNCTION expire_holds(wanted_table uuid) RETURNS void
   LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = ''
   AS $$
-    SELECT pg_advisory_xact_lock(hashtextextended('table:' || wanted_table, 0));
     UPDATE public.reservations
     SET status = 'expired', hold_expires_at = NULL, updated_at = now()
     WHERE table_id = wanted_table AND status = 'held' AND hold_expires_at <= now();

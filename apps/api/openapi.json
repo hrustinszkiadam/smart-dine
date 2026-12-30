@@ -2656,9 +2656,6 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
-                        "slug": {
-                          "type": "string"
-                        },
                         "name": {
                           "type": "string"
                         },
@@ -2671,22 +2668,13 @@
                             "en",
                             "hu"
                           ]
-                        },
-                        "currency": {
-                          "type": "string",
-                          "enum": [
-                            "HUF",
-                            "EUR"
-                          ]
                         }
                       },
                       "required": [
                         "id",
-                        "slug",
                         "name",
                         "timeZone",
-                        "defaultLocale",
-                        "currency"
+                        "defaultLocale"
                       ],
                       "additionalProperties": false
                     },
@@ -3280,6 +3268,36 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "timeZone": {
+                          "type": "string"
+                        },
+                        "defaultLocale": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "hu"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "timeZone",
+                        "defaultLocale"
+                      ],
+                      "additionalProperties": false
+                    },
                     "tickets": {
                       "type": "array",
                       "items": {
@@ -3395,6 +3413,7 @@
                     }
                   },
                   "required": [
+                    "restaurant",
                     "tickets",
                     "lastOrderAt"
                   ],

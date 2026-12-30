@@ -27,7 +27,15 @@ import { record } from '../kiosk/audit.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { isBilled, readBillItems, totalOf } from './bill.js';
 
-const { menuItems, reservations, tables, tabs, ticketItems, tickets } = schema;
+const {
+  menuItems,
+  reservations,
+  restaurants,
+  tables,
+  tabs,
+  ticketItems,
+  tickets,
+} = schema;
 
 @Injectable()
 export class OrdersService {
@@ -39,6 +47,10 @@ export class OrdersService {
   kitchen(actor: Actor) {
     const { restaurantId } = actor;
     return withTenant(this.db, actor, async (tx): Promise<Kitchen> => {
+      const [restaurant] = await tx
+        .select()
+        .from(restaurants)
+        .where(eq(restaurants.id, restaurantId));
       const unfinished = tx
         .select({ id: ticketItems.id })
         .from(ticketItems)
@@ -78,6 +90,7 @@ export class OrdersService {
         .where(eq(tickets.restaurantId, restaurantId));
 
       return {
+        restaurant: restaurant!,
         tickets: waiting.map((ticket) => {
           const own = items.get(ticket.id)!;
           return {

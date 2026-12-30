@@ -730,11 +730,9 @@ export type GetFloorResponses = {
     200: {
         restaurant: {
             id: string;
-            slug: string;
             name: string;
             timeZone: string;
             defaultLocale: 'en' | 'hu';
-            currency: 'HUF' | 'EUR';
         };
         room: {
             outline: Array<{
@@ -893,6 +891,12 @@ export type GetKitchenError = GetKitchenErrors[keyof GetKitchenErrors];
 
 export type GetKitchenResponses = {
     200: {
+        restaurant: {
+            id: string;
+            name: string;
+            timeZone: string;
+            defaultLocale: 'en' | 'hu';
+        };
         tickets: Array<{
             id: string;
             table: string;

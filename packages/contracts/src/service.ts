@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { floorTableSchema, roomSchema } from './floor.js';
 import { tabSchema } from './order.js';
-import { restaurantSchema } from './restaurant.js';
+import { venueSchema } from './restaurant.js';
 
 /** A table counts as reserved this long before its guests arrive. */
 export const reservedMinutes = 30;
@@ -32,14 +32,7 @@ export type Arrival = z.infer<typeof arrivalSchema>;
 
 /** Everything the floor and cashier screens show. */
 export const floorSchema = z.object({
-  restaurant: restaurantSchema.pick({
-    id: true,
-    slug: true,
-    name: true,
-    timeZone: true,
-    defaultLocale: true,
-    currency: true,
-  }),
+  restaurant: venueSchema,
   room: roomSchema,
   tables: z.array(floorTableSchema),
   visits: z.array(visitSchema),

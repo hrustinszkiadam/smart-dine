@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { moneySchema } from './money.js';
+import { venueSchema } from './restaurant.js';
 import type { Transitions } from './transitions.js';
 import { translatedSchema } from './translated.js';
 
@@ -86,6 +87,7 @@ export const kitchenTicketSchema = z.object({
 export type KitchenTicket = z.infer<typeof kitchenTicketSchema>;
 
 export const kitchenSchema = z.object({
+  restaurant: venueSchema,
   /** Oldest first, without those that were served. */
   tickets: z.array(kitchenTicketSchema),
   lastOrderAt: moment.nullable(),

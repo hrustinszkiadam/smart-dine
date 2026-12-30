@@ -77,6 +77,15 @@ export const restaurantSchema = restaurantSummarySchema.extend({
 });
 export type Restaurant = z.infer<typeof restaurantSchema>;
 
+/** What every staff screen needs to know about its restaurant. */
+export const venueSchema = restaurantSchema.pick({
+  id: true,
+  name: true,
+  timeZone: true,
+  defaultLocale: true,
+});
+export type Venue = z.infer<typeof venueSchema>;
+
 export const menuItemSchema = z.object({
   id: z.uuid(),
   name: translatedSchema,

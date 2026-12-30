@@ -38,6 +38,7 @@ test('an owner changes a price, and guests see it right away', async ({
   await page.getByLabel('Price (HUF)').fill('3,990');
   await save(page).click();
   await expect(page.getByText('Enter a whole number')).toBeVisible();
+  await expect(page.getByLabel('Price (HUF)')).toBeFocused();
   await page.getByLabel('Price (HUF)').fill('3 990');
   await save(page).click();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -73,7 +74,7 @@ test('an owner adds a table with the keyboard and drags it', async ({
   const label = `T${unique()}`;
   await page.goto(`/manage/${slug}/tables`);
   await page.getByRole('button', { name: 'Add a table' }).press('Enter');
-  await page.getByLabel('Name or number').fill(label);
+  await page.getByLabel('Number').fill(label);
   const table = page.getByRole('button', { name: `Table ${label}` });
   const position = page.getByText(new RegExp(`Table ${label}: \\d+ cm`));
   const readPosition = async () =>
@@ -93,6 +94,8 @@ test('an owner adds a table with the keyboard and drags it', async ({
   const middle = [box.x + box.width / 2, box.y + box.height / 2] as const;
   await page.mouse.move(...middle);
   await page.mouse.down();
+  await page.mouse.move(middle[0] + 3, middle[1] + 3);
+  expect(await readPosition()).toEqual([x! + 10, y! + 50]);
   await page.mouse.move(middle[0] + 30, middle[1], { steps: 5 });
   await page.mouse.up();
   const [movedX, movedY] = await readPosition();
@@ -107,6 +110,10 @@ test('an owner adds a table with the keyboard and drags it', async ({
   expect(await readPosition()).toEqual([movedX, movedY]);
 
   await table.press('Delete');
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused();
+  page.once('dialog', (question) => question.dismiss());
+  await page.getByRole('link', { name: 'Reports' }).click();
+  await expect(page).toHaveURL(/\/tables$/);
   await save(page).click();
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await expect(table).toBeHidden();
@@ -134,6 +141,9 @@ test('an owner gives a PIN and takes it away', async ({
     .click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('button', { name: `Edit ${name}` })).toBeHidden();
+  await expect(
+    page.getByRole('heading', { name: 'People with a PIN' }),
+  ).toBeFocused();
 });
 
 test('the owner sees no overlapping hours go through', async ({

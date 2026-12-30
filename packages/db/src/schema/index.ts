@@ -8,3 +8,4 @@ export {
   restaurants,
   tables,
 } from './restaurants.js';
+export * from './service.js';

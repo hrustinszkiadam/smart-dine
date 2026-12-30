@@ -29,6 +29,12 @@
       "buildCommand": "turbo run db:migrate --filter=@smartdine/db && turbo run db:seed --filter=@smartdine/db && turbo run build --filter=@smartdine/api"
     }
   },
+  "schedules": {
+    "cleanup": {
+      "schedule": "0 * * * *",
+      "path": "/api/v1/maintenance/cleanup"
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "api" } },
     { "source": "/(.*)", "destination": { "service": "web" } }

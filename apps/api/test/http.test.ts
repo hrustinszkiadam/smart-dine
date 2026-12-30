@@ -55,6 +55,12 @@ describe('with the database and Redis up', () => {
       'getRestaurantFacets',
       'getRestaurant',
       'getMenu',
+      'getAvailability',
+      'holdTable',
+      'confirmReservation',
+      'cancelReservation',
+      'listMyReservations',
+      'listDayReservations',
     ]);
   });
 

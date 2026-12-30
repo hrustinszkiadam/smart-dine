@@ -52,7 +52,7 @@ import {
   openPayment,
 } from '../payments/checkout.service.js';
 import { StripeService } from '../payments/stripe.service.js';
-import { readSchedule } from '../restaurants/schedule.js';
+import { findSchedule, readSchedule } from '../restaurants/schedule.js';
 import { readFreeTables, stay } from './free-tables.js';
 import { answerOffer, tellConfirmed } from './confirmed.js';
 import {
@@ -137,6 +137,7 @@ export class BookingsService {
         }
         // A hold that ran out is still good as long as nobody else took the table
         await lockTable(tx, current.table.id);
+        if (!isRepeated) await refuseClosed(tx, current);
         const [updated] = await tx
           .update(reservations)
           .set({
@@ -209,6 +210,7 @@ export class BookingsService {
           throw new CodedException(409, 'NOT_PAYABLE');
         }
         await lockTable(tx, current.table.id);
+        await refuseClosed(tx, current);
         const [held] = await tx
           .update(reservations)
           .set({
@@ -499,6 +501,21 @@ const lostHold = ({ status }: Reservation) =>
     409,
     status === 'held' || status === 'expired' ? 'HOLD_EXPIRED' : 'WRONG_STATUS',
   );
+
+/** After a hold ran out, the owner may have closed the day, or the restaurant may be hidden. */
+async function refuseClosed(tx: Transaction, reservation: Reservation) {
+  const { id, startsAt, holdExpiresAt } = reservation;
+  if (holdExpiresAt && Date.parse(holdExpiresAt) > Date.now()) return;
+  const [row] = await tx
+    .select({ restaurantId: reservations.restaurantId })
+    .from(reservations)
+    .where(eq(reservations.id, id));
+  const schedule = await findSchedule(tx, row!.restaurantId);
+  const start = Temporal.Instant.from(startsAt);
+  if (!schedule || !isBookable(schedule, start, Temporal.Now.instant())) {
+    throw lostHold(reservation);
+  }
+}
 
 async function onLostTable<T>(work: () => Promise<T>): Promise<T> {
   try {

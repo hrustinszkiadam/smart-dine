@@ -6,7 +6,7 @@ import { readHours } from './hours.js';
 const { memberships, restaurants } = schema;
 
 /** Guests who have been there can still read a hidden restaurant, but not reserve again. */
-export async function readSchedule(tx: Transaction, restaurantId: string) {
+export async function findSchedule(tx: Transaction, restaurantId: string) {
   const [restaurant] = await tx
     .select({ id: restaurants.id, timeZone: restaurants.timeZone })
     .from(restaurants)
@@ -25,7 +25,13 @@ export async function readSchedule(tx: Transaction, restaurantId: string) {
         ),
       ),
     );
-  if (!restaurant) throw new NotFoundException();
+  if (!restaurant) return undefined;
   const hours = await readHours(tx, restaurant);
   return { timeZone: restaurant.timeZone, ...hours };
+}
+
+export async function readSchedule(tx: Transaction, restaurantId: string) {
+  const schedule = await findSchedule(tx, restaurantId);
+  if (!schedule) throw new NotFoundException();
+  return schedule;
 }

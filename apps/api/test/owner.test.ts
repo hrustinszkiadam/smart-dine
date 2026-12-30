@@ -55,6 +55,36 @@ const publicPage = async () =>
 const history = async () =>
   (await owner.get(`${owner.base}/audit-log`)).body.items;
 
+/** A guest who has chosen a table in two days, but hasn't confirmed yet. */
+async function holdTable() {
+  const guest = createClient(app);
+  await guest.signIn();
+  const date = Temporal.Now.plainDateISO('Europe/Budapest').add({ days: 2 });
+  const { slots } = (await guest.get(`${owner.base}/availability?date=${date}`))
+    .body;
+  const wanted = {
+    tableId: mine.forTwo,
+    startsAt: slots[0].startsAt,
+    partySize: 2,
+    locale: 'en',
+  };
+  const { body } = await guest
+    .post(`${owner.base}/reservations`, wanted)
+    .set('Idempotency-Key', randomUUID());
+  return { guest, id: body.id as string, slots, wanted, date };
+}
+const confirm = (guest: Client, id: string) =>
+  guest.post(`/api/v1/reservations/${id}/confirm`, {
+    name: 'Anna Kiss',
+    email: 'anna@example.com',
+    phone: '+36 30 123 4567',
+  });
+const runOutHolds = () =>
+  database.db
+    .update(reservations)
+    .set({ holdExpiresAt: new Date(0) })
+    .where(eq(reservations.status, 'held'));
+
 const soup = {
   name: { en: 'Fish soup', hu: 'Halászlé' },
   description: null,
@@ -242,6 +272,18 @@ describe('opening hours', () => {
     expect(await close(saturday.add({ days: 1 }))).toEqual({ reservations: 0 });
   });
 
+  it('is over for a hold that ran out before the day was closed', async () => {
+    const { guest, id, date } = await holdTable();
+    await runOutHolds();
+    const closure = { date: date.toString(), reason: null };
+    const { body } = await owner.post(`${owner.base}/closures`, closure);
+    expect(body).toEqual({ reservations: 0 });
+    const late = await confirm(guest, id);
+    expect([late.status, late.body.code]).toEqual([409, 'HOLD_EXPIRED']);
+    await owner.delete(`${owner.base}/closures/${date}`);
+    expect((await confirm(guest, id)).status).toBe(200);
+  });
+
   it('refuses a year that the database cannot store', async () => {
     const wrong = { date: '0000-01-01', reason: null };
     const { status } = await owner.post(`${owner.base}/closures`, wrong);
@@ -350,6 +392,15 @@ describe('the floor plan', () => {
     expect((await publicPage()).tables).toHaveLength(3);
   });
 
+  it('keeps a table that a guest is reserving, until the hold runs out', async () => {
+    const { guest, id } = await holdTable();
+    const refused = await save({ removed: [mine.forTwo] });
+    expect([refused.status, refused.body.code]).toEqual([409, 'TABLE_IN_USE']);
+    await runOutHolds();
+    expect((await save({ removed: [mine.forTwo] })).status).toBe(204);
+    expect((await confirm(guest, id)).status).toBe(409);
+  });
+
   it('takes a removed table out of booking, walk-ins and the floor', async () => {
     await owner.addEmployee('Anna', '1234');
     await owner.unlock('1234');
@@ -406,8 +457,11 @@ describe('employees', () => {
       'Béla',
     ]);
     expect((await owner.patch(path, { name: 'Anna' })).status).toBe(404);
-    const saved = JSON.stringify(await database.db.select().from(auditLog));
-    expect(saved).not.toContain('4321');
+    const saved = await database.db
+      .select({ details: auditLog.details })
+      .from(auditLog);
+    // An id can contain any four digits
+    expect(JSON.stringify(saved)).not.toContain('4321');
   });
 });
 
@@ -708,26 +762,8 @@ describe('hiding a restaurant', () => {
   });
 
   it('takes it off the site, but its guests keep their reservations', async () => {
-    const guest = createClient(app);
-    await guest.signIn();
-    const api = `/api/v1/restaurants/${mine.id}`;
-    const date = Temporal.Now.plainDateISO('Europe/Budapest').add({ days: 2 });
-    const { slots } = (await guest.get(`${api}/availability?date=${date}`))
-      .body;
-    const wanted = {
-      tableId: mine.forTwo,
-      startsAt: slots[0].startsAt,
-      partySize: 2,
-      locale: 'en',
-    };
-    const held = await guest
-      .post(`${api}/reservations`, wanted)
-      .set('Idempotency-Key', randomUUID());
-    await guest.post(`/api/v1/reservations/${held.body.id}/confirm`, {
-      name: 'Anna Kiss',
-      email: 'anna@example.com',
-      phone: '+36 30 123 4567',
-    });
+    const { guest, id, slots, wanted } = await holdTable();
+    await confirm(guest, id);
 
     const path = `/api/v1/admin/restaurants/${mine.id}`;
     expect((await admin.patch(path, { isPublished: false })).status).toBe(204);
@@ -738,12 +774,13 @@ describe('hiding a restaurant', () => {
     const { items } = (await guest.get('/api/v1/me/reservations')).body;
     expect(items).toHaveLength(1);
     const again = await guest
-      .post(`${api}/reservations`, { ...wanted, startsAt: slots[4].startsAt })
+      .post(`${owner.base}/reservations`, {
+        ...wanted,
+        startsAt: slots[4].startsAt,
+      })
       .set('Idempotency-Key', randomUUID());
     expect(again.status).toBe(404);
-    const canceled = await guest.post(
-      `/api/v1/reservations/${held.body.id}/cancel`,
-    );
+    const canceled = await guest.post(`/api/v1/reservations/${id}/cancel`);
     expect(canceled.body.status).toBe('cancelled');
 
     const [entry] = await history();
@@ -752,6 +789,16 @@ describe('hiding a restaurant', () => {
     expect((await stranger.get(`/api/v1/restaurants/${slug}`)).status).toBe(
       200,
     );
+  });
+
+  it('is over for a hold that ran out before', async () => {
+    const { guest, id } = await holdTable();
+    await runOutHolds();
+    await admin.patch(`/api/v1/admin/restaurants/${mine.id}`, {
+      isPublished: false,
+    });
+    const late = await confirm(guest, id);
+    expect([late.status, late.body.code]).toEqual([409, 'HOLD_EXPIRED']);
   });
 
   it('lists hidden restaurants only to admins', async () => {

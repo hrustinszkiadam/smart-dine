@@ -61,6 +61,20 @@ describe('with the database and Redis up', () => {
       'cancelReservation',
       'listMyReservations',
       'listDayReservations',
+      'getKiosk',
+      'unlockKiosk',
+      'lockKiosk',
+      'addEmployee',
+      'getFloor',
+      'seatReservation',
+      'markNoShow',
+      'seatWalkIn',
+      'getKitchen',
+      'placeOrder',
+      'moveTicket',
+      'voidItem',
+      'changeTab',
+      'closeTab',
     ]);
   });
 

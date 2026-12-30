@@ -1,3 +1,4 @@
+import { calendarDateSchema } from './calendar-date.js';
 import { z } from 'zod';
 import { floorTableSchema } from './floor.js';
 import { locales } from './locale.js';
@@ -40,7 +41,9 @@ export const reservationTransitions: Transitions<ReservationStatus> = {
 
 const moment = z.iso.datetime();
 
-export const availabilityQuerySchema = z.object({ date: z.iso.date() });
+export const availabilityQuerySchema = z.object({
+  date: calendarDateSchema,
+});
 export type AvailabilityQuery = z.infer<typeof availabilityQuerySchema>;
 
 export const slotSchema = z.object({

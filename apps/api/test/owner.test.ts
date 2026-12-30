@@ -12,8 +12,16 @@ import { testEnv } from './env.js';
 import { addRestaurant } from './restaurant.js';
 import { addMenu, type Device, signInDevice } from './staff.js';
 
-const { auditLog, employees, reservations, restaurants, tables, tabs, users } =
-  schema;
+const {
+  auditLog,
+  employees,
+  menuItems,
+  reservations,
+  restaurants,
+  tables,
+  tabs,
+  users,
+} = schema;
 
 let app: INestApplication;
 let database: TestDatabase;
@@ -131,6 +139,29 @@ describe('the menu', () => {
     }
   });
 
+  it('tells the waiter when a dish disappears during the order', async () => {
+    await owner.addEmployee('Anna', '1234');
+    await owner.unlock('1234');
+    await owner.seatWalkIn(mine.forTwo);
+    const { id } = (await owner.floor()).visits[0].tab;
+    const deleted = Promise.withResolvers<void>();
+    const ordering = Promise.withResolvers<void>();
+    const removal = database.db.transaction(async (tx) => {
+      await tx.delete(menuItems).where(eq(menuItems.id, dishes.stew));
+      deleted.resolve();
+      await ordering.promise;
+    });
+    await deleted.promise;
+    const order = owner
+      .order(id, [{ menuItemId: dishes.stew, quantity: 1 }])
+      .then((answer) => answer);
+    // Long enough for the order to read the menu and to wait for the removal
+    setTimeout(ordering.resolve, 300);
+    await removal;
+    const { status, body } = await order;
+    expect([status, body.code]).toEqual([409, 'ITEM_UNAVAILABLE']);
+  });
+
   it('leaves the bill of a removed dish alone', async () => {
     await owner.addEmployee('Anna', '1234');
     await owner.unlock('1234');
@@ -167,6 +198,54 @@ describe('opening hours', () => {
     const path = `${owner.base}/opening-hours`;
     expect((await owner.put(path, { openingHours })).status).toBe(400);
     expect((await publicPage()).openingHours).toHaveLength(7);
+  });
+
+  it('counts reservations after midnight with the evening before', async () => {
+    const saturday = Temporal.PlainDate.from('2027-06-12');
+    await owner.put(`${owner.base}/opening-hours`, {
+      openingHours: [{ weekday: 6, opens: '17:00', closes: '02:00' }],
+    });
+    const at = (hour: number) => {
+      const start = saturday
+        .toZonedDateTime('Europe/Budapest')
+        .add({ hours: hour });
+      return {
+        restaurantId: mine.id,
+        startsAt: new Date(start.epochMilliseconds),
+        endsAt: new Date(start.add({ hours: 2 }).epochMilliseconds),
+        partySize: 2,
+        locale: 'en' as const,
+      };
+    };
+    await database.db.insert(reservations).values([
+      {
+        ...at(24),
+        tableId: mine.forTwo,
+        status: 'confirmed',
+        confirmedAt: new Date(),
+      },
+      {
+        ...at(18),
+        tableId: mine.forFour,
+        status: 'held',
+        holdExpiresAt: new Date(Date.now() + 600_000),
+      },
+    ]);
+    const close = async (date: Temporal.PlainDate) =>
+      (
+        await owner.post(`${owner.base}/closures`, {
+          date: date.toString(),
+          reason: null,
+        })
+      ).body;
+    expect(await close(saturday)).toEqual({ reservations: 2 });
+    expect(await close(saturday.add({ days: 1 }))).toEqual({ reservations: 0 });
+  });
+
+  it('refuses a year that the database cannot store', async () => {
+    const wrong = { date: '0000-01-01', reason: null };
+    const { status } = await owner.post(`${owner.base}/closures`, wrong);
+    expect(status).toBe(400);
   });
 
   it('closes a day and says who still has a reservation', async () => {
@@ -375,6 +454,19 @@ describe('accounts', () => {
         role: 'staff',
       });
       expect([status, body.code]).toEqual([404, 'ACCOUNT_NOT_FOUND']);
+    }
+  });
+
+  it('keep one owner when two remove each other at once', async () => {
+    for (let round = 0; round < 5; round++) {
+      const other = await signInDevice(app, database, mine.id);
+      const answers = await Promise.all([
+        owner.delete(`${owner.base}/members/${other.userId}`),
+        other.delete(`${owner.base}/members/${owner.userId}`),
+      ]);
+      const removed = answers.filter(({ status }) => status === 204);
+      expect(removed).toHaveLength(1);
+      if (answers[1]!.status === 204) owner = other;
     }
   });
 

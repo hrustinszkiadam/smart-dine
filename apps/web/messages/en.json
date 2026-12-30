@@ -477,7 +477,6 @@
       "failed": "That didn’t work. Check your connection and try again."
     },
     "payDeposit": "Pay the {amount} deposit",
-    "deposit": "This restaurant asks for a deposit of {amount}.",
     "waitlist": {
       "open": "Join the waitlist",
       "title": "Join the waitlist",
@@ -942,7 +941,8 @@
     "cancel": {
       "returned": "You get your deposit of {amount} back.",
       "kept": "Less than 24 hours are left, so the restaurant keeps your deposit of {amount}."
-    }
+    },
+    "asked": "This restaurant asks for a deposit of {amount}."
   },
   "LinkedReservation": {
     "pageTitle": "Your reservation",

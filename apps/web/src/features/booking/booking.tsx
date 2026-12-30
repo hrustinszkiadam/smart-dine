@@ -230,11 +230,7 @@ export function Booking({ venue, today, days }: BookingProps) {
           onChange={(details) => changeDraft({ details })}
           onSubmit={booking.confirm}
         />
-        {hold.deposit && (
-          <DepositNotice>
-            {t('deposit', { amount: formatMoney(hold.deposit, locale) })}
-          </DepositNotice>
-        )}
+        {hold.deposit && <DepositNotice amount={hold.deposit} />}
       </div>
     ),
   };

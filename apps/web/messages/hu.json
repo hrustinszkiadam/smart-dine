@@ -476,8 +476,7 @@
       "rateLimited": "Túl sok próbálkozás rövid idő alatt. Várj egy kicsit, aztán próbáld újra.",
       "failed": "Ez nem sikerült. Nézd meg, van-e internetkapcsolatod, és próbáld újra."
     },
-    "payDeposit": "Befizetem a {amount} előleget",
-    "deposit": "Ez az étterem {amount} előleget kér.",
+    "payDeposit": "Befizetem az előleget: {amount}",
     "waitlist": {
       "open": "Feliratkozom a várólistára",
       "title": "Feliratkozás a várólistára",
@@ -942,7 +941,8 @@
     "cancel": {
       "returned": "Visszakapod a befizetett {amount} előleget.",
       "kept": "Már kevesebb mint 24 óra van hátra, ezért a befizetett {amount} előleg az étteremé marad."
-    }
+    },
+    "asked": "Ez az étterem {amount} előleget kér."
   },
   "LinkedReservation": {
     "pageTitle": "A foglalásod",
@@ -980,7 +980,7 @@
     },
     "accept": "Lefoglalom ezt az asztalt",
     "decline": "Nem kérem",
-    "pay": "Befizetem a {amount} előleget",
+    "pay": "Befizetem az előleget: {amount}",
     "cancel": {
       "open": "Lemondom a foglalást",
       "title": "Lemondod ezt a foglalást?",

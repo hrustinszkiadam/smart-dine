@@ -8,7 +8,7 @@ export type Problem = {
     type: string;
     title: string;
     status: number;
-    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL' | 'NOT_READY';
+    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'OUTDATED' | 'ITEM_UNAVAILABLE' | 'KIOSK_LOCKED' | 'WRONG_PIN' | 'PIN_TAKEN' | 'INTERNAL' | 'NOT_READY';
     instance?: string;
     errors?: Array<{
         path: string;
@@ -608,3 +608,450 @@ export type ListDayReservationsResponses = {
 };
 
 export type ListDayReservationsResponse = ListDayReservationsResponses[keyof ListDayReservationsResponses];
+
+export type GetKioskData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/kiosk';
+};
+
+export type GetKioskErrors = {
+    default: Problem;
+};
+
+export type GetKioskError = GetKioskErrors[keyof GetKioskErrors];
+
+export type GetKioskResponses = {
+    200: {
+        employee: {
+            id: string;
+            name: string;
+        } | null;
+    };
+};
+
+export type GetKioskResponse = GetKioskResponses[keyof GetKioskResponses];
+
+export type UnlockKioskData = {
+    body: {
+        pin: string;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/kiosk/unlock';
+};
+
+export type UnlockKioskErrors = {
+    default: Problem;
+};
+
+export type UnlockKioskError = UnlockKioskErrors[keyof UnlockKioskErrors];
+
+export type UnlockKioskResponses = {
+    200: {
+        employee: {
+            id: string;
+            name: string;
+        } | null;
+    };
+};
+
+export type UnlockKioskResponse = UnlockKioskResponses[keyof UnlockKioskResponses];
+
+export type LockKioskData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/kiosk/lock';
+};
+
+export type LockKioskErrors = {
+    default: Problem;
+};
+
+export type LockKioskError = LockKioskErrors[keyof LockKioskErrors];
+
+export type LockKioskResponses = {
+    204: void;
+};
+
+export type LockKioskResponse = LockKioskResponses[keyof LockKioskResponses];
+
+export type AddEmployeeData = {
+    body: {
+        name: string;
+        pin: string;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/employees';
+};
+
+export type AddEmployeeErrors = {
+    default: Problem;
+};
+
+export type AddEmployeeError = AddEmployeeErrors[keyof AddEmployeeErrors];
+
+export type AddEmployeeResponses = {
+    201: {
+        id: string;
+        name: string;
+    };
+};
+
+export type AddEmployeeResponse = AddEmployeeResponses[keyof AddEmployeeResponses];
+
+export type GetFloorData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/floor';
+};
+
+export type GetFloorErrors = {
+    default: Problem;
+};
+
+export type GetFloorError = GetFloorErrors[keyof GetFloorErrors];
+
+export type GetFloorResponses = {
+    200: {
+        restaurant: {
+            id: string;
+            slug: string;
+            name: string;
+            timeZone: string;
+            defaultLocale: 'en' | 'hu';
+            currency: 'HUF' | 'EUR';
+        };
+        room: {
+            outline: Array<{
+                x: number;
+                y: number;
+            }>;
+            features: Array<{
+                kind: 'window' | 'door' | 'bar' | 'kitchen' | 'plant';
+                from: {
+                    x: number;
+                    y: number;
+                };
+                to: {
+                    x: number;
+                    y: number;
+                };
+            }>;
+        };
+        tables: Array<{
+            id: string;
+            label: string;
+            seats: number;
+            shape: 'round' | 'square' | 'rectangle';
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+            rotation: number;
+        }>;
+        visits: Array<{
+            tableId: string;
+            guests: number;
+            guestName: string | null;
+            tab: {
+                id: string;
+                status: 'open' | 'paying' | 'closed';
+                openedAt: string;
+                payingSince: string | null;
+                items: Array<{
+                    id: string;
+                    name: {
+                        en?: string;
+                        hu?: string;
+                    };
+                    quantity: number;
+                    note: string;
+                    hasAllergy: boolean;
+                    status: 'queued' | 'preparing' | 'ready' | 'served' | 'voided';
+                    price: {
+                        amount: number;
+                        currency: 'HUF' | 'EUR';
+                    };
+                    round: number;
+                }>;
+                total: {
+                    amount: number;
+                    currency: 'HUF' | 'EUR';
+                };
+            };
+        }>;
+        arrivals: Array<{
+            reservationId: string;
+            tableId: string;
+            startsAt: string;
+            guests: number;
+            name: string | null;
+            note: string;
+        }>;
+    };
+};
+
+export type GetFloorResponse = GetFloorResponses[keyof GetFloorResponses];
+
+export type SeatReservationData = {
+    body?: never;
+    path: {
+        reservationId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/reservations/{reservationId}/seat';
+};
+
+export type SeatReservationErrors = {
+    default: Problem;
+};
+
+export type SeatReservationError = SeatReservationErrors[keyof SeatReservationErrors];
+
+export type SeatReservationResponses = {
+    204: void;
+};
+
+export type SeatReservationResponse = SeatReservationResponses[keyof SeatReservationResponses];
+
+export type MarkNoShowData = {
+    body?: never;
+    path: {
+        reservationId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/reservations/{reservationId}/no-show';
+};
+
+export type MarkNoShowErrors = {
+    default: Problem;
+};
+
+export type MarkNoShowError = MarkNoShowErrors[keyof MarkNoShowErrors];
+
+export type MarkNoShowResponses = {
+    204: void;
+};
+
+export type MarkNoShowResponse = MarkNoShowResponses[keyof MarkNoShowResponses];
+
+export type SeatWalkInData = {
+    body: {
+        tableId: string;
+        partySize: number;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/walk-ins';
+};
+
+export type SeatWalkInErrors = {
+    default: Problem;
+};
+
+export type SeatWalkInError = SeatWalkInErrors[keyof SeatWalkInErrors];
+
+export type SeatWalkInResponses = {
+    204: void;
+};
+
+export type SeatWalkInResponse = SeatWalkInResponses[keyof SeatWalkInResponses];
+
+export type GetKitchenData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/kitchen';
+};
+
+export type GetKitchenErrors = {
+    default: Problem;
+};
+
+export type GetKitchenError = GetKitchenErrors[keyof GetKitchenErrors];
+
+export type GetKitchenResponses = {
+    200: {
+        tickets: Array<{
+            id: string;
+            table: string;
+            round: number;
+            status: 'queued' | 'preparing' | 'ready' | 'served';
+            version: number;
+            orderedAt: string;
+            items: Array<{
+                id: string;
+                name: {
+                    en?: string;
+                    hu?: string;
+                };
+                quantity: number;
+                note: string;
+                hasAllergy: boolean;
+                status: 'queued' | 'preparing' | 'ready' | 'served' | 'voided';
+            }>;
+        }>;
+        lastOrderAt: string | null;
+    };
+};
+
+export type GetKitchenResponse = GetKitchenResponses[keyof GetKitchenResponses];
+
+export type PlaceOrderData = {
+    body: {
+        tabId: string;
+        items: Array<{
+            menuItemId: string;
+            quantity: number;
+            note?: string;
+            hasAllergy?: boolean;
+        }>;
+    };
+    headers: {
+        /**
+         * Send the same key when repeating the same request
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/tickets';
+};
+
+export type PlaceOrderErrors = {
+    default: Problem;
+};
+
+export type PlaceOrderError = PlaceOrderErrors[keyof PlaceOrderErrors];
+
+export type PlaceOrderResponses = {
+    201: {
+        ticketId: string;
+        round: number;
+    };
+};
+
+export type PlaceOrderResponse = PlaceOrderResponses[keyof PlaceOrderResponses];
+
+export type MoveTicketData = {
+    body: {
+        status: 'queued' | 'preparing' | 'ready' | 'served';
+        version: number;
+    };
+    path: {
+        ticketId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/tickets/{ticketId}';
+};
+
+export type MoveTicketErrors = {
+    default: Problem;
+};
+
+export type MoveTicketError = MoveTicketErrors[keyof MoveTicketErrors];
+
+export type MoveTicketResponses = {
+    200: {
+        version: number;
+    };
+};
+
+export type MoveTicketResponse = MoveTicketResponses[keyof MoveTicketResponses];
+
+export type VoidItemData = {
+    body: {
+        status: 'voided';
+    };
+    path: {
+        itemId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/ticket-items/{itemId}';
+};
+
+export type VoidItemErrors = {
+    default: Problem;
+};
+
+export type VoidItemError = VoidItemErrors[keyof VoidItemErrors];
+
+export type VoidItemResponses = {
+    204: void;
+};
+
+export type VoidItemResponse = VoidItemResponses[keyof VoidItemResponses];
+
+export type ChangeTabData = {
+    body: {
+        status: 'open' | 'paying';
+    };
+    path: {
+        tabId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/tabs/{tabId}';
+};
+
+export type ChangeTabErrors = {
+    default: Problem;
+};
+
+export type ChangeTabError = ChangeTabErrors[keyof ChangeTabErrors];
+
+export type ChangeTabResponses = {
+    204: void;
+};
+
+export type ChangeTabResponse = ChangeTabResponses[keyof ChangeTabResponses];
+
+export type CloseTabData = {
+    body: {
+        paidWith: 'cash' | 'card';
+        total: number;
+    };
+    path: {
+        tabId: string;
+        restaurantId: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{restaurantId}/tabs/{tabId}/close';
+};
+
+export type CloseTabErrors = {
+    default: Problem;
+};
+
+export type CloseTabError = CloseTabErrors[keyof CloseTabErrors];
+
+export type CloseTabResponses = {
+    204: void;
+};
+
+export type CloseTabResponse = CloseTabResponses[keyof CloseTabResponses];

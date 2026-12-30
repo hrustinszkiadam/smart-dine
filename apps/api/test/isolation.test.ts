@@ -10,8 +10,9 @@ import { createApp } from './create-app.js';
 import { createTestDatabase, type TestDatabase } from './database.js';
 import { testEnv } from './env.js';
 import { addRestaurant } from './restaurant.js';
+import { addMenu, signInDevice } from './staff.js';
 
-const { memberships, reservations } = schema;
+const { memberships, reservations, tabs, ticketItems, tickets } = schema;
 
 /**
  * Every endpoint belongs in one of these groups. A new one fails the first test until it is
@@ -29,13 +30,25 @@ const groups = {
   visitor: ['getMe', 'getAvailability'],
   user: ['holdTable', 'listMyReservations'],
   ownReservation: ['confirmReservation', 'cancelReservation'],
-  staff: ['listDayReservations'],
-  owner: [] as string[],
+  staff: ['listDayReservations', 'getKiosk', 'unlockKiosk', 'lockKiosk'],
+  kiosk: [
+    'getFloor',
+    'getKitchen',
+    'seatReservation',
+    'markNoShow',
+    'seatWalkIn',
+    'placeOrder',
+    'moveTicket',
+    'voidItem',
+    'changeTab',
+    'closeTab',
+  ],
+  owner: ['addEmployee'],
 };
 
 interface Operation {
   id: string;
-  method: 'get' | 'post' | 'delete';
+  method: 'get' | 'post' | 'patch' | 'delete';
   path: string;
 }
 
@@ -45,6 +58,11 @@ let operations: Operation[];
 let restaurantId: string;
 let tableId: string;
 let reservationId: string;
+let menuItemId: string;
+let tabId: string;
+let ticketId: string;
+let itemId: string;
+let nextPin = 2000;
 let guest: Client;
 let otherGuest: Client;
 let staff: Client;
@@ -58,10 +76,25 @@ const secrets = ['Kovács Anna', 'anna@example.com', '123 4567', 'Window seat'];
 const inGroup = (group: keyof typeof groups) =>
   operations.filter(({ id }) => groups[group].includes(id));
 
+const bodies = (): Record<string, object> => ({
+  unlockKiosk: { pin: '1234' },
+  addEmployee: { name: 'Someone', pin: String(nextPin++) },
+  seatWalkIn: { tableId, partySize: 2 },
+  placeOrder: { tabId, items: [{ menuItemId, quantity: 1 }] },
+  moveTicket: { status: 'preparing', version: 1 },
+  voidItem: { status: 'voided' },
+  changeTab: { status: 'paying' },
+  closeTab: { paidWith: 'cash', total: 3000 },
+});
+
 function call(client: Client, { id, method, path }: Operation) {
   const url = path
     .replace('{restaurantId}', restaurantId)
     .replace('{slug}', 'mine')
+    .replace('{reservationId}', reservationId)
+    .replace('{ticketId}', ticketId)
+    .replace('{itemId}', itemId)
+    .replace('{tabId}', tabId)
     .replace(
       '{id}',
       path.includes('/reservations/{id}') ? reservationId : restaurantId,
@@ -79,6 +112,9 @@ function call(client: Client, { id, method, path }: Operation) {
       partySize: 2,
       locale: 'en',
     });
+  }
+  if (id in bodies()) {
+    return request.set('Idempotency-Key', randomUUID()).send(bodies()[id]);
   }
   if (id === 'confirmReservation') {
     return request.send({
@@ -151,6 +187,17 @@ beforeAll(async () => {
     })
     .returning();
   reservationId = reservation!.id;
+
+  menuItemId = (await addMenu(database, restaurantId)).stew;
+  const kiosk = await signInDevice(app, database, restaurantId);
+  await kiosk.addEmployee('Anna', '1234');
+  await kiosk.unlock('1234');
+  await kiosk.seatWalkIn(mine.forSix);
+  tabId = (await kiosk.floor()).visits[0].tab.id;
+  await kiosk.order(tabId, [{ menuItemId, quantity: 1 }]);
+  const [ticket] = (await kiosk.kitchen()).tickets;
+  ticketId = ticket.id;
+  itemId = ticket.items[0].id;
 });
 afterAll(async () => {
   await app.close();
@@ -202,22 +249,75 @@ it("hides one guest's reservation from other guests and from staff", async () =>
   expect(await readReservation()).toEqual(before);
 });
 
-it('opens the staff endpoints only to members of that restaurant', async () => {
-  for (const operation of [...inGroup('staff'), ...inGroup('owner')]) {
+const readService = () =>
+  Promise.all(
+    [tabs, tickets, ticketItems].map((table) =>
+      database.db.select().from(table),
+    ),
+  );
+
+it('opens the endpoints of a restaurant only to its members', async () => {
+  const before = await readService();
+  const operationsOfMembers = [
+    ...inGroup('staff'),
+    ...inGroup('kiosk'),
+    ...inGroup('owner'),
+  ];
+  for (const operation of operationsOfMembers) {
     for (const client of [guest, otherGuest, otherOwner]) {
-      const response = await call(client, operation);
-      expect.soft(response.status, operation.id).toBe(403);
+      const { status, body } = await call(client, operation);
+      expect
+        .soft([status, body.code], operation.id)
+        .toEqual([403, 'FORBIDDEN']);
     }
-    expect((await call(owner, operation)).status).toBe(200);
-  }
-  for (const operation of inGroup('staff')) {
-    const response = await call(staff, operation);
-    expect(response.status).toBe(200);
-    expect(response.text).toContain('Kovács Anna');
   }
   for (const operation of inGroup('owner')) {
     expect((await call(staff, operation)).status).toBe(403);
+    expect((await call(owner, operation)).status).toBe(201);
   }
+  expect(await readService()).toEqual(before);
+});
+
+it('opens the kiosk endpoints only with a PIN', async () => {
+  const before = await readService();
+  for (const operation of inGroup('kiosk')) {
+    for (const client of [staff, owner]) {
+      const { status, body } = await call(client, operation);
+      expect
+        .soft([status, body.code], operation.id)
+        .toEqual([403, 'KIOSK_LOCKED']);
+    }
+  }
+  expect(await readService()).toEqual(before);
+});
+
+it('shows staff the reservations of their day', async () => {
+  const [operation] = inGroup('staff');
+  for (const client of [staff, owner]) {
+    const { status, text } = await call(client, operation!);
+    expect(status).toBe(200);
+    expect(text).toContain('Kovács Anna');
+  }
+});
+
+it("does not find another restaurant's rows through one's own kiosk", async () => {
+  const before = await readService();
+  const other = await addRestaurant(database, 'third');
+  const kiosk = await signInDevice(app, database, other.id);
+  await kiosk.addEmployee('Bela', '1234');
+  await kiosk.unlock('1234');
+  for (const operation of inGroup('kiosk')) {
+    const isRead = operation.method === 'get';
+    const { status, text } = await call(kiosk, {
+      ...operation,
+      path: operation.path.replace('{restaurantId}', other.id),
+    });
+    expect.soft(status, operation.id).toBe(isRead ? 200 : 404);
+    for (const secret of [...secrets, tabId, ticketId]) {
+      expect.soft(text, operation.id).not.toContain(secret);
+    }
+  }
+  expect(await readService()).toEqual(before);
 });
 
 it("never shows a guest's details outside the restaurant", async () => {

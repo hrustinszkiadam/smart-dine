@@ -77,7 +77,7 @@ test('every public page has its own title and description', async ({
 
 test('the HTML from the server holds the content', async ({ request }) => {
   const contents = {
-    '/': ['See the room before you go', 'Füstös Kanál'],
+    '/': ['Choose the exact table you’ll sit at', 'Füstös Kanál'],
     '/hu/restaurants': ['Éttermek', 'Kormos Wok'],
     '/restaurants/in/budapest': ['Restaurants in Budapest', 'Hat Pálcika'],
     '/hu/r/fustos-kanal': ['Füstös Kanál', 'Nyitvatartás', 'Étlap'],

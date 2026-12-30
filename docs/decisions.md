@@ -165,3 +165,24 @@ The plan has a `/demo` page that gives every visitor a private restaurant for a 
 - A PIN is stored as an HMAC with a key derived from `BETTER_AUTH_SECRET`. Changing that secret makes every PIN invalid.
 - The kiosk's cookie belongs to one session and one restaurant and lasts 12 hours. Reading the floor and the kitchen also needs a PIN, because they show guests' names.
 - `audit_log` can only be added to and read. The database refuses changes from the API's role.
+
+## Owner's tools
+
+- The owner's pages need an owner's account but no PIN, because the account already says who it is. A shared tablet should be signed in with a staff account.
+- The editor changes tables only. Walls, windows and the kitchen come from the seed, because a wrong wall would move every table's place with it.
+- A removed table keeps its row with `removed_at`, because old reservations and bills point to it. A table with guests, an open bill or a coming reservation can't be removed.
+- Saving the floor plan sends only what has changed. If a table was removed meanwhile, the API answers `OUTDATED`.
+- There are no uploads. Dishes use the included photos, because storing files needs another service.
+- A new member has to have signed in once. Inviting an unknown address would need another email and a pending state.
+- After a change, a server action asks the API whether the visitor owns the restaurant and then expires the cached public pages.
+- Admins are set in the database: `UPDATE users SET is_admin = true WHERE email = '…'`. No page can make one.
+
+## Reports
+
+- They are calculated from reservations and bills on each visit. With 100,000 reservations over 1,000 days, a report over a year takes 14 ms for the visits and 69 ms for the revenue in the database. `apps/api/test/report-speed.test.ts` fails above 200 ms.
+- The indexes that were there are enough. Covering indexes for the revenue query were measured and made no difference.
+- A day is the restaurant's calendar day on which the guests sat down. Deposits kept from no-shows are not part of the revenue.
+
+## Logs
+
+The deployed API writes one line of JSON per request with the route, the status and the time it took, never the address itself, a name or a token. There are no traces, because Vercel's need a paid plan or another service.

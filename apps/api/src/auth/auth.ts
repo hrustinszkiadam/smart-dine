@@ -1,9 +1,11 @@
+import { Logger } from '@nestjs/common';
 import type { SignInProvider } from '@smartdine/contracts';
 import { type Database, schema } from '@smartdine/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { anonymous } from 'better-auth/plugins/anonymous';
 import { eq } from 'drizzle-orm';
+import { describeError } from '../common/describe-error.js';
 import type { RateLimiter } from '../common/rate-limiter.js';
 import { type Env, siteOrigins } from '../config/env.js';
 
@@ -36,6 +38,26 @@ export function signInProvidersOf(env: Env) {
   return providers;
 }
 
+const nestLevels = {
+  error: 'error',
+  warn: 'warn',
+  info: 'log',
+  debug: 'debug',
+} as const;
+
+/** Failed queries carry names, emails and session tokens, which must not reach the logs. */
+export function logSafely(
+  level: keyof typeof nestLevels,
+  message: string,
+  ...details: unknown[]
+) {
+  const [text] = message.split('\nparams:');
+  const errors = details.filter((detail) => detail instanceof Error);
+  new Logger('BetterAuth')[nestLevels[level]](
+    [text, ...errors.map(describeError)].join('\n'),
+  );
+}
+
 export function createAuth(env: Env, db: Database, rateLimiter: RateLimiter) {
   const origins = siteOrigins(env);
 
@@ -46,6 +68,8 @@ export function createAuth(env: Env, db: Database, rateLimiter: RateLimiter) {
     trustedOrigins: origins,
     secret: env.BETTER_AUTH_SECRET,
     telemetry: { enabled: false },
+    logger: { log: logSafely },
+    onAPIError: { errorURL: `${origins[0]}/me/reservations` },
     database: drizzleAdapter(db, { provider: 'pg', schema, usePlural: true }),
     socialProviders: signInProvidersOf(env),
     session: {

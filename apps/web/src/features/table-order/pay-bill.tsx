@@ -26,12 +26,14 @@ export function PayBill({
   const isChecking = hasReturned && tab.isPayingOnline;
 
   const paying = useMutation({
+    networkMode: 'always',
     mutationFn: () =>
       answerOf(payBill({ client: api, headers, body: { locale } })),
     onSuccess: ({ url }) => window.location.assign(url),
     onError: onChange,
   });
   const stopping = useMutation({
+    networkMode: 'always',
     mutationFn: () => answerOf(stopPayingBill({ client: api, headers })),
     onSettled: onChange,
   });

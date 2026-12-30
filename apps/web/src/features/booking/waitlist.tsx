@@ -40,6 +40,7 @@ export function Waitlist({
   const [from, setFrom] = useState(slots[0]!.startsAt);
   const [until, setUntil] = useState(slots.at(-1)!.startsAt);
   const joining = useMutation({
+    networkMode: 'always',
     mutationFn: async () => {
       await ensureUser();
       return answerOf(

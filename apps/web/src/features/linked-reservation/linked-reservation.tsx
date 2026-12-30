@@ -23,6 +23,8 @@ import {
 } from '@/lib/api/generated';
 import { localTime } from '@/lib/local-time';
 import { formatMoney } from '@/lib/money';
+import { useNow } from '@/lib/use-now';
+import { stateOf } from './state-of';
 
 const codeOf = (error: Error | null) =>
   error instanceof ApiError ? error.code : undefined;
@@ -89,7 +91,8 @@ function Details({
   const format = useFormatter();
   const { restaurant, table, startsAt, partySize, deposit } = reservation;
   const { timeZone } = restaurant;
-  const state = isChecking ? 'checking' : stateOf(reservation);
+  const now = useNow();
+  const state = isChecking ? 'checking' : stateOf(reservation, now);
   const text = {
     checking: t('text.checking'),
     held:
@@ -155,7 +158,7 @@ function Details({
       {(state === 'held' || state === 'expired') && (
         <Offer token={token} reservation={reservation} />
       )}
-      {state === 'confirmed' && (
+      {state === 'confirmed' && Date.parse(startsAt) > now.getTime() && (
         <CancelReservation token={token} reservation={reservation} />
       )}
       {state === 'returned' && (
@@ -165,16 +168,6 @@ function Details({
       )}
     </Message>
   );
-}
-
-function stateOf({ status, deposit, startsAt }: Reservation) {
-  if (status === 'cancelled') return 'cancelled';
-  if (deposit?.status === 'returned') return 'returned';
-  if (Date.parse(startsAt) <= Date.now()) return 'over';
-  if (status === 'held' || status === 'expired' || status === 'confirmed') {
-    return status;
-  }
-  return 'over';
 }
 
 function useReload(token: string) {
@@ -196,6 +189,7 @@ function Offer({
   const reload = useReload(token);
   const request = { client: api, headers: { 'x-reservation-token': token } };
   const accepting = useMutation({
+    networkMode: 'always',
     mutationFn: async () => {
       if (!deposit) return answerOf(acceptOffer(request));
       const { url } = await answerOf(payLinkedDeposit(request));
@@ -204,6 +198,7 @@ function Offer({
     onSettled: reload,
   });
   const declining = useMutation({
+    networkMode: 'always',
     mutationFn: () => answerOf(cancelLinkedReservation(request)),
     onSettled: reload,
   });

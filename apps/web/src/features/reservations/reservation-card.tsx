@@ -1,7 +1,6 @@
 import { cityNames, type Reservation } from '@smartdine/contracts';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DepositStatus,
@@ -10,6 +9,7 @@ import {
 import { Link } from '@/i18n/navigation';
 import { answerOf, api } from '@/lib/api/browser';
 import { cancelReservation } from '@/lib/api/generated';
+import { useNow } from '@/lib/use-now';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 export function ReservationCard({
@@ -24,6 +24,7 @@ export function ReservationCard({
   const format = useFormatter();
   const { id, status, startsAt, partySize, table, restaurant, deposit } =
     reservation;
+  const now = useNow();
   const depositRule = useDepositRule(reservation);
   const { timeZone } = restaurant;
   const start = new Date(startsAt);
@@ -39,8 +40,7 @@ export function ReservationCard({
     hourCycle: 'h23',
     timeZone,
   });
-  const [shownAt] = useState(() => Date.now());
-  const canCancel = status === 'confirmed' && start.getTime() > shownAt;
+  const canCancel = status === 'confirmed' && start > now;
 
   return (
     <article className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center">

@@ -693,7 +693,7 @@
       "neon": "Itt van az adatbázis a fent leírt foglalásokkal és fiókokkal.",
       "upstash": "Egy Redis-tárat futtat. Néhány percig számolja az egy IP-címről érkező kéréseket, hogy senki ne tudja elárasztani az oldalt, egy napig pedig azt, hogy egy címzett hány e-mailt kapott. Magát a címet itt nem tároljuk.",
       "google": "A Google csak akkor tudja meg, hogy a SmartDine-t használod, ha Google-fiókkal lépsz be.",
-      "stripe": "Teszt módban ez a fizetési oldal. Megkapja az összeget, az étterem nevét, számlánál az asztal számát, amit ott beírsz, és a linket, amely visszahoz a foglalásodhoz vagy az asztalodhoz.",
+      "stripe": "Teszt módban ez a fizetési oldal. Megkapja az összeget, az étterem nevét, számlánál az asztal számát is, továbbá mindazt, amit ott beírsz, és a linket, amely visszahoz a foglalásodhoz vagy az asztalodhoz.",
       "resend": "Ez küldi ki az e-mailjeinket, ezért megkapja az e-mail-címedet és a levél szövegét."
     },
     "links": {

@@ -278,6 +278,9 @@ importers:
       socket.io:
         specifier: ^4.8.4
         version: 4.8.4(supports-color@11.0.0)
+      stripe:
+        specifier: ^23.4.0
+        version: 23.4.0(@types/node@26.6.12)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -285,6 +288,9 @@ importers:
       '@nestjs/testing':
         specifier: ^12.8.0
         version: 12.8.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@11.0.0))(@nestjs/core@12.8.0)(@nestjs/platform-express@12.8.0)
+      '@smartdine/stand-ins':
+        specifier: workspace:*
+        version: link:../../tools/stand-ins
       '@smartdine/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -494,6 +500,18 @@ importers:
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
+
+  tools/stand-ins:
+    devDependencies:
+      '@smartdine/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
 packages:
 
@@ -5374,6 +5392,15 @@ packages:
   strip-final-newline@2.0.0:
     resolution: {integrity: sha512-BrpvfNAE3dcvq7ll3xVumzjKjZQ5tI1sEUIKr3Uoks0XUl45St3FlatVqef9prk4jRDzhW6WZg+3bk93y6pLjA==}
     engines: {node: '>=6'}
+
+  stripe@23.4.0:
+    resolution: {integrity: sha512-9TCSxe0M1pQheiq1CwF0at7AOLZn3FWQma5KOk3k239jNZRMbknTsMeNPQO2xCxXEzDAoYn9LNznScfroZq91A==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
 
   strtok3@10.11.0:
     resolution: {integrity: sha512-ptaGBJqEqycXA16kl4C/uJMfGQS/zfg0mMOmkBUUS4yFf8R5m98aZNkvStLS1EhF/B2bEHFLnxFuZGPo7PRVZQ==}
@@ -10387,6 +10414,10 @@ snapshots:
       ansi-regex: 6.6.0
 
   strip-final-newline@2.0.0: {}
+
+  stripe@23.4.0(@types/node@26.6.12):
+    optionalDependencies:
+      '@types/node': 26.6.12
 
   strtok3@10.11.0:
     dependencies:

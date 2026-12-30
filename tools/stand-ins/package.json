@@ -1,0 +1,16 @@
+{
+  "name": "@smartdine/stand-ins",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/stand-ins.ts",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@smartdine/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

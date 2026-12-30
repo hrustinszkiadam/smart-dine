@@ -24,7 +24,6 @@ import {
   eq,
   getTableColumns,
   gt,
-  gte,
   inArray,
   max,
   or,
@@ -33,15 +32,9 @@ import {
   type SQLWrapper,
 } from 'drizzle-orm';
 import { DATABASE } from '../common/database.module.js';
+import { readHours } from './hours.js';
 
-const {
-  closures,
-  menuCategories,
-  menuItems,
-  openingHours,
-  restaurants,
-  tables,
-} = schema;
+const { menuCategories, menuItems, restaurants, tables } = schema;
 
 const guest = { userId: null, restaurantId: null };
 const published = eq(restaurants.isPublished, true);
@@ -105,19 +98,7 @@ export class RestaurantsService {
       );
       if (!row) throw new NotFoundException();
 
-      const today = Temporal.Now.plainDateISO(row.timeZone).toString();
-      const hours = await tx
-        .select()
-        .from(openingHours)
-        .where(eq(openingHours.restaurantId, row.id))
-        .orderBy(asc(openingHours.weekday), asc(openingHours.opens));
-      const closed = await tx
-        .select({ date: closures.date, reason: closures.reason })
-        .from(closures)
-        .where(
-          and(eq(closures.restaurantId, row.id), gte(closures.date, today)),
-        )
-        .orderBy(asc(closures.date));
+      const hours = await readHours(tx, row);
       const floor = await tx
         .select()
         .from(tables)
@@ -130,12 +111,7 @@ export class RestaurantsService {
           row.depositPerGuest === null
             ? null
             : { amount: row.depositPerGuest, currency: row.currency },
-        openingHours: hours.map(({ weekday, opens, closes }) => ({
-          weekday,
-          opens: toMinutes(opens),
-          closes: toMinutes(closes),
-        })),
-        closures: closed,
+        ...hours,
         tables: floor.toSorted((a, b) =>
           a.label.localeCompare(b.label, 'en', { numeric: true }),
         ),
@@ -230,8 +206,4 @@ function keysNamed<Key extends string>(
 
 function fold(text: string) {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
-
-function toMinutes(time: string) {
-  return time.slice(0, 5);
 }

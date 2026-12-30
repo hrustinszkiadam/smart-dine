@@ -8,13 +8,46 @@ export type Problem = {
     type: string;
     title: string;
     status: number;
-    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'INTERNAL' | 'NOT_READY';
+    code: 'VALIDATION_FAILED' | 'NOT_FOUND' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'RATE_LIMITED' | 'TABLE_TAKEN' | 'HOLD_EXPIRED' | 'NOT_BOOKABLE' | 'WRONG_STATUS' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL' | 'NOT_READY';
     instance?: string;
     errors?: Array<{
         path: string;
         code: string;
     }>;
 };
+
+export type GetMeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me';
+};
+
+export type GetMeErrors = {
+    default: Problem;
+};
+
+export type GetMeError = GetMeErrors[keyof GetMeErrors];
+
+export type GetMeResponses = {
+    200: {
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            isAnonymous: boolean;
+        } | null;
+        providers: Array<'google' | 'github'>;
+        memberships: Array<{
+            restaurantId: string;
+            slug: string;
+            name: string;
+            role: 'staff' | 'owner';
+        }>;
+    };
+};
+
+export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
 
 export type GetHealthData = {
     body?: never;
@@ -294,3 +327,284 @@ export type GetMenuResponses = {
 };
 
 export type GetMenuResponse = GetMenuResponses[keyof GetMenuResponses];
+
+export type GetAvailabilityData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query: {
+        date: string;
+    };
+    url: '/api/v1/restaurants/{id}/availability';
+};
+
+export type GetAvailabilityErrors = {
+    default: Problem;
+};
+
+export type GetAvailabilityError = GetAvailabilityErrors[keyof GetAvailabilityErrors];
+
+export type GetAvailabilityResponses = {
+    200: {
+        date: string;
+        slots: Array<{
+            startsAt: string;
+            time: string;
+            freeTableIds: Array<string>;
+        }>;
+    };
+};
+
+export type GetAvailabilityResponse = GetAvailabilityResponses[keyof GetAvailabilityResponses];
+
+export type HoldTableData = {
+    body: {
+        tableId: string;
+        startsAt: string;
+        partySize: number;
+        locale: 'en' | 'hu';
+    };
+    headers: {
+        /**
+         * Send the same key when repeating the same request
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/restaurants/{id}/reservations';
+};
+
+export type HoldTableErrors = {
+    default: Problem;
+};
+
+export type HoldTableError = HoldTableErrors[keyof HoldTableErrors];
+
+export type HoldTableResponses = {
+    201: {
+        id: string;
+        status: 'held' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | 'expired';
+        startsAt: string;
+        endsAt: string;
+        partySize: number;
+        table: {
+            id: string;
+            label: string;
+        };
+        restaurant: {
+            slug: string;
+            name: string;
+            city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+            address: string;
+            postalCode: string;
+            timeZone: string;
+            photo: {
+                src: string;
+                alt: {
+                    en?: string;
+                    hu?: string;
+                };
+            };
+        };
+        holdExpiresAt: string | null;
+    };
+};
+
+export type HoldTableResponse = HoldTableResponses[keyof HoldTableResponses];
+
+export type ConfirmReservationData = {
+    body: {
+        name: string;
+        email: string;
+        phone: string;
+        note?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/reservations/{id}/confirm';
+};
+
+export type ConfirmReservationErrors = {
+    default: Problem;
+};
+
+export type ConfirmReservationError = ConfirmReservationErrors[keyof ConfirmReservationErrors];
+
+export type ConfirmReservationResponses = {
+    200: {
+        id: string;
+        status: 'held' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | 'expired';
+        startsAt: string;
+        endsAt: string;
+        partySize: number;
+        table: {
+            id: string;
+            label: string;
+        };
+        restaurant: {
+            slug: string;
+            name: string;
+            city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+            address: string;
+            postalCode: string;
+            timeZone: string;
+            photo: {
+                src: string;
+                alt: {
+                    en?: string;
+                    hu?: string;
+                };
+            };
+        };
+        holdExpiresAt: string | null;
+    };
+};
+
+export type ConfirmReservationResponse = ConfirmReservationResponses[keyof ConfirmReservationResponses];
+
+export type CancelReservationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/reservations/{id}/cancel';
+};
+
+export type CancelReservationErrors = {
+    default: Problem;
+};
+
+export type CancelReservationError = CancelReservationErrors[keyof CancelReservationErrors];
+
+export type CancelReservationResponses = {
+    200: {
+        id: string;
+        status: 'held' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | 'expired';
+        startsAt: string;
+        endsAt: string;
+        partySize: number;
+        table: {
+            id: string;
+            label: string;
+        };
+        restaurant: {
+            slug: string;
+            name: string;
+            city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+            address: string;
+            postalCode: string;
+            timeZone: string;
+            photo: {
+                src: string;
+                alt: {
+                    en?: string;
+                    hu?: string;
+                };
+            };
+        };
+        holdExpiresAt: string | null;
+    };
+};
+
+export type CancelReservationResponse = CancelReservationResponses[keyof CancelReservationResponses];
+
+export type ListMyReservationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        when?: 'upcoming' | 'past';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/me/reservations';
+};
+
+export type ListMyReservationsErrors = {
+    default: Problem;
+};
+
+export type ListMyReservationsError = ListMyReservationsErrors[keyof ListMyReservationsErrors];
+
+export type ListMyReservationsResponses = {
+    200: {
+        items: Array<{
+            id: string;
+            status: 'held' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | 'expired';
+            startsAt: string;
+            endsAt: string;
+            partySize: number;
+            table: {
+                id: string;
+                label: string;
+            };
+            restaurant: {
+                slug: string;
+                name: string;
+                city: 'budapest' | 'szeged' | 'gyor' | 'vienna';
+                address: string;
+                postalCode: string;
+                timeZone: string;
+                photo: {
+                    src: string;
+                    alt: {
+                        en?: string;
+                        hu?: string;
+                    };
+                };
+            };
+            holdExpiresAt: string | null;
+        }>;
+        nextCursor: string | null;
+    };
+};
+
+export type ListMyReservationsResponse = ListMyReservationsResponses[keyof ListMyReservationsResponses];
+
+export type ListDayReservationsData = {
+    body?: never;
+    path: {
+        restaurantId: string;
+    };
+    query: {
+        date: string;
+    };
+    url: '/api/v1/restaurants/{restaurantId}/reservations';
+};
+
+export type ListDayReservationsErrors = {
+    default: Problem;
+};
+
+export type ListDayReservationsError = ListDayReservationsErrors[keyof ListDayReservationsErrors];
+
+export type ListDayReservationsResponses = {
+    200: {
+        items: Array<{
+            id: string;
+            status: 'held' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | 'expired';
+            startsAt: string;
+            endsAt: string;
+            partySize: number;
+            table: {
+                id: string;
+                label: string;
+            };
+            holdExpiresAt: string | null;
+            guest: {
+                name: string;
+                email: string;
+                phone: string;
+                note: string;
+            } | null;
+        }>;
+    };
+};
+
+export type ListDayReservationsResponse = ListDayReservationsResponses[keyof ListDayReservationsResponses];

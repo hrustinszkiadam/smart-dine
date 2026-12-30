@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetHealthData, GetHealthErrors, GetHealthResponses, GetMenuData, GetMenuErrors, GetMenuResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses } from './types.gen';
+import type { CancelReservationData, CancelReservationErrors, CancelReservationResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, GetAvailabilityData, GetAvailabilityErrors, GetAvailabilityResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMenuData, GetMenuErrors, GetMenuResponses, GetMeResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRestaurantData, GetRestaurantErrors, GetRestaurantFacetsData, GetRestaurantFacetsErrors, GetRestaurantFacetsResponses, GetRestaurantResponses, HoldTableData, HoldTableErrors, HoldTableResponses, ListDayReservationsData, ListDayReservationsErrors, ListDayReservationsResponses, ListMyReservationsData, ListMyReservationsErrors, ListMyReservationsResponses, ListRestaurantsData, ListRestaurantsErrors, ListRestaurantsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,11 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * Who is signed in, and how one can sign in
+ */
+export const getMe = <ThrowOnError extends boolean = false>(options?: Options<GetMeData, ThrowOnError>): RequestResult<GetMeResponses, GetMeErrors, ThrowOnError> => (options?.client ?? client).get<GetMeResponses, GetMeErrors, ThrowOnError>({ url: '/api/v1/me', ...options });
 
 /**
  * The process is running
@@ -47,3 +52,47 @@ export const getRestaurant = <ThrowOnError extends boolean = false>(options: Opt
  * The menu of a restaurant
  */
 export const getMenu = <ThrowOnError extends boolean = false>(options: Options<GetMenuData, ThrowOnError>): RequestResult<GetMenuResponses, GetMenuErrors, ThrowOnError> => (options.client ?? client).get<GetMenuResponses, GetMenuErrors, ThrowOnError>({ url: '/api/v1/restaurants/{id}/menu', ...options });
+
+/**
+ * The times of a day with the tables free at each
+ */
+export const getAvailability = <ThrowOnError extends boolean = false>(options: Options<GetAvailabilityData, ThrowOnError>): RequestResult<GetAvailabilityResponses, GetAvailabilityErrors, ThrowOnError> => (options.client ?? client).get<GetAvailabilityResponses, GetAvailabilityErrors, ThrowOnError>({ url: '/api/v1/restaurants/{id}/availability', ...options });
+
+/**
+ * Hold a table while the guest enters their details
+ */
+export const holdTable = <ThrowOnError extends boolean = false>(options: Options<HoldTableData, ThrowOnError>): RequestResult<HoldTableResponses, HoldTableErrors, ThrowOnError> => (options.client ?? client).post<HoldTableResponses, HoldTableErrors, ThrowOnError>({
+    url: '/api/v1/restaurants/{id}/reservations',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Turn a hold into a reservation
+ */
+export const confirmReservation = <ThrowOnError extends boolean = false>(options: Options<ConfirmReservationData, ThrowOnError>): RequestResult<ConfirmReservationResponses, ConfirmReservationErrors, ThrowOnError> => (options.client ?? client).post<ConfirmReservationResponses, ConfirmReservationErrors, ThrowOnError>({
+    url: '/api/v1/reservations/{id}/confirm',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Cancel a hold or a reservation before it starts
+ */
+export const cancelReservation = <ThrowOnError extends boolean = false>(options: Options<CancelReservationData, ThrowOnError>): RequestResult<CancelReservationResponses, CancelReservationErrors, ThrowOnError> => (options.client ?? client).post<CancelReservationResponses, CancelReservationErrors, ThrowOnError>({ url: '/api/v1/reservations/{id}/cancel', ...options });
+
+/**
+ * The guest's own reservations
+ */
+export const listMyReservations = <ThrowOnError extends boolean = false>(options?: Options<ListMyReservationsData, ThrowOnError>): RequestResult<ListMyReservationsResponses, ListMyReservationsErrors, ThrowOnError> => (options?.client ?? client).get<ListMyReservationsResponses, ListMyReservationsErrors, ThrowOnError>({ url: '/api/v1/me/reservations', ...options });
+
+/**
+ * A day's reservations, for the restaurant's staff
+ */
+export const listDayReservations = <ThrowOnError extends boolean = false>(options: Options<ListDayReservationsData, ThrowOnError>): RequestResult<ListDayReservationsResponses, ListDayReservationsErrors, ThrowOnError> => (options.client ?? client).get<ListDayReservationsResponses, ListDayReservationsErrors, ThrowOnError>({ url: '/api/v1/restaurants/{restaurantId}/reservations', ...options });

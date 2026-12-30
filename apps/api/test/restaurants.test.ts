@@ -14,8 +14,7 @@ import { createDocument } from '../src/configure-app.js';
 import { createApp } from './create-app.js';
 import { createTestDatabase } from './database.js';
 import { testEnv } from './env.js';
-
-type NewRestaurant = typeof schema.restaurants.$inferInsert;
+import { newRestaurant } from './restaurant.js';
 
 const {
   closures,
@@ -30,42 +29,6 @@ const ownUpdate = new Date('2026-01-01T10:00:00.000Z');
 const menuUpdate = new Date('2026-02-02T10:00:00.000Z');
 const hidden = 'hidden-cellar';
 
-function restaurant(
-  slug: string,
-  changes: Partial<NewRestaurant> = {},
-): NewRestaurant {
-  return {
-    slug,
-    name: slug,
-    summary: { en: 'Summary' },
-    description: { en: 'Description' },
-    city: 'budapest',
-    cuisine: 'bistro',
-    priceLevel: 2,
-    photo: { src: '/photos/a.jpg', alt: { en: 'A table' } },
-    address: 'Test street 1',
-    postalCode: '1000',
-    country: 'HU',
-    phone: '+36 1 555 0100',
-    latitude: 47.5,
-    longitude: 19,
-    timeZone: 'Europe/Budapest',
-    defaultLocale: 'en',
-    currency: 'HUF',
-    room: {
-      outline: [
-        { x: 0, y: 0 },
-        { x: 500, y: 0 },
-        { x: 500, y: 400 },
-      ],
-      features: [],
-    },
-    isPublished: true,
-    updatedAt: ownUpdate,
-    ...changes,
-  };
-}
-
 let app: INestApplication;
 const ids: Record<string, string> = {};
 
@@ -76,23 +39,25 @@ beforeAll(async () => {
   const inserted = await db
     .insert(restaurants)
     .values([
-      restaurant('alfold', {
+      newRestaurant('alfold', {
+        updatedAt: ownUpdate,
         name: 'Alföld Kert',
         summary: { en: 'Stews by the river', hu: 'Pörkölt a folyónál' },
         depositPerGuest: 200000,
       }),
-      restaurant('donau', {
+      newRestaurant('donau', {
+        updatedAt: ownUpdate,
         city: 'vienna',
         cuisine: 'wine-bar',
         currency: 'EUR',
       }),
-      restaurant('gyor-pasta', {
+      newRestaurant('gyor-pasta', {
         name: '100% Pasta_Bar',
         city: 'gyor',
         cuisine: 'italian',
       }),
-      restaurant('tisza', { city: 'szeged', cuisine: 'hungarian' }),
-      restaurant(hidden, {
+      newRestaurant('tisza', { city: 'szeged', cuisine: 'hungarian' }),
+      newRestaurant(hidden, {
         name: 'Alföld Hidden',
         city: 'vienna',
         cuisine: 'asian',

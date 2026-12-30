@@ -95,8 +95,9 @@ The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and t
 
 ## Booking
 
-- A hold lasts 10 minutes. After that, it can still be confirmed as long as nobody else has taken the table, because a slow typist does no harm.
+- A hold lasts 10 minutes. After that, it can still be confirmed as long as nobody else has taken the table, because a slow typist does no harm. That is why `expired` can change to `confirmed`.
 - A transaction locks the guest first and then the tables in the order of their ids, so that two guests who swap tables can't wait for each other. The exclusion constraint has the last word.
+- Limits count per address: 20 holds a minute and 40 confirmations an hour. A determined visitor can still fill a restaurant, because guests need no account. That is acceptable for made-up restaurants.
 - Party, day, time and table are in the page's address. What the guest types is in the tab's session storage. Both survive a reload and a change of language.
 - An unknown restaurant's booking page answers its first visit with 200 and the not-found page. It can't be fully static, because it depends on today's date, and search engines are told not to index it.
 

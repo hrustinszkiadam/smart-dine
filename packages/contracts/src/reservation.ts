@@ -35,7 +35,7 @@ export const reservationTransitions: Transitions<ReservationStatus> = {
   cancelled: [],
   no_show: [],
   // Nobody else may have wanted the table. Paying a deposit holds it once more
-  expired: ['confirmed', 'held'],
+  expired: ['confirmed', 'held', 'cancelled'],
 };
 
 const moment = z.iso.datetime();

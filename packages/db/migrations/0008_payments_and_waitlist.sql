@@ -113,6 +113,9 @@ CREATE OR REPLACE FUNCTION forget_guest() RETURNS trigger
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
   AS $$
   BEGIN
+    -- A payment may be confirming one of them right now
+    PERFORM 1 FROM public.reservations WHERE user_id = OLD.id ORDER BY id FOR UPDATE;
+
     INSERT INTO public.outbox (restaurant_id, type)
     SELECT DISTINCT restaurant_id, event
     FROM public.reservations, unnest(ARRAY['tables.changed', 'waitlist.check']) AS event
@@ -146,7 +149,8 @@ CREATE OR REPLACE FUNCTION forget_guest() RETURNS trigger
     UPDATE public.reservations
     SET guest_name = NULL, guest_email = NULL, guest_phone = NULL, note = NULL,
       status = CASE
-        WHEN status = 'held' OR (status = 'confirmed' AND starts_at > now()) THEN 'cancelled'
+        -- An expired one could still be paid
+        WHEN status IN ('held', 'expired') OR (status = 'confirmed' AND starts_at > now()) THEN 'cancelled'
         ELSE status
       END,
       hold_expires_at = NULL,

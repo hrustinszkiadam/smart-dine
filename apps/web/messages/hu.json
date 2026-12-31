@@ -497,7 +497,8 @@
         "rateLimited": "Túl sok próbálkozás. Várj egy kicsit, aztán próbáld újra.",
         "failed": "Ez nem sikerült. Nézd meg a kapcsolatot, és próbáld újra."
       }
-    }
+    },
+    "sheet": "Választási lehetőségek"
   },
   "Restaurants": {
     "price": {

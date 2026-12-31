@@ -37,6 +37,7 @@ import {
   type BookingVenue,
 } from './types';
 import { useBooking } from './use-booking';
+import { useSheet } from './use-sheet';
 import { Waitlist } from './waitlist';
 import { useBookingFormat } from './use-booking-format';
 import { maxPartySize } from './use-choices';
@@ -89,6 +90,13 @@ export function Booking({ venue, today, days }: BookingProps) {
   };
   const shownStep = reachable(draft.step);
   const goTo = (next: BookingStep) => changeDraft({ step: reachable(next) });
+
+  // Another step always opens the sheet again
+  const [loweredStep, setLoweredStep] = useState<BookingStep>();
+  const isLowered = loweredStep === shownStep;
+  const sheet = useSheet(isLowered, (next) =>
+    setLoweredStep(next ? shownStep : undefined),
+  );
 
   const heading = useRef<HTMLHeadingElement>(null);
   const focusedStep = useRef(shownStep);
@@ -297,7 +305,7 @@ export function Booking({ venue, today, days }: BookingProps) {
   );
 
   return (
-    <main className="flex h-dvh min-h-[36rem] flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[minmax(0,1fr)]">
+    <main className="flex h-dvh min-h-[36rem] flex-col overflow-clip lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[minmax(0,1fr)]">
       <header className="border-b border-line px-4 pt-3 pb-1 lg:hidden">
         <BookingTitle venue={venue} />
         <nav aria-label={t('summary')} className="-mx-2 flex flex-wrap">
@@ -320,8 +328,10 @@ export function Booking({ venue, today, days }: BookingProps) {
 
       <section
         aria-label={t('plan.region')}
+        // The plan reaches under the sheet, so there is something to see when it goes down
+        style={{ '--under': `${sheet.range}px` } as object}
         className={cn(
-          'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 lg:p-6',
+          'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 max-lg:-mb-(--under) max-lg:pb-[calc(1rem+var(--under))] lg:p-6',
           shownStep === 'details' && 'max-lg:hidden',
         )}
       >
@@ -386,96 +396,129 @@ export function Booking({ venue, today, days }: BookingProps) {
       </section>
 
       <div
-        data-surface
         className={cn(
-          'flex min-h-0 flex-col border-line bg-surface text-ink max-lg:rounded-t-lg max-lg:border-t lg:border-l',
+          'relative flex min-h-0 flex-col text-ink max-lg:pointer-events-none lg:border-l lg:border-line',
           shownStep === 'details' ? 'max-lg:flex-1' : 'max-lg:max-h-[60%]',
         )}
       >
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-2 lg:px-6 lg:pt-6">
-          <header className="mb-4 hidden border-b border-line pb-4 lg:block">
-            <BookingTitle venue={venue} />
-            <p className="text-muted">{t('title')}</p>
-          </header>
-          <ol className="mx-auto max-w-xl lg:max-w-none">
-            {bookingSteps.map((name, index) => (
-              <li
-                key={name}
-                aria-current={name === shownStep ? 'step' : undefined}
-                className={cn(
-                  name !== shownStep &&
-                    'border-b border-line last:border-0 max-lg:hidden',
-                )}
-              >
-                {name === shownStep ? (
-                  <div
-                    aria-live={name === 'table' ? 'polite' : undefined}
-                    className={cn(
-                      'flex flex-col gap-3 lg:py-3',
-                      index < bookingSteps.length - 1 &&
-                        'lg:border-b lg:border-line lg:pb-5',
-                    )}
-                  >
-                    <h2
-                      ref={heading}
-                      tabIndex={-1}
-                      className="type-title outline-none"
+        <div
+          ref={sheet.panel}
+          data-surface
+          className="pointer-events-auto flex min-h-0 flex-1 flex-col border-line bg-surface max-lg:rounded-t-lg max-lg:border-t lg:translate-none!"
+        >
+          <div
+            ref={sheet.peek}
+            className={cn(
+              'shrink-0 lg:hidden',
+              shownStep === 'details' && 'hidden',
+            )}
+          >
+            <button
+              type="button"
+              aria-expanded={!isLowered}
+              aria-label={t('sheet')}
+              {...sheet.handle}
+              className="flex h-11 w-full cursor-grab touch-none items-center justify-center rounded-t-lg focus-visible:-outline-offset-3 active:cursor-grabbing"
+            >
+              <span aria-hidden className="h-1 w-10 rounded-full bg-wall" />
+            </button>
+          </div>
+          <div
+            inert={isLowered && sheet.range > 0}
+            className={cn(
+              'min-h-0 flex-1 overflow-y-auto px-4 pb-2 lg:px-6 lg:pt-6',
+              shownStep === 'details' && 'max-lg:pt-4',
+            )}
+          >
+            <header className="mb-4 hidden border-b border-line pb-4 lg:block">
+              <BookingTitle venue={venue} />
+              <p className="text-muted">{t('title')}</p>
+            </header>
+            <ol className="mx-auto max-w-xl lg:max-w-none">
+              {bookingSteps.map((name, index) => (
+                <li
+                  key={name}
+                  aria-current={name === shownStep ? 'step' : undefined}
+                  className={cn(
+                    name !== shownStep &&
+                      'border-b border-line last:border-0 max-lg:hidden',
+                  )}
+                >
+                  {name === shownStep ? (
+                    <div
+                      aria-live={name === 'table' ? 'polite' : undefined}
+                      className={cn(
+                        'flex flex-col gap-3 lg:py-3',
+                        index < bookingSteps.length - 1 &&
+                          'lg:border-b lg:border-line lg:pb-5',
+                      )}
                     >
-                      {name !== 'table'
-                        ? t(`steps.${name}`)
-                        : table
-                          ? t('table.name', { label: table.label })
-                          : t('table.heading')}
-                    </h2>
-                    <p aria-live="polite" className="font-semibold empty:-mt-3">
-                      {dropped &&
-                        (dropped.seats < partySize
-                          ? t('table.tooSmall', { count: partySize })
-                          : t('table.gone'))}
-                    </p>
-                    {body[name]}
-                    {name !== 'details' && (
-                      <div className="mt-1 hidden lg:block">{action}</div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex min-h-12 items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-baseline gap-x-3 py-1">
                       <h2
-                        className={cn(
-                          'text-muted',
-                          index < current && 'w-28 type-small',
-                        )}
+                        ref={heading}
+                        tabIndex={-1}
+                        className="type-title outline-none"
                       >
-                        {t(`steps.${name}`)}
+                        {name !== 'table'
+                          ? t(`steps.${name}`)
+                          : table
+                            ? t('table.name', { label: table.label })
+                            : t('table.heading')}
                       </h2>
-                      {index < current && (
-                        <p className="font-semibold tabular-nums">
-                          {summary[name]}
-                        </p>
+                      <p
+                        aria-live="polite"
+                        className="font-semibold empty:-mt-3"
+                      >
+                        {dropped &&
+                          (dropped.seats < partySize
+                            ? t('table.tooSmall', { count: partySize })
+                            : t('table.gone'))}
+                      </p>
+                      {body[name]}
+                      {name !== 'details' && (
+                        <div className="mt-1 hidden lg:block">{action}</div>
                       )}
                     </div>
-                    {index < current && (
-                      <Button
-                        variant="quiet"
-                        className="-mr-2 px-2 underline"
-                        aria-label={t('changeStep', {
-                          step: t(`steps.${name}`),
-                        })}
-                        onClick={() => goTo(name)}
-                      >
-                        {t('change')}
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ol>
+                  ) : (
+                    <div className="flex min-h-12 items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-baseline gap-x-3 py-1">
+                        <h2
+                          className={cn(
+                            'text-muted',
+                            index < current && 'w-28 type-small',
+                          )}
+                        >
+                          {t(`steps.${name}`)}
+                        </h2>
+                        {index < current && (
+                          <p className="font-semibold tabular-nums">
+                            {summary[name]}
+                          </p>
+                        )}
+                      </div>
+                      {index < current && (
+                        <Button
+                          variant="quiet"
+                          className="-mr-2 px-2 underline"
+                          aria-label={t('changeStep', {
+                            step: t(`steps.${name}`),
+                          })}
+                          onClick={() => goTo(name)}
+                        >
+                          {t('change')}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
         <div
+          data-surface
           className={cn(
-            'px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:px-6 lg:pb-6',
+            // The ring hides the seam that a fractional edge leaves above a moving sheet
+            'pointer-events-auto relative bg-surface px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] ring-surface max-lg:ring-1 lg:px-6 lg:pb-6',
             shownStep === 'details' ? 'border-t border-line pt-3' : 'lg:hidden',
           )}
         >

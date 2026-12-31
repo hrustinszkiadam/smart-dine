@@ -126,7 +126,10 @@ export function ManageBar({
             title={t('settings')}
             // The settings are outside of what keeps the orders
             onClick={(event) => {
-              if (hasDrafts && !window.confirm(t('leaveOrder'))) {
+              const staysHere =
+                event.metaKey || event.ctrlKey || event.shiftKey;
+              if (staysHere || !hasDrafts) return;
+              if (!window.confirm(t('leaveOrder'))) {
                 event.preventDefault();
               }
             }}

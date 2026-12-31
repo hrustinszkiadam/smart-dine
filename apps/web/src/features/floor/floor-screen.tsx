@@ -4,6 +4,7 @@ import type { Floor } from '@smartdine/contracts';
 import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { contentId } from '@/components/site/skip-link';
 import { Notice } from '@/components/ui/notice';
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/tabs';
 import { FloorPlan } from '@/features/floor-plan/floor-plan';
@@ -25,6 +26,7 @@ import { ArrivalList } from './arrival-list';
 import { type TableState, tableStates } from './floor-state';
 import { StatusFilters } from './status-filters';
 import { TableDetails } from './table-details';
+import { useForgetClosedBills } from './use-forget-closed-bills';
 import { usePlanTables } from './use-plan-tables';
 
 /** Where the details were opened from, and so where the focus returns. */
@@ -64,6 +66,7 @@ function OpenFloor({
   const [done, setDone] = useState<{ tabId: string; round: number }>();
   const [orderingTabId, setOrderingTabId] = useState<string>();
   const { drafts, setDrafts, attemptsRef } = useStaff();
+  useForgetClosedBills(floor);
   const root = useRef<HTMLDivElement>(null);
   const opener = useRef<{ source: Source; scrollY: number }>({
     source: 'plan',
@@ -139,18 +142,6 @@ function OpenFloor({
     </>
   );
 
-  // Nobody can send an order for a bill that was closed on another device
-  const billIds = states.flatMap(({ visit }) => visit?.tab?.id ?? []);
-  const orphan = Object.keys(drafts).find((id) => !billIds.includes(id));
-  useEffect(() => {
-    if (!orphan) return;
-    setDrafts((current) =>
-      Object.fromEntries(
-        Object.entries(current).filter(([id]) => id !== orphan),
-      ),
-    );
-  }, [orphan, setDrafts]);
-
   const filters = (
     <StatusFilters
       tables={states}
@@ -172,7 +163,11 @@ function OpenFloor({
         timeZone={timeZone}
         outdatedSince={loadedAt}
       />
-      <main className="flex min-h-0 flex-1 flex-col md:landscape:flex-row">
+      <main
+        id={contentId}
+        tabIndex={-1}
+        className="flex min-h-0 flex-1 flex-col outline-none md:landscape:flex-row"
+      >
         <h1 className="sr-only">{t('title')}</h1>
         <Tabs
           value={view}

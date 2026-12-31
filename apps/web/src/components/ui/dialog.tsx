@@ -20,7 +20,7 @@ interface DialogProps {
 }
 
 const panel =
-  'pointer-events-auto flex max-h-full w-full flex-col gap-4 overflow-y-auto border border-line bg-surface p-6 text-ink shadow-floating transition-[opacity,translate,scale] duration-200';
+  'pointer-events-auto flex max-h-full w-full flex-col gap-4 overflow-y-auto overscroll-contain border border-line bg-surface p-6 text-ink shadow-floating transition-[opacity,translate,scale] duration-200';
 
 function Modal({
   trigger,

@@ -17,6 +17,12 @@ export function applyTheme() {
   const device = matchMedia(darkDevice).matches ? 'dark' : 'light';
   document.documentElement.dataset.theme =
     chosen === 'system' ? device : chosen;
+  const { backgroundColor } = getComputedStyle(document.documentElement);
+  for (const meta of document.querySelectorAll<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  )) {
+    meta.content = backgroundColor;
+  }
   dispatchEvent(new Event(changeEvent));
 }
 

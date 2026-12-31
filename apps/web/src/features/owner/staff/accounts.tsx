@@ -123,6 +123,7 @@ function AccountForm() {
           type="email"
           autoComplete="off"
           maxLength={254}
+          spellCheck={false}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />

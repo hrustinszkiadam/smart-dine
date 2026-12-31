@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import * as rootParams from 'next/root-params';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
@@ -16,6 +16,14 @@ async function getClientMessages() {
     await getMessages();
   return { Error, FloorPlan, OpenState, Preferences, Site };
 }
+
+/** `--bg` of each theme. The theme switch updates it. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f3f6fc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1530' },
+  ],
+};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

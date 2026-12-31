@@ -17,7 +17,7 @@ export function Logo({
           : { role: 'img', 'aria-label': 'SmartDine' })}
       />
       {withWordmark && (
-        <span className="text-xl font-[650] font-stretch-[112%]">
+        <span translate="no" className="text-xl font-[650] font-stretch-[112%]">
           SmartDine
         </span>
       )}

@@ -77,7 +77,7 @@ export function RestaurantHeader({
           {summary.text}
         </p>
         <OpenStateNow restaurant={restaurant} />
-        <div className="flex flex-wrap gap-3">
+        <div className="grid w-full gap-3 sm:flex">
           <Button asChild>
             <Link href={`/r/${slug}/book`}>{t('reserve')}</Link>
           </Button>

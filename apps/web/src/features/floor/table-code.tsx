@@ -31,7 +31,7 @@ export function TableCode({ tabId, label }: { tabId: string; label: string }) {
   return (
     <Dialog
       trigger={
-        <Button variant="quiet" className="px-4">
+        <Button variant="quiet" className="px-3">
           <QrIcon aria-hidden size={20} strokeWidth={1.75} />
           {t('show')}
         </Button>

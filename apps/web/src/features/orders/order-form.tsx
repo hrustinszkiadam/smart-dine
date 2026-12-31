@@ -165,8 +165,8 @@ export function OrderForm({
           </p>
           {!isReviewing && (
             <Button
-              variant="secondary"
-              className="md:hidden"
+              size="lg"
+              className="w-full px-4 md:hidden"
               disabled={count === 0}
               onClick={() => setReviewing(true)}
             >

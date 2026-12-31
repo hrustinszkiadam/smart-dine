@@ -61,7 +61,7 @@ beforeAll(async () => {
 }, 300_000);
 afterAll(() => database.close());
 
-async function databaseTime(query: SQL) {
+async function measure(query: SQL) {
   const { rows } = await withTenant(database.db, actor, (tx) =>
     tx.execute<{ 'QUERY PLAN': [{ 'Execution Time': number }] }>(
       // Its own clock would count too
@@ -69,6 +69,16 @@ async function databaseTime(query: SQL) {
     ),
   );
   return rows[0]!['QUERY PLAN'][0]['Execution Time'];
+}
+
+/** The middle of three, because one measurement also shows what else the machine is doing. */
+async function databaseTime(query: SQL) {
+  const times = [
+    await measure(query),
+    await measure(query),
+    await measure(query),
+  ];
+  return times.toSorted((a, b) => a - b)[1]!;
 }
 
 it('reads each report of a whole year in under 200 ms', async () => {

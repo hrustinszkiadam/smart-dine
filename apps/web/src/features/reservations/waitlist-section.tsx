@@ -1,7 +1,9 @@
 import type { WaitlistEntry } from '@smartdine/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
+import { contentId } from '@/components/site/skip-link';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Notice } from '@/components/ui/notice';
 import { Link } from '@/i18n/navigation';
 import { answerOf, api } from '@/lib/api/browser';
@@ -26,7 +28,7 @@ export function WaitlistSection() {
   if (!waitlist.data?.items.length) return null;
   return (
     <section aria-labelledby="waitlist" className="flex flex-col gap-4">
-      <h2 id="waitlist" className="type-heading">
+      <h2 id="waitlist" tabIndex={-1} className="type-heading outline-none">
         {t('waitlist.title')}
       </h2>
       <ul className="flex flex-col divide-y divide-line border-y border-line">
@@ -38,6 +40,13 @@ export function WaitlistSection() {
   );
 }
 
+/** The entry and maybe the whole list are gone, and the focus with them. */
+const focusWhatIsLeft = () =>
+  requestAnimationFrame(() => {
+    const list = document.getElementById('waitlist');
+    (list ?? document.getElementById(contentId))?.focus();
+  });
+
 function Entry({
   entry: { id, restaurant, from, until, partySize, offerToken },
 }: {
@@ -47,11 +56,10 @@ function Entry({
   const format = useFormatter();
   const queryClient = useQueryClient();
   const { timeZone } = restaurant;
-  const leaving = useMutation({
-    networkMode: 'always',
-    mutationFn: () => answerOf(leaveWaitlist({ client: api, path: { id } })),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['waitlist'] }),
-  });
+  const leave = async () => {
+    await answerOf(leaveWaitlist({ client: api, path: { id } }));
+    await queryClient.invalidateQueries({ queryKey: ['waitlist'] });
+  };
 
   return (
     <li className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center">
@@ -73,22 +81,30 @@ function Entry({
         <p className="text-on-bg-muted">
           {t(offerToken ? 'offered' : 'waiting')}
         </p>
-        {leaving.isError && <p role="alert">{t('failed')}</p>}
       </div>
       {offerToken ? (
         <Button asChild className="self-start sm:self-center">
           <Link href={`/reservation/${offerToken}`}>{t('see')}</Link>
         </Button>
       ) : (
-        <Button
-          variant="secondary"
-          className="self-start sm:self-center"
-          aria-label={t('leaveLabel', { name: restaurant.name })}
-          isLoading={leaving.isPending}
-          onClick={() => leaving.mutate()}
-        >
-          {t('leave')}
-        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button
+              variant="secondary"
+              className="self-start sm:self-center"
+              aria-label={t('leaveLabel', { name: restaurant.name })}
+            >
+              {t('leave')}
+            </Button>
+          }
+          title={t('leaveTitle')}
+          description={t('leaveText')}
+          confirmLabel={t('leave')}
+          keepLabel={t('stay')}
+          failedText={t('failed')}
+          onConfirm={leave}
+          onDone={focusWhatIsLeft}
+        />
       )}
     </li>
   );

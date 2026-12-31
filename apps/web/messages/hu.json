@@ -280,7 +280,8 @@
       "wrong": "Ez a PIN-kód nem jó. Próbáld újra.",
       "tooMany": "Túl sok hibás PIN-kód. Próbáld újra 10 perc múlva.",
       "failed": "Nem sikerült ellenőrizni a PIN-kódot. Nézd meg a kapcsolatot, és próbáld újra.",
-      "lockFailed": "A szerver nem tudja, hogy ez az eszköz zárolva van, ezért az oldal újratöltése újra megnyitná. Add meg a PIN-kódodat, majd zárold újra."
+      "lockFailed": "A szerver nem tudja, hogy ez az eszköz zárolva van, ezért az oldal újratöltése újra megnyitná. Add meg a PIN-kódodat, majd zárold újra.",
+      "checking": "Ellenőrzés…"
     },
     "gate": {
       "loading": "Betöltés…",
@@ -300,7 +301,8 @@
       "alreadyPaid": "A vendégek éppen most fizettek a telefonjukon."
     },
     "connecting": "Csatlakozás…",
-    "settings": "Az étterem beállításai"
+    "settings": "Az étterem beállításai",
+    "leaveOrder": "Van egy el nem küldött rendelés. Elhagyod nélküle az oldalt?"
   },
   "Floor": {
     "title": "Terem",
@@ -467,7 +469,7 @@
     },
     "pageTitle": "Asztalfoglalás: {name}",
     "times": {
-      "loading": "Szabad időpontok keresése",
+      "loading": "Szabad időpontok keresése…",
       "failed": "A szabad időpontokat nem sikerült betölteni.",
       "retry": "Újrapróbálom",
       "none": "Ezen a napon nincs szabad asztal. Válassz másik napot vagy kisebb létszámot."
@@ -734,7 +736,7 @@
   },
   "MyReservations": {
     "title": "Foglalásaim",
-    "loading": "Foglalások betöltése",
+    "loading": "Foglalások betöltése…",
     "failed": "A foglalásaidat nem sikerült betölteni.",
     "retry": "Újrapróbálom",
     "none": "Ebben a böngészőben még nincs foglalásod. Az asztalfoglaláshoz nem kell fiók.",
@@ -799,7 +801,10 @@
       "see": "Megnézem az asztalt",
       "leave": "Leiratkozom",
       "leaveLabel": "Leiratkozom a várólistáról: {name}",
-      "failed": "Ez nem sikerült. Próbáld újra egy perc múlva."
+      "failed": "Ez nem sikerült. Próbáld újra egy perc múlva.",
+      "leaveTitle": "Leiratkozol a várólistáról?",
+      "leaveText": "Elveszíted a helyed, és nem írunk többet, ha felszabadul egy asztal.",
+      "stay": "Maradok"
     }
   },
   "Cashier": {
@@ -986,7 +991,11 @@
       "address": "Cím"
     },
     "accept": "Lefoglalom ezt az asztalt",
-    "decline": "Nem kérem",
+    "decline": {
+      "open": "Nem kérem",
+      "title": "Lemondasz erről az asztalról?",
+      "confirm": "Lemondok róla"
+    },
     "pay": "Befizetem az előleget: {amount}",
     "cancel": {
       "open": "Lemondom a foglalást",
@@ -1098,7 +1107,10 @@
       "reason": "Indok",
       "close": "Nap hozzáadása",
       "reopen": "{day}: mégis nyitva",
-      "closureAdded": "{count, plural, =0 {Hozzáadva. Aznapra nincs foglalás.} one {Hozzáadva. Aznapra # foglalás megmaradt, hívd fel a vendéget.} other {Hozzáadva. Aznapra # foglalás megmaradt, hívd fel a vendégeket.}}"
+      "closureAdded": "{count, plural, =0 {Hozzáadva. Aznapra nincs foglalás.} one {Hozzáadva. Aznapra # foglalás megmaradt, hívd fel a vendéget.} other {Hozzáadva. Aznapra # foglalás megmaradt, hívd fel a vendégeket.}}",
+      "reopenTitle": "Mégis nyitva lesztek ezen a napon?",
+      "reopenText": "A vendégek újra foglalhatnak erre a napra: {day}.",
+      "reopenConfirm": "Mégis nyitva"
     },
     "staff": {
       "title": "Személyzet",

@@ -42,7 +42,7 @@ export function KitchenBar({
   return (
     <header className="contents text-[1rem] font-semibold font-stretch-[85%] tabular-nums md:flex md:h-22 md:shrink-0 md:items-center md:gap-x-3 md:px-4 xl:gap-x-6 xl:px-6 xl:text-[1.5rem] min-[90rem]:text-[1.75rem]">
       <h1 className="sr-only">{t('title')}</h1>
-      <ul className="col-start-1 row-start-2 flex flex-wrap gap-x-3 self-center px-4 py-3 whitespace-nowrap md:shrink-0 md:flex-col md:p-0 md:leading-tight lg:flex-row lg:leading-normal xl:gap-x-6">
+      <ul className="col-start-1 row-start-2 flex flex-wrap gap-x-2 self-center px-4 py-3 whitespace-nowrap md:shrink-0 md:flex-col md:p-0 md:leading-tight lg:flex-row lg:leading-normal xl:gap-x-6">
         {order.map((state) => (
           <li key={state}>
             {t.rich(`count.${state}`, {
@@ -78,7 +78,7 @@ export function KitchenBar({
         )}
         <Button
           variant="quiet"
-          className="min-h-18 max-w-[8em] min-w-0 px-2 text-[1em] text-on-bg"
+          className="min-h-18 max-w-[8em] min-w-0 px-2 text-[1em] text-on-bg xl:max-w-[14em]"
           aria-label={t('lock', { name: employee.name })}
           title={t('lock', { name: employee.name })}
           onClick={lock}
@@ -94,7 +94,7 @@ export function KitchenBar({
         </p>
         <time
           dateTime={now.toISOString()}
-          className="shrink-0 font-bold whitespace-nowrap md:text-[1.25em]"
+          className="shrink-0 font-bold whitespace-nowrap max-sm:hidden md:text-[1.25em]"
         >
           {localTime(format, now, timeZone)}
         </time>

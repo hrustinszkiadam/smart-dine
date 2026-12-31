@@ -31,7 +31,9 @@ const states = {
 };
 
 const tableNumber = (chunks: ReactNode) => (
-  <span className="text-[2.16em] leading-none font-bold">{chunks}</span>
+  <span className="text-[2.16em] leading-none font-bold not-first:ml-[0.1em]">
+    {chunks}
+  </span>
 );
 
 function ageOf(minutes: number) {

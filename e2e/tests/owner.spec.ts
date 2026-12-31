@@ -106,6 +106,15 @@ test('an owner adds a table with the keyboard and drags it', async ({
   expect(movedX! % 10).toBe(0);
   expect(movedY).toBe(y! + 50);
 
+  // Pressing a table on a plan that still moves stops the plan and leaves the table alone
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await table.dispatchEvent('pointerdown', { button: 0, pointerId: 7 });
+  const stopped = await table.boundingBox();
+  await page.waitForTimeout(200);
+  expect(await table.boundingBox()).toEqual(stopped);
+  await table.dispatchEvent('pointerup', { pointerId: 7 });
+  expect(await readPosition()).toEqual([movedX, movedY]);
+
   await save(page).click();
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await page.reload();

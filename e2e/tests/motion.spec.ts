@@ -116,6 +116,55 @@ test('the booking sheet can be pulled down, caught and opened again', async ({
   await chooseQuietTime(page);
 });
 
+test('a sheet that was lowered is open when the guest comes back to it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Only a phone has the sheet');
+  await page.goto(bookingPage);
+  const handle = page.getByRole('button', { name: 'Show the choices' });
+  const open = (await centerOf(handle)).y;
+
+  // It has no higher place, so it can't leave a gap over the button below it
+  await drag(page, await centerOf(handle), { x: 0, y: -80 });
+  expect((await centerOf(handle)).y).toBe(open);
+  await page.mouse.up();
+
+  // A finger that dragged sends no click, so the next key press must count
+  await handle.evaluate((node) => {
+    const { x, y } = node.getBoundingClientRect();
+    const send = (type: string, dy: number) =>
+      node.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 1,
+          clientX: x + 20,
+          clientY: y + 20 + dy,
+        }),
+      );
+    node.setPointerCapture = () => {};
+    send('pointerdown', 0);
+    send('pointermove', 20);
+    send('pointermove', 200);
+    send('pointerup', 200);
+  });
+  await expect(handle).toHaveAttribute('aria-expanded', 'false');
+  await handle.press('Enter');
+  await expect(handle).toHaveAttribute('aria-expanded', 'true');
+
+  await handle.press('Enter');
+  await page.getByRole('button', { name: 'Continue to time' }).click();
+  await page
+    .getByRole('navigation', { name: 'Your choices' })
+    .getByRole('button')
+    .first()
+    .click();
+  await expect(handle).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    page.getByRole('heading', { name: 'Guests and day' }),
+  ).toBeFocused();
+});
+
 test.describe('with reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 

@@ -203,6 +203,11 @@
     outline-color: var(--ink);
   }
 
+  /* The new page can be used while the photo still grows */
+  ::view-transition {
+    pointer-events: none;
+  }
+
   ::view-transition-group(.photo) {
     animation-duration: 350ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);

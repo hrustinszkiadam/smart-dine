@@ -50,6 +50,22 @@ it('keeps its place and speed when a new glide takes over', () => {
   expect(seen.at(-1)).toBe(0);
 });
 
+it('keeps its speed when the target changes twice before the next frame', () => {
+  const spring = new Spring();
+  const seen: number[] = [];
+  const onFrame = ([value]: number[]) => seen.push(value!);
+  spring.glide({ from: [0], to: [100], response: 0.4, onFrame });
+  vi.advanceTimersByTime(100);
+  const place = seen.at(-1)!;
+  const step = place - seen.at(-2)!;
+
+  for (const to of [300, 0]) {
+    spring.glide({ from: [place], to: [to], response: 0.4, onFrame });
+  }
+  vi.advanceTimersByTime(17);
+  expect(seen.at(-1)! - place).toBeGreaterThan(step / 2);
+});
+
 it('jumps to the end with reduced motion', () => {
   isReduced = true;
   const onFrame = vi.fn();

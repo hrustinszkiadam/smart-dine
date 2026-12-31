@@ -82,6 +82,18 @@ export function useRailMotion(
 ) {
   const before = useRef<Map<string, Place>>(undefined);
 
+  // A rotated screen or a font that arrives late moves tickets as well, but nothing has happened to them
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(() => {
+      before.current = placesIn(main.current!);
+    });
+    observer.observe(main.current!);
+    for (const { element } of placesIn(main.current!).values()) {
+      observer.observe(element);
+    }
+    return () => observer.disconnect();
+  });
+
   useLayoutEffect(() => {
     const now = placesIn(main.current!);
     const old = before.current;

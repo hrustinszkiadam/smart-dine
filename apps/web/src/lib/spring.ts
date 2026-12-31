@@ -61,6 +61,7 @@ export class Spring {
       onRest?.();
       return;
     }
+    this.speeds = [...first];
     const start = performance.now();
     const step = (now: number) => {
       const seconds = Math.max(0, now - start) / 1000;

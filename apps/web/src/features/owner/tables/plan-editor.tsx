@@ -336,7 +336,11 @@ function EditablePlan({
   const plan = usePlanView(bounds, 'top');
   const { scale, goal } = plan;
   /** Where in the table it was grabbed, so that it doesn't jump. */
-  const grip = useRef<{ from: Point; isDragging: boolean }>(undefined);
+  const grip = useRef<{
+    pointerId: number;
+    from: Point;
+    isDragging: boolean;
+  }>(undefined);
 
   const selected = tables.find(({ id }) => id === selectedId);
   const { reveal } = plan;
@@ -353,7 +357,8 @@ function EditablePlan({
       y: (event.clientY - box.top - view.y) / view.scale,
     };
   };
-  const drop = () => {
+  const drop = (event: React.PointerEvent) => {
+    if (grip.current?.pointerId !== event.pointerId) return;
     grip.current = undefined;
     onDrop();
   };
@@ -409,11 +414,14 @@ function EditablePlan({
                   if (event.button !== 0) return;
                   // Otherwise the plan would move along
                   event.stopPropagation();
+                  if (grip.current) return;
+                  plan.halt();
                   onSelect(table.id);
                   onGrab();
                   const point = pointOf(event);
                   const drawn = offset?.id === table.id ? offset : undefined;
                   grip.current = {
+                    pointerId: event.pointerId,
                     from: {
                       x: point.x - table.x - (drawn?.x ?? 0),
                       y: point.y - table.y - (drawn?.y ?? 0),
@@ -423,7 +431,7 @@ function EditablePlan({
                   event.currentTarget.setPointerCapture(event.pointerId);
                 }}
                 onPointerMove={(event) => {
-                  if (!grip.current) return;
+                  if (grip.current?.pointerId !== event.pointerId) return;
                   const point = pointOf(event);
                   const place = {
                     x: point.x - grip.current.from.x,

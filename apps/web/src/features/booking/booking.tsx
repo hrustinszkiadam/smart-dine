@@ -50,12 +50,34 @@ interface BookingProps {
 }
 
 export function Booking({ venue, today, days }: BookingProps) {
+  const bookedId = useSearchParams().get('booked');
+  const booking = useBooking(venue, days);
+  const { booked } = booking.draft;
+  if (booked && booked.reservationId === bookedId) {
+    return (
+      <Confirmation
+        venue={venue}
+        today={today}
+        booked={booked}
+        table={venue.tables.find(({ id }) => id === booked.tableId)!}
+      />
+    );
+  }
+  return (
+    <BookingSteps venue={venue} today={today} days={days} booking={booking} />
+  );
+}
+
+function BookingSteps({
+  venue,
+  today,
+  days,
+  booking,
+}: BookingProps & { booking: ReturnType<typeof useBooking> }) {
   const t = useTranslations('Booking');
   const format = useBookingFormat(today);
   const locale = useLocale();
   const formId = useId();
-  const bookedId = useSearchParams().get('booked');
-  const booking = useBooking(venue, days);
   const { choices, choose, draft, changeDraft, availability } = booking;
   const { slots, slot, time, hold, lost, problem } = booking;
   const { partySize, date } = choices;
@@ -92,11 +114,13 @@ export function Booking({ venue, today, days }: BookingProps) {
   const goTo = (next: BookingStep) => changeDraft({ step: reachable(next) });
 
   // Another step always opens the sheet again
-  const [loweredStep, setLoweredStep] = useState<BookingStep>();
-  const isLowered = loweredStep === shownStep;
-  const sheet = useSheet(isLowered, (next) =>
-    setLoweredStep(next ? shownStep : undefined),
-  );
+  const [isLowered, setLowered] = useState(false);
+  const [sheetStep, setSheetStep] = useState(shownStep);
+  if (sheetStep !== shownStep) {
+    setSheetStep(shownStep);
+    setLowered(false);
+  }
+  const sheet = useSheet(isLowered, setLowered);
 
   const heading = useRef<HTMLHeadingElement>(null);
   const focusedStep = useRef(shownStep);
@@ -110,18 +134,6 @@ export function Booking({ venue, today, days }: BookingProps) {
     choose({ time, tableId: id });
     goTo('table');
   };
-
-  const { booked } = draft;
-  if (booked && booked.reservationId === bookedId) {
-    return (
-      <Confirmation
-        venue={venue}
-        today={today}
-        booked={booked}
-        table={venue.tables.find(({ id }) => id === booked.tableId)!}
-      />
-    );
-  }
 
   const current = bookingSteps.indexOf(shownStep);
   const summary: Record<BookingStep, string | undefined> = {

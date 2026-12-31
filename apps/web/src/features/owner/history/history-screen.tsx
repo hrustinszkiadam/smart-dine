@@ -10,12 +10,12 @@ import {
 } from '@smartdine/contracts';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { api } from '@/lib/api/browser';
 import { listHistory } from '@/lib/api/generated';
+import { useQueryChoice } from '@/lib/use-query-choice';
 import { formatMoney } from '@/lib/money';
 import { useOwner } from '../owner-context';
 import { useRestaurant } from '../owner-data';
@@ -26,7 +26,7 @@ const filters = ['all', 'settings', 'service'] as const;
 export function HistoryScreen() {
   const t = useTranslations('Owner.history');
   const restaurant = useRestaurant();
-  const [filter, setFilter] = useState<(typeof filters)[number]>('all');
+  const [filter, setFilter] = useQueryChoice('about', filters, 'all');
   return (
     <>
       <PageTitle title={t('title')} text={t('text')}>
@@ -141,7 +141,8 @@ function Entry({
   const money = (amount: number) =>
     formatMoney({ amount, currency: details.currency ?? currency }, locale);
   const isSetting = settingsActions.some((setting) => setting === action);
-  const who = action.startsWith('restaurant.')
+  const isPlatform = action.startsWith('restaurant.');
+  const who = isPlatform
     ? 'SmartDine'
     : // An owner can change settings on a device that somebody else has unlocked
       ((isSetting ? account : (employee ?? account)) ?? t('formerAccount'));
@@ -180,7 +181,12 @@ function Entry({
           })}
         </p>
         <Details details={details} money={money} />
-        <p className="type-small text-on-bg-muted">{who}</p>
+        <p
+          translate={isPlatform ? 'no' : undefined}
+          className="type-small text-on-bg-muted"
+        >
+          {who}
+        </p>
       </div>
     </li>
   );

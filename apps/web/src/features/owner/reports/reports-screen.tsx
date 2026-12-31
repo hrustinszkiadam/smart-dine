@@ -3,11 +3,11 @@
 import type { Report } from '@smartdine/contracts';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { api } from '@/lib/api/browser';
 import { getReport } from '@/lib/api/generated';
 import { cn } from '@/lib/cn';
+import { useQueryChoice } from '@/lib/use-query-choice';
 import { formatMoney } from '@/lib/money';
 import { useOwner } from '../owner-context';
 import { useOwnerQuery, useRestaurant } from '../owner-data';
@@ -21,7 +21,7 @@ const periods = ['7', '30', '90', '365'] as const;
 export function ReportsScreen() {
   const t = useTranslations('Owner.reports');
   const restaurant = useRestaurant();
-  const [days, setDays] = useState<(typeof periods)[number]>('30');
+  const [days, setDays] = useQueryChoice('days', periods, '30');
   return (
     <>
       <PageTitle title={t('title')}>

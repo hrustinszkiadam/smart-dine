@@ -73,7 +73,14 @@ export function shareImage({
           >
             {title}
           </div>
-          <div style={{ fontSize: 34, lineHeight: 1.3, color: colors.muted }}>
+          <div
+            style={{
+              fontSize: 34,
+              lineHeight: 1.3,
+              color: colors.muted,
+              textWrap: 'balance',
+            }}
+          >
             {subtitle}
           </div>
         </div>

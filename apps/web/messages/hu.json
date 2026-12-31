@@ -17,7 +17,8 @@
       "hint": "Válassz asztalt az alaprajzon. A csíkozott asztal foglalt vagy túl kicsi.",
       "chosen": "{label}. asztal, {seats, plural, one {# férőhely} other {# férőhely}}",
       "reserve": "Lefoglalom {label, select, 1 {az} 5 {az} other {a}} {label}. asztalt",
-      "example": "Példa: {name}, ma este"
+      "example": "Példa: {name}, ma este",
+      "share": "Étlapok, árak és szabad asztalok Budapesten, Szegeden, Győrben és Bécsben"
     },
     "search": {
       "label": "Asztalkeresés",

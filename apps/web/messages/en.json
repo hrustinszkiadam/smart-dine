@@ -17,7 +17,8 @@
       "hint": "Choose a table on the plan. Hatched ones are taken or too small.",
       "chosen": "Table {label}, {seats, plural, one {# seat} other {# seats}}",
       "reserve": "Reserve {label, select, other {table}} {label}",
-      "example": "Example: {name}, tonight"
+      "example": "Example: {name}, tonight",
+      "share": "Menus, prices and free tables in Budapest, Szeged, Győr and Vienna"
     },
     "search": {
       "label": "Find a table",

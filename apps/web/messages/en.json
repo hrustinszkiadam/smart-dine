@@ -381,7 +381,9 @@
       "about": "SmartDine is a portfolio project about booking, ordering and running a restaurant. A longer description is coming.",
       "back": "Back to the home page"
     },
-    "reservations": "My reservations"
+    "reservations": "My reservations",
+    "work": "My restaurants",
+    "account": "Account and preferences"
   },
   "Booking": {
     "title": "Reserve a table",
@@ -784,14 +786,6 @@
         "deleteTitle": "Delete your account?"
       }
     },
-    "work": {
-      "title": "Your restaurants",
-      "open": "Open floor: {name}",
-      "manage": "Manage",
-      "manageName": "Manage {name}",
-      "floor": "Open floor",
-      "admin": "Manage all restaurants"
-    },
     "waitlist": {
       "title": "Waitlist",
       "when": "{day}, {from}–{until}",
@@ -806,6 +800,19 @@
       "leaveText": "You lose your place. We won’t email you about a free table anymore.",
       "stay": "Stay on it"
     }
+  },
+  "MyRestaurants": {
+    "title": "My restaurants",
+    "loading": "Loading your restaurants…",
+    "failed": "Your restaurants couldn’t be loaded.",
+    "retry": "Try again",
+    "signIn": "Sign in with the account that your restaurant has added.",
+    "none": "{email} doesn’t belong to a restaurant yet. Ask the owner to add this address.",
+    "open": "Open floor: {name}",
+    "manage": "Manage",
+    "manageName": "Manage {name}",
+    "floor": "Open floor",
+    "admin": "Manage all restaurants"
   },
   "Cashier": {
     "title": "Open bills",

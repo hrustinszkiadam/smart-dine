@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
-import { answerOf, api, ApiError } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { answerOf, api } from '@/lib/api/browser';
 import { listManagedRestaurants, publishRestaurant } from '@/lib/api/generated';
 import { refreshRestaurant } from '@/lib/api/refresh-restaurant';
 

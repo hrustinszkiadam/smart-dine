@@ -8,6 +8,7 @@ const pages = [
   '/r/no-such-restaurant',
   '/r/fustos-kanal/book',
   '/me/reservations',
+  '/me/restaurants',
 ];
 
 for (const theme of ['light', 'dark'] as const) {

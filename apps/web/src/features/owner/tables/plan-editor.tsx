@@ -16,7 +16,8 @@ import {
   DRAG_THRESHOLD,
   usePlanView,
 } from '@/features/floor-plan/use-plan-view';
-import { api, ApiError } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { api } from '@/lib/api/browser';
 import { changeFloorPlan } from '@/lib/api/generated';
 import { cn } from '@/lib/cn';
 import { useSpring } from '@/lib/spring';

@@ -5,7 +5,9 @@ export async function choosePreference(page: Page, name: string) {
   const option = page.getByRole('radio', { name });
   if (!(await option.isVisible())) {
     await page
-      .getByRole('button', { name: /^(Preferences|Beállítások|Menu|Menü)$/ })
+      .getByRole('button', {
+        name: /^(Account and preferences|Preferences|Fiók és beállítások|Beállítások|Menu|Menü)$/,
+      })
       .click();
   }
   await option.click();

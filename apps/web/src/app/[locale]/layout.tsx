@@ -13,9 +13,9 @@ import '../globals.css';
 
 /** What client components on public pages use. The rest would only make every page larger. */
 async function getClientMessages() {
-  const { Error, FloorPlan, OpenState, Preferences, Site } =
+  const { Error, FloorPlan, OpenState, Preferences, SignIn, Site } =
     await getMessages();
-  return { Error, FloorPlan, OpenState, Preferences, Site };
+  return { Error, FloorPlan, OpenState, Preferences, SignIn, Site };
 }
 
 export const viewport: Viewport = { themeColor };

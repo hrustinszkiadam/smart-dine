@@ -4,7 +4,8 @@ import {
   useQueryClient,
   type UseQueryOptions,
 } from '@tanstack/react-query';
-import { api, ApiError } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { api } from '@/lib/api/browser';
 import { getMenu, getRestaurant } from '@/lib/api/generated';
 import { refreshRestaurant } from '@/lib/api/refresh-restaurant';
 import { useOwner } from './owner-context';

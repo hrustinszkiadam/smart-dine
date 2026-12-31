@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
 import { Notice } from '@/components/ui/notice';
-import { ApiError } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
 import { cn } from '@/lib/cn';
 
 const length = 4;

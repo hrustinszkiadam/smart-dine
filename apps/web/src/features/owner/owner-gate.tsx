@@ -14,7 +14,8 @@ import {
   type Membership,
 } from '@/features/staff/member-gate';
 import { Link, usePathname } from '@/i18n/navigation';
-import { answerOf, ApiError } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { answerOf } from '@/lib/api/browser';
 import { cn } from '@/lib/cn';
 import { type Owner, OwnerContext } from './owner-context';
 

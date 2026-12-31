@@ -9,8 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
 import { Notice } from '@/components/ui/notice';
 import { SignIn } from '@/features/account/sign-in';
-import { usePathname } from '@/i18n/navigation';
-import { getCurrentUser } from '@/lib/api/browser';
+import { getCurrentUser } from '@/lib/api/session';
 
 export type Membership = Me['memberships'][number];
 
@@ -23,14 +22,8 @@ export function MemberGate({
   const t = useTranslations('Manage.gate');
   const { slug } = useParams<{ slug: string }>();
   const signInTexts = useTranslations('SignIn');
-  const query = useSearchParams();
-  const hasSignInFailed = query.has('error');
-  const pathname = usePathname();
+  const hasSignInFailed = useSearchParams().has('error');
   const me = useQuery({ queryKey: ['me'], queryFn: getCurrentUser });
-
-  const kept = new URLSearchParams(query);
-  kept.delete('error');
-  const returnTo = kept.size > 0 ? `${pathname}?${kept}` : pathname;
 
   if (me.isPending) return <StaffLoading />;
   if (!me.data) {
@@ -53,7 +46,7 @@ export function MemberGate({
           {signInTexts('failed')}
         </Notice>
       )}
-      <SignIn providers={providers} returnTo={returnTo} />
+      <SignIn providers={providers} />
     </GateMessage>
   );
 }

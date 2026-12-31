@@ -6,7 +6,8 @@ import {
   useQueryClient,
   type UseQueryResult,
 } from '@tanstack/react-query';
-import { ApiError, api } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { api } from '@/lib/api/browser';
 import {
   cancelCheckout,
   changeTab,

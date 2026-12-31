@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GlobalNotFound() {
   const locale = await getLocale();
-  const { NotFound, Preferences, Site } = await getMessages({ locale });
+  const { NotFound, Preferences, SignIn, Site } = await getMessages({ locale });
 
   return (
     <html lang={locale} className={archivo.variable} suppressHydrationWarning>
@@ -41,7 +41,7 @@ export default async function GlobalNotFound() {
         <ThemeSync />
         <NotFoundPage
           locale={locale}
-          messages={{ NotFound, Preferences, Site }}
+          messages={{ NotFound, Preferences, SignIn, Site }}
         />
       </body>
     </html>

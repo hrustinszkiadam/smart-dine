@@ -2,7 +2,9 @@ import type { FloorTable, Slot } from '@smartdine/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
-import { answerOf, api, ApiError, ensureUser } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { answerOf, api } from '@/lib/api/browser';
+import { ensureUser } from '@/lib/api/session';
 import {
   confirmReservation,
   getAvailability,

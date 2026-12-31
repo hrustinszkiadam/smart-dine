@@ -19,7 +19,8 @@ import {
 } from '@/features/orders/order-form';
 import { useLive } from '@/features/staff/use-live';
 import { retryOften } from '@/features/staff/use-service-action';
-import { answerOf, api, ApiError } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { answerOf, api } from '@/lib/api/browser';
 import {
   getTableMenu,
   getTableSession,

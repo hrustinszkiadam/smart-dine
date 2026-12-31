@@ -3,7 +3,7 @@
 import { Menu, Settings2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Popover } from 'radix-ui';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { IconButton } from '@/components/ui/button';
 import { LanguageSwitch } from '@/features/preferences/language-switch';
 import { ThemeSwitch } from '@/features/preferences/theme-switch';
@@ -14,15 +14,20 @@ import { siteLink } from './styles';
 /** With `sections` it is the phone's whole menu, not only the preferences. */
 export function PreferencesMenu({
   sections,
+  label: ownLabel,
   className,
+  children,
 }: {
   sections?: { href: string; label: string }[];
+  label?: string;
   className?: string;
+  /** Above the preferences. */
+  children?: ReactNode;
 }) {
   const t = useTranslations('Preferences');
   const site = useTranslations('Site');
   const hasFollowedLink = useRef(false);
-  const label = site(sections ? 'menu' : 'preferences');
+  const label = ownLabel ?? site(sections ? 'menu' : 'preferences');
   const Icon = sections ? Menu : Settings2;
 
   return (
@@ -65,6 +70,7 @@ export function PreferencesMenu({
               ))}
             </nav>
           )}
+          {children}
           <div className="flex flex-col gap-1">
             <span aria-hidden className="type-small font-semibold">
               {t('language')}

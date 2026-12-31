@@ -105,6 +105,7 @@ Lighthouse on the live site on 2026-12-31, the median of five runs in both langu
 ## Sign-in
 
 - Better Auth is mounted directly, and only the five routes in `authRoutes` answer. The rest of its routes would be reachable without anyone having thought about them.
+- The navigation asks `GET /me` after the page has loaded, because the public pages are the same for everyone. It shows My restaurants only to members and admins, and offers to sign in to everyone without an account. Without a session cookie this doesn't reach the database.
 - Guests need no account. Holding a table signs them in anonymously, and signing in with Google later moves their reservations over. Google is the only provider for now. The plan also had GitHub.
 - With the cookie of an ended session, Better Auth 1.7 answers a sign-in with 200 but removes the new cookie. The access guard therefore clears a dead cookie, and the site asks `GET /me` before signing anyone in.
 - The rate limiter is a few lines on the Redis connection the API already has, instead of `@upstash/ratelimit`, which needs Upstash's HTTP address and doesn't run against a local Redis. When Redis is down, requests go through without a limit.

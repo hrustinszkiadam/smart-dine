@@ -171,11 +171,13 @@ function Charts({ report }: { report: Report }) {
       <div className="grid gap-12 lg:grid-cols-2">
         <BarChart
           title={t('guests')}
+          empty={t('noGuestsYet')}
           bars={labeled(({ guests }) => guests)}
           format={(value) => format.number(value)}
         />
         <BarChart
           title={t('revenue')}
+          empty={t('noRevenueYet')}
           bars={labeled(({ revenue }) => revenue)}
           format={(amount) => formatMoney({ amount, currency }, locale)}
         />

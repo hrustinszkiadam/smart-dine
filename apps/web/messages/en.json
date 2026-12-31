@@ -786,7 +786,7 @@
       "manage": "Manage",
       "manageName": "Manage {name}",
       "floor": "Open floor",
-      "admin": "All restaurants"
+      "admin": "Manage all restaurants"
     },
     "waitlist": {
       "title": "Waitlist",
@@ -1196,7 +1196,9 @@
       "weekday": "Day",
       "busyHours": "Busiest hours",
       "busyHoursText": "Guests by the hour they arrived.",
-      "note": "Revenue is what closed bills add up to, on the day the guests sat down. Deposits kept from no-shows aren’t part of it."
+      "note": "Revenue is what closed bills add up to, on the day the guests sat down. Deposits kept from no-shows aren’t part of it.",
+      "noGuestsYet": "No guests in this period.",
+      "noRevenueYet": "No bills closed in this period."
     },
     "history": {
       "title": "History",

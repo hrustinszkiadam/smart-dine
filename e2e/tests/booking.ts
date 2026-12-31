@@ -4,7 +4,10 @@ import { test as base, expect, type Page } from '@playwright/test';
 
 export const guest = {
   name: 'Kovács-Szentgyörgyi Bernadett',
-  email: 'bernadett@example.com',
+  // A deployment really sends emails, and this inbox is made for tests
+  email: process.env.E2E_BASE_URL
+    ? 'delivered@resend.dev'
+    : 'bernadett@example.com',
   phone: '+36 30 123 4567',
 };
 

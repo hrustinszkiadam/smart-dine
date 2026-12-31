@@ -84,3 +84,20 @@ test('the menu signs in and leads back to the same page', async ({ page }) => {
     page.getByRole('alert').filter({ hasText: 'Nem sikerült' }),
   ).toBeVisible();
 });
+
+for (const width of [375, 700, 768, 1280]) {
+  test(`the menu button is at the right edge at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/about');
+    const button = page.getByRole('button', {
+      name: /^(Preferences|Account and preferences|Menu)$/,
+    });
+    const { x, width: size } = (await button.boundingBox())!;
+    const pageMargin = 40;
+    expect(width - x - size).toBeLessThanOrEqual(
+      pageMargin + (width - Math.min(width, 1200)) / 2,
+    );
+  });
+}

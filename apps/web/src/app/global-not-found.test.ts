@@ -12,6 +12,8 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('./fonts', () => ({ archivo: { variable: 'font' } }));
 vi.mock('next-intl/server', () => ({
+  getMessages: ({ locale }: { locale: 'en' | 'hu' }) =>
+    Promise.resolve({ en, hu }[locale]),
   getTranslations: ({ locale }: { locale: 'en' | 'hu' }) =>
     createTranslator({
       locale,
@@ -32,6 +34,7 @@ it('renders a Hungarian document with a link to the Hungarian home', async () =>
   expect(html).toContain('<html lang="hu" ');
   expect(html).toContain(hu.NotFound.title);
   expect(html).toContain('href="/hu"');
+  expect(html).toContain(hu.Site.reservations);
 });
 
 it('falls back to English when the proxy did not run', async () => {

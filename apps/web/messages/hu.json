@@ -786,7 +786,7 @@
       "manage": "Kezelés",
       "manageName": "{name} kezelése",
       "floor": "Terem",
-      "admin": "Minden étterem"
+      "admin": "Minden étterem kezelése"
     },
     "waitlist": {
       "title": "Várólista",
@@ -1196,7 +1196,9 @@
       "weekday": "Nap",
       "busyHours": "Legforgalmasabb órák",
       "busyHoursText": "A vendégek száma az érkezésük órája szerint.",
-      "note": "A bevétel a lezárt számlák összege azon a napon, amikor a vendégek leültek. A meg nem jelent vendégek előlege nincs benne."
+      "note": "A bevétel a lezárt számlák összege azon a napon, amikor a vendégek leültek. A meg nem jelent vendégek előlege nincs benne.",
+      "noGuestsYet": "Ebben az időszakban nem volt vendég.",
+      "noRevenueYet": "Ebben az időszakban nem zárult le számla."
     },
     "history": {
       "title": "Előzmények",

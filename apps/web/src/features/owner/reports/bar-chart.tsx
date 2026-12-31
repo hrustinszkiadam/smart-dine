@@ -4,11 +4,13 @@ import { cn } from '@/lib/cn';
 
 interface BarChartProps {
   title: string;
+  /** Shown instead of bars that would all be zero. */
+  empty: string;
   bars: { key: string; label: string; shortLabel: string; value: number }[];
   format: (value: number) => string;
 }
 
-export function BarChart({ title, bars, format }: BarChartProps) {
+export function BarChart({ title, empty, bars, format }: BarChartProps) {
   const t = useTranslations('Owner.reports');
   const id = useId();
   const [pointed, setPointed] = useState<string>();
@@ -17,6 +19,17 @@ export function BarChart({ title, bars, format }: BarChartProps) {
   const active = bars.find(({ key }) => key === pointed);
   const shown = active ?? peak;
   const labelEvery = Math.ceil(bars.length / 6);
+
+  if (highest === 0) {
+    return (
+      <section aria-labelledby={id}>
+        <h2 id={id} className="type-title">
+          {title}
+        </h2>
+        <p className="mt-1 text-on-bg-muted">{empty}</p>
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby={id}>
@@ -44,7 +57,7 @@ export function BarChart({ title, bars, format }: BarChartProps) {
               onPointerDown={() => setPointed(key)}
             >
               <div
-                style={{ height: `${highest ? (value / highest) * 100 : 0}%` }}
+                style={{ height: `${(value / highest) * 100}%` }}
                 className={cn(
                   'mx-auto w-full max-w-10 rounded-t-sm transition-colors duration-200',
                   key === pointed ? 'bg-ink' : 'bg-wall',

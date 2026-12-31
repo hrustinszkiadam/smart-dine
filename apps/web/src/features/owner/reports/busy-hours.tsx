@@ -33,7 +33,7 @@ export function BusyHours({ report }: { report: Report }) {
         tabIndex={0}
         className="mt-4 overflow-x-auto"
       >
-        <table className="w-full border-separate border-spacing-0.5 text-center tabular-nums">
+        <table className="border-separate border-spacing-0.5 text-center tabular-nums">
           <thead className="type-small">
             <tr>
               <th aria-label={t('weekday')} />
@@ -61,7 +61,7 @@ export function BusyHours({ report }: { report: Report }) {
                       style={{
                         background: `color-mix(in srgb, var(--wall) ${(guests / highest) * 55}%, var(--surface))`,
                       }}
-                      className="h-11 min-w-12 rounded-sm text-ink"
+                      className="h-11 w-20 min-w-12 rounded-sm text-ink"
                     >
                       {format.number(guests)}
                     </td>

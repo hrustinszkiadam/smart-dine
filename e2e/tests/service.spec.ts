@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect } from './booking.js';
 import {
   cook,
@@ -24,6 +24,12 @@ async function seatWalkIn(page: Page) {
   return label[1]!;
 }
 
+/** Only phones show the menu and the order one after the other. */
+async function reviewOrder(dialog: Locator) {
+  const review = dialog.getByRole('button', { name: 'Review the order' });
+  if (await review.isVisible()) await review.click();
+}
+
 async function fillOrder(page: Page, open: string) {
   const dialog = page.getByRole('dialog');
   await press(page.getByRole('button', { name: open }), dialog);
@@ -34,8 +40,7 @@ async function fillOrder(page: Page, open: string) {
     .first();
   await dish.click();
   await dish.click();
-  const review = dialog.getByRole('button', { name: 'Review the order' });
-  if (await review.isVisible()) await review.click();
+  await reviewOrder(dialog);
   await dialog.getByLabel('Note for the kitchen').fill('no onions');
 }
 
@@ -141,6 +146,7 @@ test('the kitchen gets an order that was sent while it had no connection', async
     .click();
   const pad = page.getByRole('dialog');
   await press(page.getByRole('button', { name: 'Take another order' }), pad);
+  await reviewOrder(pad);
   await expect(pad.getByLabel('Note for the kitchen')).toHaveValue('no onions');
   await pad.getByRole('button', { name: 'Send to the kitchen' }).click();
   await expect(pad).toBeHidden();
@@ -215,8 +221,7 @@ test('an order whose answer got lost is cooked once', async ({
     page.getByRole('button', { name: /^Take (another )?order$/ }),
     dialog,
   );
-  const review = dialog.getByRole('button', { name: 'Review the order' });
-  if (await review.isVisible()) await review.click();
+  await reviewOrder(dialog);
   await dialog.getByRole('button', { name: 'Send to the kitchen' }).click();
   await expect(page.getByText('Round 1 is in the kitchen.')).toBeVisible();
   await expect(page.getByText(/^Queued/)).toHaveCount(1);

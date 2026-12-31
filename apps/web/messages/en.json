@@ -200,7 +200,7 @@
       "info": "The kitchen closes at 22:00.",
       "success": "Your table is booked.",
       "warning": "We hold the table for 15 minutes.",
-      "danger": "The booking wasn't saved. Check your connection and try again.",
+      "danger": "The booking wasn’t saved. Check your connection and try again.",
       "retry": "Try again",
       "statuses": "Table status",
       "free": "Free",
@@ -364,6 +364,7 @@
     }
   },
   "Site": {
+    "skip": "Skip to the content",
     "navigation": "Main",
     "footerNavigation": "Footer",
     "restaurants": "Restaurants",

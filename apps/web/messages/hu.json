@@ -364,6 +364,7 @@
     }
   },
   "Site": {
+    "skip": "Ugrás a tartalomhoz",
     "navigation": "Fő menü",
     "footerNavigation": "Lábléc",
     "restaurants": "Éttermek",

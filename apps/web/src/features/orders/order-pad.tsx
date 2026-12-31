@@ -12,7 +12,8 @@ import type { RefObject } from 'react';
 import { IconButton } from '@/components/ui/button';
 import { useStaff } from '@/features/staff/staff-context';
 import { serviceProblem } from '@/features/staff/use-service-action';
-import { ApiError, api } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { api } from '@/lib/api/browser';
 import { getMenu, placeOrder } from '@/lib/api/generated';
 import {
   type Attempt,

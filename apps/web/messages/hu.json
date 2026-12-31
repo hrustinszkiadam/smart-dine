@@ -381,7 +381,9 @@
       "about": "A SmartDine egy portfólióprojekt az asztalfoglalásról, a rendelésről és az étterem működtetéséről. Részletesebb leírás később jön.",
       "back": "Vissza a főoldalra"
     },
-    "reservations": "Foglalásaim"
+    "reservations": "Foglalásaim",
+    "work": "Éttermeim",
+    "account": "Fiók és beállítások"
   },
   "Booking": {
     "title": "Asztalfoglalás",
@@ -784,14 +786,6 @@
         "deleteTitle": "Törlöd a fiókodat?"
       }
     },
-    "work": {
-      "title": "Az éttermeid",
-      "open": "{name}: terem megnyitása",
-      "manage": "Kezelés",
-      "manageName": "{name} kezelése",
-      "floor": "Terem",
-      "admin": "Minden étterem kezelése"
-    },
     "waitlist": {
       "title": "Várólista",
       "when": "{day}, {from}–{until}",
@@ -806,6 +800,19 @@
       "leaveText": "Elveszíted a helyed, és nem írunk többet, ha felszabadul egy asztal.",
       "stay": "Maradok"
     }
+  },
+  "MyRestaurants": {
+    "title": "Éttermeim",
+    "loading": "Éttermek betöltése…",
+    "failed": "Az éttermeidet nem sikerült betölteni.",
+    "retry": "Újrapróbálom",
+    "signIn": "Lépj be azzal a fiókkal, amelyet az étterem hozzáadott.",
+    "none": "Ez a cím még egyik étteremhez sem tartozik: {email}. Kérd meg a tulajdonost, hogy adja hozzá.",
+    "open": "{name}: terem megnyitása",
+    "manage": "Kezelés",
+    "manageName": "{name} kezelése",
+    "floor": "Terem",
+    "admin": "Minden étterem kezelése"
   },
   "Cashier": {
     "title": "Nyitott számlák",

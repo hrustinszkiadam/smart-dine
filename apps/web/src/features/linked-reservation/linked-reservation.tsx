@@ -14,7 +14,8 @@ import {
   useDepositRule,
 } from '@/features/payments/deposit-status';
 import { Link } from '@/i18n/navigation';
-import { answerOf, api, ApiError } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { answerOf, api } from '@/lib/api/browser';
 import {
   acceptOffer,
   cancelLinkedReservation,

@@ -14,7 +14,7 @@ export function NotFoundPage({
   messages,
 }: {
   locale: Locale;
-  messages: Pick<Messages, 'NotFound' | 'Preferences' | 'Site'>;
+  messages: Pick<Messages, 'NotFound' | 'Preferences' | 'SignIn' | 'Site'>;
 }) {
   return (
     <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">

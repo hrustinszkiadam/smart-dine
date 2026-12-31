@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
-import { deleteAccount, signOut } from '@/lib/api/browser';
+import { deleteAccount, signOut } from '@/lib/api/session';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { SignIn } from '@/features/account/sign-in';
 
@@ -37,7 +37,7 @@ export function Account({
       {user.isAnonymous && providers.length > 0 && (
         <>
           <p className="max-w-[55ch]">{t('guest.signIn')}</p>
-          <SignIn providers={providers} returnTo="/me/reservations" />
+          <SignIn providers={providers} />
         </>
       )}
       <div className="flex flex-wrap gap-3">

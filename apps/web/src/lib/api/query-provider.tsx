@@ -2,7 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { ApiError } from './browser';
+import { ApiError } from './api-error';
 
 const maxRetries = 2;
 

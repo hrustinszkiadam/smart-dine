@@ -5,7 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useRef, useState } from 'react';
 import { SkipLink } from '@/components/site/skip-link';
 import { usePathname } from '@/i18n/navigation';
-import { answerOf, api, ApiError } from '@/lib/api/browser';
+import { ApiError } from '@/lib/api/api-error';
+import { answerOf, api } from '@/lib/api/browser';
 import { getKiosk, lockKiosk, unlockKiosk } from '@/lib/api/generated';
 import { useUnloadWarning } from '@/lib/use-unload-warning';
 import {

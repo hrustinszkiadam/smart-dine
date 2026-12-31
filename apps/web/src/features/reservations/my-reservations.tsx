@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { Link } from '@/i18n/navigation';
-import { getCurrentUser } from '@/lib/api/browser';
+import { getCurrentUser } from '@/lib/api/session';
 import { Account } from './account';
 import { ReservationList } from './reservation-list';
 import { ReservationsSkeleton } from './reservations-skeleton';
@@ -47,7 +47,7 @@ export function MyReservations() {
     );
   }
 
-  const { user, providers, memberships, isAdmin } = me.data;
+  const { user, providers } = me.data;
   return (
     <div className="mt-6 flex flex-col gap-10 md:mt-8">
       {hasSignInFailed && (
@@ -59,50 +59,6 @@ export function MyReservations() {
         <>
           <WaitlistSection />
           <ReservationList when="upcoming" />
-          {(memberships.length > 0 || isAdmin) && (
-            <section aria-labelledby="work" className="flex flex-col gap-4">
-              <h2 id="work" className="type-heading">
-                {t('work.title')}
-              </h2>
-              {memberships.length > 0 && (
-                <ul className="divide-y divide-line border-y border-line">
-                  {memberships.map(({ restaurantId, slug, name, role }) => (
-                    <li
-                      key={restaurantId}
-                      className="flex flex-wrap items-center gap-3 py-3"
-                    >
-                      <span className="flex-1 basis-full type-title sm:basis-0">
-                        {name}
-                      </span>
-                      {role === 'owner' && (
-                        <Button asChild variant="secondary">
-                          <Link
-                            href={`/manage/${slug}/menu`}
-                            aria-label={t('work.manageName', { name })}
-                          >
-                            {t('work.manage')}
-                          </Link>
-                        </Button>
-                      )}
-                      <Button asChild variant="secondary">
-                        <Link
-                          href={`/manage/${slug}/floor`}
-                          aria-label={t('work.open', { name })}
-                        >
-                          {t('work.floor')}
-                        </Link>
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {isAdmin && (
-                <Button asChild variant="secondary" className="self-start">
-                  <Link href="/admin">{t('work.admin')}</Link>
-                </Button>
-              )}
-            </section>
-          )}
           <ReservationList when="past" />
           <Account user={user} providers={providers} />
         </>
@@ -123,7 +79,7 @@ export function MyReservations() {
               <p className="max-w-[55ch] text-on-bg-muted">
                 {t('signIn.text')}
               </p>
-              <SignIn providers={providers} returnTo="/me/reservations" />
+              <SignIn providers={providers} />
             </section>
           )}
         </div>

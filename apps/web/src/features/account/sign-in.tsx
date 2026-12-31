@@ -1,29 +1,41 @@
 import type { SignInProvider } from '@smartdine/contracts';
-import { useMutation } from '@tanstack/react-query';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
-import { getPathname } from '@/i18n/navigation';
-import { signInWith } from '@/lib/api/browser';
+import { signInWith } from '@/lib/api/session';
 
 const names: Record<SignInProvider, string> = {
   google: 'Google',
 };
 
+/** Leads back to the page it is on. */
 export function SignIn({
   providers,
-  returnTo,
+  failedTo,
 }: {
   providers: SignInProvider[];
-  /** A path without its language. */
-  returnTo: string;
+  /** The page that says so when signing in fails, if this one doesn't. */
+  failedTo?: string;
 }) {
   const t = useTranslations('SignIn');
-  const locale = useLocale();
-  const signIn = useMutation({
-    mutationFn: (provider: SignInProvider) =>
-      signInWith(provider, getPathname({ href: returnTo, locale })),
-  });
+  const [pending, setPending] = useState<SignInProvider>();
+  const [hasFailed, setHasFailed] = useState(false);
+
+  const signIn = async (provider: SignInProvider) => {
+    const here = new URL(window.location.href);
+    here.searchParams.delete('error');
+    const returnTo = here.pathname + here.search;
+    setPending(provider);
+    setHasFailed(false);
+    try {
+      // Stays busy until the browser has left the page
+      await signInWith(provider, { returnTo, failedTo: failedTo ?? returnTo });
+    } catch {
+      setPending(undefined);
+      setHasFailed(true);
+    }
+  };
 
   return (
     <>
@@ -32,15 +44,14 @@ export function SignIn({
           <Button
             key={provider}
             variant="secondary"
-            // Stays busy until the browser has left the page
-            isLoading={!signIn.isError && signIn.variables === provider}
-            onClick={() => signIn.mutate(provider)}
+            isLoading={pending === provider}
+            onClick={() => signIn(provider)}
           >
             {t('with', { provider: names[provider] })}
           </Button>
         ))}
       </div>
-      {signIn.isError && (
+      {hasFailed && (
         <Notice tone="danger" role="alert">
           {t('failed')}
         </Notice>

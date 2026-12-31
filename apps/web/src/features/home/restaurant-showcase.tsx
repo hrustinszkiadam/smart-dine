@@ -1,6 +1,6 @@
 import type { Locale } from '@smartdine/contracts';
 import Image from 'next/image';
-import type { ReactNode } from 'react';
+import { type ReactNode, ViewTransition } from 'react';
 import { sitePage } from '@/components/site/styles';
 import { PendingLink } from '@/components/site/pending-link';
 import { RestaurantFacts } from '@/features/restaurants/restaurant-facts';
@@ -88,21 +88,27 @@ export function RestaurantShowcase({
                   place.cell,
                 )}
               >
-                <div
-                  className={cn(
-                    'relative overflow-hidden rounded-lg bg-sunken',
-                    place.photo,
-                  )}
+                <ViewTransition
+                  name={`photo-${slug}`}
+                  share="photo"
+                  default="none"
                 >
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt.text}
-                    lang={photo.alt.locale}
-                    fill
-                    sizes={place.sizes}
-                    className="object-cover"
-                  />
-                </div>
+                  <div
+                    className={cn(
+                      'relative overflow-hidden rounded-lg bg-sunken transition-[scale] duration-200 group-active:scale-[0.98] group-active:duration-[120ms]',
+                      place.photo,
+                    )}
+                  >
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt.text}
+                      lang={photo.alt.locale}
+                      fill
+                      sizes={place.sizes}
+                      className="object-cover"
+                    />
+                  </div>
+                </ViewTransition>
                 <div className="flex flex-1 flex-col gap-1">
                   <h3 className={index === 0 ? 'type-heading' : 'type-title'}>
                     {href ? (

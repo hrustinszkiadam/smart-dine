@@ -8,6 +8,7 @@ import {
 } from '@smartdine/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
+import { ViewTransition } from 'react';
 import { sitePage } from '@/components/site/styles';
 import { Button } from '@/components/ui/button';
 import { OpenStateNow } from '@/features/restaurants/open-state-now';
@@ -40,18 +41,20 @@ export function RestaurantHeader({
         'grid grid-cols-1 gap-6 pb-12 md:pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 lg:pt-12',
       )}
     >
-      <div className="relative -mx-4 aspect-3/2 overflow-hidden bg-sunken md:mx-0 md:aspect-video md:rounded-lg lg:order-last lg:aspect-3/2">
-        <Image
-          src={photo.src}
-          alt={alt.text}
-          lang={alt.locale}
-          fill
-          preload
-          fetchPriority="high"
-          sizes="(min-width: 1200px) 625px, (min-width: 1024px) 55vw, 100vw"
-          className="object-cover"
-        />
-      </div>
+      <ViewTransition name={`photo-${slug}`} share="photo" default="none">
+        <div className="relative -mx-4 aspect-3/2 overflow-hidden bg-sunken md:mx-0 md:aspect-video md:rounded-lg lg:order-last lg:aspect-3/2">
+          <Image
+            src={photo.src}
+            alt={alt.text}
+            lang={alt.locale}
+            fill
+            preload
+            fetchPriority="high"
+            sizes="(min-width: 1200px) 625px, (min-width: 1024px) 55vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+      </ViewTransition>
       <div className="flex flex-col items-start gap-4">
         <Breadcrumbs
           crumbs={[

@@ -6,6 +6,7 @@ import {
 } from '@smartdine/contracts';
 import { useLocale } from 'next-intl';
 import Image from 'next/image';
+import { ViewTransition } from 'react';
 import { PendingLink } from '@/components/site/pending-link';
 import { RestaurantFacts } from './restaurant-facts';
 
@@ -26,17 +27,23 @@ export function RestaurantGrid({
             key={restaurant.slug}
             className="group relative flex min-w-0 flex-col gap-3"
           >
-            <div className="relative aspect-3/2 overflow-hidden rounded-lg bg-sunken">
-              <Image
-                src={restaurant.photo.src}
-                alt={alt.text}
-                lang={alt.locale}
-                fill
-                sizes="(min-width: 1200px) 360px, (min-width: 1024px) 32vw, (min-width: 640px) 48vw, 100vw"
-                loading={index < 3 ? 'eager' : 'lazy'}
-                className="object-cover"
-              />
-            </div>
+            <ViewTransition
+              name={`photo-${restaurant.slug}`}
+              share="photo"
+              default="none"
+            >
+              <div className="relative aspect-3/2 overflow-hidden rounded-lg bg-sunken transition-[scale] duration-200 group-active:scale-[0.98] group-active:duration-[120ms]">
+                <Image
+                  src={restaurant.photo.src}
+                  alt={alt.text}
+                  lang={alt.locale}
+                  fill
+                  sizes="(min-width: 1200px) 360px, (min-width: 1024px) 32vw, (min-width: 640px) 48vw, 100vw"
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                  className="object-cover"
+                />
+              </div>
+            </ViewTransition>
             <div className="flex flex-col gap-1">
               <h2 className="type-title">
                 <PendingLink href={`/r/${restaurant.slug}`}>

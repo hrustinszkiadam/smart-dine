@@ -203,7 +203,24 @@
     outline-color: var(--ink);
   }
 
+  ::view-transition-group(.photo) {
+    animation-duration: 350ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* The photos have different proportions, so each one fills the frame that grows */
+  ::view-transition-old(.photo),
+  ::view-transition-new(.photo) {
+    height: 100%;
+    object-fit: cover;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    /* Only the fade stays */
+    ::view-transition-group(.photo) {
+      animation: none;
+    }
+
     *,
     ::before,
     ::after {

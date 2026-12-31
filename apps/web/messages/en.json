@@ -302,7 +302,7 @@
     },
     "connecting": "Connecting…",
     "settings": "Restaurant settings",
-    "leaveOrder": "An order isn’t sent yet. Leave without it?"
+    "leaveOrder": "An order isn’t sent yet and will be lost. Leave anyway?"
   },
   "Floor": {
     "title": "Floor",
@@ -1109,8 +1109,9 @@
       "reopen": "Open on {day} after all",
       "closureAdded": "{count, plural, =0 {Added. Nobody has a reservation that day.} one {Added. # reservation on that day stays, so call the guest.} other {Added. # reservations on that day stay, so call the guests.}}",
       "reopenTitle": "Open on this day after all?",
-      "reopenText": "Guests can reserve again: {day}.",
-      "reopenConfirm": "Open on this day"
+      "reopenText": "Guests can reserve on {day} again.",
+      "reopenConfirm": "Open on this day",
+      "stayClosed": "Stay closed"
     },
     "staff": {
       "title": "Staff",

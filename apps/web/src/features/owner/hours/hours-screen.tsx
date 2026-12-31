@@ -15,8 +15,9 @@ import { api } from '@/lib/api/browser';
 import { replaceOpeningHours } from '@/lib/api/generated';
 import { cn } from '@/lib/cn';
 import { weekdayName } from '@/lib/weekday';
+import { focusSoon } from '@/lib/focus-soon';
 import { useOwnerChange, useRestaurant } from '../owner-data';
-import { focusSoon, Loaded, PageTitle, Problem } from '../parts';
+import { Loaded, PageTitle, Problem } from '../parts';
 import { useLeaveWarning } from '../use-leave-warning';
 import { Closures } from './closures';
 

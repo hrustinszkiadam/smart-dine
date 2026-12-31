@@ -122,10 +122,6 @@ export function focusFirstError(form: HTMLElement) {
 }
 
 /** For when the button that had the focus is gone. Radix first tries to give the focus back to it. */
-export function focusSoon(id: string) {
-  setTimeout(() => document.getElementById(id)?.focus(), 50);
-}
-
 export type Draft = Record<Locale, string>;
 export const draftOf = (text?: Translated | null): Draft => ({
   en: text?.en ?? '',

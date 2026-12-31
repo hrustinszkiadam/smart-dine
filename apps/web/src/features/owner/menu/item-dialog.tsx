@@ -18,11 +18,11 @@ import { Field, Input } from '@/components/ui/field';
 import { api } from '@/lib/api/browser';
 import { addItem, changeItem, removeItem } from '@/lib/api/generated';
 import { parsePrice, priceText } from '@/lib/price-input';
+import { focusSoon } from '@/lib/focus-soon';
 import { ownerProblem, useOwnerChange } from '../owner-data';
 import {
   draftOf,
   focusFirstError,
-  focusSoon,
   FormDialog,
   lacks,
   Problem,

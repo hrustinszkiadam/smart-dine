@@ -20,6 +20,7 @@ import { moved, withTicket } from './kitchen-state';
 import { TicketCard } from './ticket-card';
 import { useHiddenCount, useReturnToStart } from './use-hidden-count';
 import { type Move, useKitchen } from './use-kitchen';
+import { useRailMotion } from './use-rail-motion';
 
 const UNDO_MS = 8000;
 const TICK_MS = 250;
@@ -104,6 +105,9 @@ function KitchenDisplay({
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);
   const [rail, setRail] = useState<HTMLUListElement | null>(null);
+  const main = useRef<HTMLElement>(null);
+  const exits = useRef<HTMLDivElement>(null);
+  useRailMotion(main, exits);
   const lastPress = useRef(new Map<string, number>());
 
   const unserved = tickets.filter(({ status }) => status !== 'served');
@@ -270,7 +274,10 @@ function KitchenDisplay({
         }
       />
 
-      <main className="col-span-2 row-start-3 flex min-h-0 flex-1 flex-col">
+      <main
+        ref={main}
+        className="relative col-span-2 row-start-3 flex min-h-0 flex-1 flex-col"
+      >
         {shown.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
             <p className="text-[2.5rem] leading-tight font-bold text-balance font-stretch-[85%] xl:text-[5rem]">
@@ -299,6 +306,11 @@ function KitchenDisplay({
             ))}
           </ul>
         )}
+        <div
+          ref={exits}
+          inert
+          className="pointer-events-none absolute inset-0 overflow-clip"
+        />
       </main>
 
       <output className="sr-only">{announcement}</output>

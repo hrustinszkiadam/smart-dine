@@ -73,6 +73,23 @@ async function closeSocketsWhenOffline(page: Page) {
   });
 }
 
+/** Notes which way tickets move, because a movement is over before a test could look. */
+async function noteTicketMotion(page: Page) {
+  await page.addInitScript(() => {
+    const motion: string[] = [];
+    Object.assign(window, { motion });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      const [first] = keyframes as Keyframe[];
+      const isTicket = this.matches('[data-ticket]');
+      if (first?.translate) motion.push(isTicket ? 'moves in' : 'leaves');
+      return animate.call(this, keyframes, options);
+    };
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { motion: string[] }).motion);
+}
+
 /** Why the plan's tables skip one rule is in docs/decisions.md. */
 async function expectNoViolations(page: Page) {
   const rule = 'label-content-name-mismatch';
@@ -98,14 +115,17 @@ test('the kitchen gets an order that was sent while it had no connection', async
 
   const kitchen = await kiosk.openDevice();
   await closeSocketsWhenOffline(kitchen);
+  const ticketMotion = await noteTicketMotion(kitchen);
   await kitchen.goto(staffPage('kitchen'));
   await enterPin(kitchen, kiosk.pin);
   await expect(kitchen.getByText('Connected', { exact: true })).toBeVisible();
   const ticket = (step: string, round: number) =>
     ticketButton(kitchen, step, label, round);
 
+  expect(await ticketMotion()).toEqual([]);
   await order(page, 'Take order');
   await expect(ticket('Start preparing', 1)).toBeVisible();
+  expect(await ticketMotion()).toContain('moves in');
 
   await kitchen.context().setOffline(true);
   const warning = kitchen.getByText('No connection. This screen may be');
@@ -123,6 +143,7 @@ test('the kitchen gets an order that was sent while it had no connection', async
   await kitchen.getByRole('button', { name: `Undo table ${label}` }).click();
   await expect(ticket('Start preparing', 1)).toBeVisible();
   for (const round of [1, 2]) await cook(kitchen, label, round);
+  await expect.poll(ticketMotion, { timeout: 15_000 }).toContain('leaves');
   await expect(page.getByText(/^Served/)).toHaveCount(2);
   await expectNoViolations(page);
 

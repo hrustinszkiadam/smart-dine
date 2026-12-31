@@ -78,12 +78,20 @@ export function TableDrawing({
 
   // The number comes before the icon, which can move to the table's corner
   const value = [detail, shortDetail].find(
-    // Better a number close to the edge than none
-    (option) => option && fits(textWidth(option, size.detail), 2),
+    // Better a number close to the edge than none, but a bare count needs its icon
+    (option) =>
+      option &&
+      fits(
+        textWidth(option, size.detail) + (/^\d+$/.test(option) ? iconWidth : 0),
+        2,
+      ),
   );
   const showIcon =
     Boolean(Icon) &&
-    fits(value ? iconWidth + textWidth(value, size.detail) : size.detail);
+    fits(
+      value ? iconWidth + textWidth(value, size.detail) : size.detail,
+      value && /^\d+$/.test(value) ? 2 : CLEARANCE,
+    );
   const secondLine = Boolean(value) || showIcon;
 
   // Offsets from the table's center, in screen pixels

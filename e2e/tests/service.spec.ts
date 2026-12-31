@@ -130,7 +130,20 @@ test('the kitchen gets an order that was sent while it had no connection', async
   await kitchen.context().setOffline(true);
   const warning = kitchen.getByText('No connection. This screen may be');
   await expect(warning).toBeVisible();
-  await order(page, 'Take another order');
+  await fillOrder(page, 'Take another order');
+  await page.keyboard.press('Escape');
+  // An order that isn't sent yet survives a look at another view
+  await page.getByRole('link', { name: 'Cashier' }).click();
+  await expect(page.getByRole('heading', { name: 'Open bills' })).toBeVisible();
+  await page.getByRole('link', { name: 'Floor' }).click();
+  await page
+    .getByRole('option', { name: new RegExp(`^Table ${label},`) })
+    .click();
+  const pad = page.getByRole('dialog');
+  await press(page.getByRole('button', { name: 'Take another order' }), pad);
+  await expect(pad.getByLabel('Note for the kitchen')).toHaveValue('no onions');
+  await pad.getByRole('button', { name: 'Send to the kitchen' }).click();
+  await expect(pad).toBeHidden();
   await expect(page.getByText('Round 2 is in the kitchen.')).toBeVisible();
   await expect(ticket('Start preparing', 2)).toBeHidden();
 

@@ -1,6 +1,6 @@
 import { type Kiosk, unlockSchema } from '@smartdine/contracts';
 import { useMutation } from '@tanstack/react-query';
-import { Delete } from 'lucide-react';
+import { Delete, LoaderCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
@@ -113,6 +113,14 @@ export function PinLock({
         </IconButton>
       </div>
       <div className="min-h-14 w-full max-w-md text-left">
+        <output className="flex items-center justify-center gap-2">
+          {unlocking.isPending && (
+            <>
+              <LoaderCircle aria-hidden className="size-4 animate-spin" />
+              {t('checking')}
+            </>
+          )}
+        </output>
         {unlocking.isError ? (
           <Notice tone="danger" role="alert">
             {t(problemOf(unlocking.error))}

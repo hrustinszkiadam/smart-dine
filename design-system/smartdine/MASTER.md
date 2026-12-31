@@ -101,7 +101,14 @@ One variable family, **Archivo**, through `next/font` with the `wdth` axis, subs
 
 ## Motion
 
-CSS only until Phase 10: 120 ms on press, 200 ms for color and opacity, `transform` and `opacity` only. `prefers-reduced-motion` gets a fade or nothing.
+Motion says where a thing came from, or that it changed. Nothing else moves.
+
+- Feedback comes on press, in 120 ms. Color and opacity change in 200 ms.
+- Only `transform` and `opacity` are animated. A photo that grows into its page is the one exception, because the browser's view transition does it.
+- Whatever a finger can move uses the spring in `apps/web/src/lib/spring.ts`. It follows the finger exactly, keeps its speed when let go, and can be caught again at any moment. It doesn't bounce.
+- Things that get pulled past their edge resist and come back.
+- A tap never waits for an animation, and a page never animates its content when it loads.
+- With `prefers-reduced-motion`, things jump to their place with a short fade.
 
 ## Never
 

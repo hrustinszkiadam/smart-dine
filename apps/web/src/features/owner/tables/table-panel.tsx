@@ -51,6 +51,7 @@ export function TablePanel({
     >
       <Field label={t('label')} hint={t('labelHint')} error={labelError}>
         <Input
+          name="label"
           maxLength={8}
           autoComplete="off"
           value={table.label}

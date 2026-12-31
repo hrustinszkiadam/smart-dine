@@ -21,6 +21,7 @@ import {
   getLinkedReservation,
   payLinkedDeposit,
 } from '@/lib/api/generated';
+import { focusSoon } from '@/lib/focus-soon';
 import { localTime } from '@/lib/local-time';
 import { formatMoney } from '@/lib/money';
 import { useNow } from '@/lib/use-now';
@@ -232,8 +233,10 @@ function Offer({
           confirmLabel={t('decline.confirm')}
           keepLabel={t('cancel.keep')}
           failedText={t('problem.failed')}
-          onConfirm={() => answerOf(cancelLinkedReservation(request))}
-          onDone={reload}
+          onConfirm={() =>
+            answerOf(cancelLinkedReservation(request)).finally(reload)
+          }
+          onDone={() => focusSoon(titleId)}
         />
       </div>
     </>
@@ -270,10 +273,17 @@ function CancelReservation({
   );
 }
 
+const titleId = 'reservation-state';
+
 function Message({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex max-w-xl flex-col items-start gap-5">
-      <h1 aria-live="polite" className="type-heading">
+      <h1
+        id={titleId}
+        tabIndex={-1}
+        aria-live="polite"
+        className="type-heading outline-none"
+      >
         {title}
       </h1>
       {children}

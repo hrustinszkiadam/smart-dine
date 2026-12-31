@@ -8,6 +8,7 @@ import { Notice } from '@/components/ui/notice';
 import { Link } from '@/i18n/navigation';
 import { answerOf, api } from '@/lib/api/browser';
 import { leaveWaitlist, listMyWaitlist } from '@/lib/api/generated';
+import { focusSoon } from '@/lib/focus-soon';
 import { localTime } from '@/lib/local-time';
 
 /** Shows nothing while the guest waits nowhere. */
@@ -40,13 +41,6 @@ export function WaitlistSection() {
   );
 }
 
-/** The entry and maybe the whole list are gone, and the focus with them. */
-const focusWhatIsLeft = () =>
-  requestAnimationFrame(() => {
-    const list = document.getElementById('waitlist');
-    (list ?? document.getElementById(contentId))?.focus();
-  });
-
 function Entry({
   entry: { id, restaurant, from, until, partySize, offerToken },
 }: {
@@ -57,8 +51,12 @@ function Entry({
   const queryClient = useQueryClient();
   const { timeZone } = restaurant;
   const leave = async () => {
-    await answerOf(leaveWaitlist({ client: api, path: { id } }));
-    await queryClient.invalidateQueries({ queryKey: ['waitlist'] });
+    try {
+      await answerOf(leaveWaitlist({ client: api, path: { id } }));
+    } finally {
+      // A refusal means that something has changed
+      await queryClient.invalidateQueries({ queryKey: ['waitlist'] });
+    }
   };
 
   return (
@@ -103,7 +101,7 @@ function Entry({
           keepLabel={t('stay')}
           failedText={t('failed')}
           onConfirm={leave}
-          onDone={focusWhatIsLeft}
+          onDone={() => focusSoon('waitlist', contentId)}
         />
       )}
     </li>

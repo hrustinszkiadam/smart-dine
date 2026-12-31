@@ -302,7 +302,7 @@
     },
     "connecting": "Csatlakozás…",
     "settings": "Az étterem beállításai",
-    "leaveOrder": "Van egy el nem küldött rendelés. Elhagyod nélküle az oldalt?"
+    "leaveOrder": "Van egy el nem küldött rendelés, ami elvész. Mégis kilépsz?"
   },
   "Floor": {
     "title": "Terem",
@@ -1110,7 +1110,8 @@
       "closureAdded": "{count, plural, =0 {Hozzáadva. Aznapra nincs foglalás.} one {Hozzáadva. Aznapra # foglalás megmaradt, hívd fel a vendéget.} other {Hozzáadva. Aznapra # foglalás megmaradt, hívd fel a vendégeket.}}",
       "reopenTitle": "Mégis nyitva lesztek ezen a napon?",
       "reopenText": "A vendégek újra foglalhatnak erre a napra: {day}.",
-      "reopenConfirm": "Mégis nyitva"
+      "reopenConfirm": "Mégis nyitva",
+      "stayClosed": "Zárva maradunk"
     },
     "staff": {
       "title": "Személyzet",

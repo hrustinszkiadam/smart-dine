@@ -12,11 +12,11 @@ import { Field, Input } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api/browser';
 import { addClosure, removeClosure } from '@/lib/api/generated';
+import { focusSoon } from '@/lib/focus-soon';
 import { ownerProblem, useOwnerChange } from '../owner-data';
 import {
   draftOf,
   focusFirstError,
-  focusSoon,
   lacks,
   Problem,
   textOf,
@@ -103,7 +103,7 @@ export function Closures({ restaurant }: { restaurant: Restaurant }) {
                   title={t('reopenTitle')}
                   description={t('reopenText', { day })}
                   confirmLabel={t('reopenConfirm')}
-                  keepLabel={common('keep')}
+                  keepLabel={t('stayClosed')}
                   failedText={(error) => problems(ownerProblem(error))}
                   onConfirm={() => removing.mutateAsync(closure.date)}
                   onDone={() => focusSoon('closures')}
@@ -120,6 +120,8 @@ export function Closures({ restaurant }: { restaurant: Restaurant }) {
         >
           <Input
             type="date"
+            name="date"
+            autoComplete="off"
             min={today}
             value={date}
             onChange={(event) => setDate(event.target.value)}

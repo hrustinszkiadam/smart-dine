@@ -16,15 +16,10 @@ import {
   deactivateEmployee,
   listEmployees,
 } from '@/lib/api/generated';
+import { focusSoon } from '@/lib/focus-soon';
 import { useOwner } from '../owner-context';
 import { ownerProblem, useOwnerChange, useOwnerQuery } from '../owner-data';
-import {
-  focusFirstError,
-  focusSoon,
-  FormDialog,
-  Loaded,
-  Problem,
-} from '../parts';
+import { focusFirstError, FormDialog, Loaded, Problem } from '../parts';
 
 export function Employees() {
   const t = useTranslations('Owner.staff');

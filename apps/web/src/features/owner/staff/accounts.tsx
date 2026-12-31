@@ -8,9 +8,10 @@ import { Field, Input } from '@/components/ui/field';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { api } from '@/lib/api/browser';
 import { addMember, listMembers, removeMember } from '@/lib/api/generated';
+import { focusSoon } from '@/lib/focus-soon';
 import { useOwner } from '../owner-context';
 import { ownerProblem, useOwnerChange, useOwnerQuery } from '../owner-data';
-import { focusFirstError, focusSoon, Loaded, Problem } from '../parts';
+import { focusFirstError, Loaded, Problem } from '../parts';
 
 const roles = ['staff', 'owner'] as const;
 
@@ -121,6 +122,7 @@ function AccountForm() {
       >
         <Input
           type="email"
+          name="email"
           autoComplete="off"
           maxLength={254}
           spellCheck={false}

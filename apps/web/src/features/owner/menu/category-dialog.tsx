@@ -9,11 +9,11 @@ import {
   removeCategory,
   renameCategory,
 } from '@/lib/api/generated';
+import { focusSoon } from '@/lib/focus-soon';
 import { ownerProblem, useOwnerChange } from '../owner-data';
 import {
   draftOf,
   focusFirstError,
-  focusSoon,
   FormDialog,
   Problem,
   textOf,

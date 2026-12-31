@@ -34,7 +34,7 @@ export function ManageBar({
   const lost = 'since' in connection ? connection : outdated;
 
   return (
-    <header className="flex shrink-0 flex-wrap items-center gap-x-4 border-b border-line px-4 text-on-bg lg:h-16 lg:flex-nowrap">
+    <header className="flex shrink-0 flex-wrap items-center gap-x-2 border-b border-line px-4 text-on-bg sm:gap-x-4 lg:h-16 lg:flex-nowrap">
       <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3">
         <Logo className="max-sm:hidden" />
         <span className="min-w-0 truncate type-title font-stretch-[108%]">
@@ -42,7 +42,7 @@ export function ManageBar({
         </span>
         <time
           dateTime={now.toISOString()}
-          className="type-title font-normal text-on-bg-muted tabular-nums"
+          className="type-title font-normal text-on-bg-muted tabular-nums max-sm:hidden"
         >
           {localTime(format, now, timeZone)}
         </time>
@@ -66,7 +66,13 @@ export function ManageBar({
                   connection.state === 'connected' ? 'bg-ok' : 'bg-line',
                 )}
               />
-              {t(connection.state)}
+              <span
+                className={cn(
+                  connection.state === 'connected' && 'max-sm:sr-only',
+                )}
+              >
+                {t(connection.state)}
+              </span>
             </>
           ) : (
             <>

@@ -63,8 +63,10 @@ export function FloorPlan({
   const id = useId();
   const bounds = useMemo(() => boundsOf(room.outline, 12), [room]);
   const plan = usePlanView(bounds, align);
-  const { scale, x, y } = plan.view;
+  const { scale, goal } = plan;
   const [focusedId, setFocusedId] = useState<string>();
+  /** The table under the finger, before it is known to be a tap. */
+  const [pressedId, setPressedId] = useState<string>();
 
   const selectable = tables.filter(isSelectable);
   const tabStop = (
@@ -77,12 +79,17 @@ export function FloorPlan({
     if (isSelectable(item)) onSelect(item.table.id);
   };
 
+  const press = (item: PlanTable) => {
+    if (isSelectable(item)) setPressedId(item.table.id);
+  };
+  const letGo = () => setPressedId(undefined);
+
   const onKeyDown = (event: React.KeyboardEvent, item: PlanTable) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const direction = directions[event.key];
     const anchor = {
-      x: item.table.x * scale + x,
-      y: item.table.y * scale + y,
+      x: item.table.x * goal.scale + goal.x,
+      y: item.table.y * goal.scale + goal.y,
     };
     let next: string | undefined;
 
@@ -127,7 +134,10 @@ export function FloorPlan({
     const selected = tables.find(({ table }) => table.id === selectedId)?.table;
     plan.zoom(
       factor,
-      selected && { x: selected.x * scale + x, y: selected.y * scale + y },
+      selected && {
+        x: selected.x * goal.scale + goal.x,
+        y: selected.y * goal.scale + goal.y,
+      },
     );
     if (selected) plan.reveal(reachOf(selected));
   };
@@ -147,6 +157,19 @@ export function FloorPlan({
       <div
         ref={plan.ref}
         {...plan.handlers}
+        onPointerMove={(event) => {
+          plan.handlers.onPointerMove(event);
+          if (pressedId && plan.isDragging()) letGo();
+        }}
+        onPointerUp={(event) => {
+          plan.handlers.onPointerUp(event);
+          letGo();
+        }}
+        onPointerCancel={(event) => {
+          plan.handlers.onPointerCancel(event);
+          letGo();
+        }}
+        onPointerLeave={letGo}
         style={
           fill
             ? undefined
@@ -165,7 +188,7 @@ export function FloorPlan({
           height="100%"
           className={cn('absolute inset-0 block', !plan.ready && 'invisible')}
         >
-          <g transform={`translate(${x} ${y}) scale(${scale})`}>
+          <g ref={plan.layer} transform={plan.transform}>
             <RoomDrawing
               room={room}
               scale={scale}
@@ -183,6 +206,7 @@ export function FloorPlan({
                     Math.min(item.table.width, item.table.height) / 2 +
                       CHAIR_REACH,
                   )}
+                  onPointerDown={() => press(item)}
                   onClick={() => select(item)}
                 />
               ))}
@@ -209,6 +233,7 @@ export function FloorPlan({
                       item.dimmed && 'opacity-45',
                       enabled && 'cursor-pointer',
                     )}
+                    onPointerDown={() => press(item)}
                     onClick={() => select(item)}
                     onKeyDown={(event) => onKeyDown(event, item)}
                     onFocus={() => onFocus(item)}
@@ -216,6 +241,7 @@ export function FloorPlan({
                     <TableDrawing
                       item={item}
                       selected={tableId === selectedId}
+                      pressed={tableId === pressedId}
                       scale={scale}
                       hatch={`${id}${item.table.id}`}
                     />

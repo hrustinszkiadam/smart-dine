@@ -44,6 +44,7 @@ function textWidth(value: string, size: number) {
 interface TableDrawingProps {
   item: PlanTable;
   selected: boolean;
+  pressed?: boolean;
   scale: number;
   hatch: string;
 }
@@ -51,6 +52,7 @@ interface TableDrawingProps {
 export function TableDrawing({
   item: { table, status, detail, shortDetail, lateText, lateShort },
   selected,
+  pressed = false,
   scale,
   hatch,
 }: TableDrawingProps) {
@@ -189,7 +191,7 @@ export function TableDrawing({
             <Top table={table} fill={`url(#${hatch})`} stroke="none" />
           </>
         )}
-        {selected && (
+        {(selected || pressed) && (
           <Top
             table={table}
             by={CHAIR_REACH + px(4)}

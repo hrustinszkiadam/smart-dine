@@ -55,6 +55,7 @@ beforeAll(() => {
       disconnect() {}
     },
   );
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
 });
 afterEach(cleanup);
 

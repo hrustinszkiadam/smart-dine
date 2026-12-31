@@ -2,8 +2,11 @@ import { z } from 'zod';
 import { floorTableSchema, roomSchema } from './floor.js';
 import { locales } from './locale.js';
 import { currencySchema, moneySchema } from './money.js';
-import { citySchema, cuisineSchema } from './places.js';
+import { cities, cuisines } from './places.js';
 import { translatedSchema } from './translated.js';
+
+export const citySchema = z.enum(cities);
+export const cuisineSchema = z.enum(cuisines);
 
 /** The 14 allergens that EU law requires on a menu. */
 export const allergens = [

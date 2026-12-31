@@ -1,4 +1,4 @@
-import { slotStepMinutes, stayMinutes } from './reservation.js';
+import { slotStepMinutes, stayMinutes } from './booking-rules.js';
 import type { Closure, OpeningPeriod } from './restaurant.js';
 
 export interface Schedule {

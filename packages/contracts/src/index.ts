@@ -1,13 +1,17 @@
+// Files without Zod keep it out of the browser: a page that needs one constant would load all of it
 export * from './audit.js';
+export * from './booking-rules.js';
 export * from './calendar-date.js';
 export * from './editing.js';
 export * from './employee.js';
 export * from './floor.js';
 export * from './health.js';
+export * from './is-inside-room.js';
 export * from './locale.js';
 export * from './money.js';
 export * from './opening-hours.js';
 export * from './order.js';
+export * from './payment-rules.js';
 export * from './payment.js';
 export * from './photos.js';
 export * from './places.js';
@@ -18,6 +22,7 @@ export * from './restaurant.js';
 export * from './service.js';
 export * from './table-session.js';
 export * from './transitions.js';
+export * from './translate.js';
 export * from './translated.js';
 export * from './user.js';
 export * from './waitlist.js';

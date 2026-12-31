@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { calendarDateSchema } from './calendar-date.js';
-import { floorTableSchema, type Room } from './floor.js';
+import { floorTableSchema } from './floor.js';
 import { haveOverlap } from './opening-hours.js';
 import {
   allergenSchema,
@@ -80,22 +80,6 @@ export const floorPlanChangeSchema = z.object({
   removed: z.array(z.uuid()).max(200),
 });
 export type FloorPlanChange = z.infer<typeof floorPlanChangeSchema>;
-
-export function isInsideRoom(
-  { outline }: Pick<Room, 'outline'>,
-  { x, y }: { x: number; y: number },
-): boolean {
-  let isInside = false;
-  outline.forEach((a, index) => {
-    const b = outline[(index + 1) % outline.length]!;
-    if (
-      a.y > y !== b.y > y &&
-      x < a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x)
-    )
-      isInside = !isInside;
-  });
-  return isInside;
-}
 
 export const memberSchema = z.object({
   userId: z.uuid(),

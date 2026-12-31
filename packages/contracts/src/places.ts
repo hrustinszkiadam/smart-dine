@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import type { Locale } from './locale.js';
 
 type Name = Record<Locale, string>;
@@ -23,9 +22,6 @@ export type Cuisine = keyof typeof cuisineNames;
 
 export const cities = Object.keys(cityNames) as [City, ...City[]];
 export const cuisines = Object.keys(cuisineNames) as [Cuisine, ...Cuisine[]];
-
-export const citySchema = z.enum(cities);
-export const cuisineSchema = z.enum(cuisines);
 
 /** City and cuisine pages with fewer restaurants are not published. */
 export const minRestaurantsPerPage = 3;

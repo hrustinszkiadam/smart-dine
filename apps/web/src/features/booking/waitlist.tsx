@@ -9,7 +9,7 @@ import { Notice } from '@/components/ui/notice';
 import { Select } from '@/components/ui/select';
 import { answerOf, api, ApiError, ensureUser } from '@/lib/api/browser';
 import { joinWaitlist } from '@/lib/api/generated';
-import { DetailsForm } from './details-form';
+import { DetailsForm } from './lazy-details-form';
 import type { GuestDetails } from './types';
 
 interface WaitlistProps {

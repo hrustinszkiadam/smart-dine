@@ -23,9 +23,14 @@ export function MemberGate({
   const t = useTranslations('Manage.gate');
   const { slug } = useParams<{ slug: string }>();
   const signInTexts = useTranslations('SignIn');
-  const hasSignInFailed = useSearchParams().has('error');
+  const query = useSearchParams();
+  const hasSignInFailed = query.has('error');
   const pathname = usePathname();
   const me = useQuery({ queryKey: ['me'], queryFn: getCurrentUser });
+
+  const kept = new URLSearchParams(query);
+  kept.delete('error');
+  const returnTo = kept.size > 0 ? `${pathname}?${kept}` : pathname;
 
   if (me.isPending) return <StaffLoading />;
   if (!me.data) {
@@ -48,7 +53,7 @@ export function MemberGate({
           {signInTexts('failed')}
         </Notice>
       )}
-      <SignIn providers={providers} returnTo={pathname} />
+      <SignIn providers={providers} returnTo={returnTo} />
     </GateMessage>
   );
 }

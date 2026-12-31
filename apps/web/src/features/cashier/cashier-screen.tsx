@@ -5,8 +5,10 @@ import { ArrowLeft } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { contentId } from '@/components/site/skip-link';
 import { Button } from '@/components/ui/button';
 import { StatusTag } from '@/components/ui/status-tag';
+import { useForgetClosedBills } from '@/features/floor/use-forget-closed-bills';
 import { minutesSince } from '@/features/floor/floor-state';
 import { Bill, isUnused, PaymentButtons } from '@/features/orders/bill';
 import { BillTotal } from '@/features/orders/bill-total';
@@ -62,6 +64,7 @@ function Bills({
   const now = useNow();
   const [selectedId, setSelectedId] = useState<string>();
   const { timeZone } = floor.restaurant;
+  useForgetClosedBills(floor);
   const visits = inOrder(floor.visits);
   const selected = visits.find(({ tab }) => tab.id === selectedId);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -97,7 +100,11 @@ function Bills({
         timeZone={timeZone}
         outdatedSince={loadedAt}
       />
-      <main className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <main
+        id={contentId}
+        tabIndex={-1}
+        className="flex min-h-0 flex-1 flex-col outline-none md:flex-row"
+      >
         <h1 className="sr-only">{views('cashier')}</h1>
         <section
           aria-labelledby="bills"

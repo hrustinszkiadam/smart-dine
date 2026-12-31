@@ -77,7 +77,7 @@ export function TableDetails({
     <Button
       variant={variant}
       size={variant === 'primary' ? 'lg' : 'md'}
-      className={variant === 'primary' ? 'w-full px-4' : 'px-4'}
+      className={variant === 'primary' ? 'w-full px-4' : 'px-3'}
       isLoading={isBusy}
       onClick={(event: MouseEvent) => {
         if (event.timeStamp - pressedAt.current < REPEAT_GUARD_MS) return;
@@ -231,8 +231,10 @@ export function TableDetails({
         {button(t('actions.askBill'), () =>
           onAction({ type: 'askBill', tabId }),
         )}
-        {button(t('actions.orderMore'), onOrder, 'quiet')}
-        <TableCode tabId={tabId} label={table.label} />
+        <div className="flex flex-wrap justify-center">
+          {button(t('actions.orderMore'), onOrder, 'quiet')}
+          <TableCode tabId={tabId} label={table.label} />
+        </div>
       </>
     );
   };

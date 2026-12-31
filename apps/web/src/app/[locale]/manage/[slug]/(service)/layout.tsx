@@ -14,6 +14,7 @@ async function getStaffMessages() {
     Manage: messages.Manage,
     Orders: messages.Orders,
     SignIn: messages.SignIn,
+    Site: messages.Site,
     TableCode: messages.TableCode,
   };
 }

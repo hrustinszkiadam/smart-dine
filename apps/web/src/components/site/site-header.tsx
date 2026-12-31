@@ -51,7 +51,7 @@ export function SiteHeader({ links }: { links: SiteHeaderLinks }) {
       <div className={cn(sitePage, 'flex items-center gap-x-2 sm:gap-x-6')}>
         <Link
           href={links.home}
-          className="mr-auto inline-flex min-h-16 items-center rounded-md sm:mr-4 lg:min-h-18"
+          className="mr-auto inline-flex min-h-16 items-center rounded-md md:mr-4 lg:min-h-18"
         >
           <Logo withWordmark />
         </Link>

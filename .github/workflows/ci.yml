@@ -129,6 +129,8 @@ jobs:
           for url in http://localhost:4000/api/health http://localhost:3000/restaurants; do
             curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors "$url"
           done
+          # The first runs after a start measure the runner waking up, so these don't count
+          pnpm --filter @smartdine/e2e exec lhci collect --url=http://localhost:3000/ --numberOfRuns=3
           pnpm --filter @smartdine/e2e lighthouse
       - uses: actions/upload-artifact@v7.0.2
         if: failure()

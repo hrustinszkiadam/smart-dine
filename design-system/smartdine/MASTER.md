@@ -95,6 +95,7 @@ One variable family, **Archivo**, through `next/font` with the `wdth` axis, subs
 - Every control has default, hover, focus, pressed, disabled, loading and, where it applies, error and selected states.
 - Focus: a 3 px `ink` ring with a 2 px offset, never removed. It is drawn inside menu items and stepper buttons. On the kitchen page background it is `accent`.
 - Loading keeps the button's width and its label. Skeletons have the shape of the real layout.
+- A chart or list without data says so in one sentence, never with empty axes or zeros.
 - Errors sit under the field, start with an icon, and say what to do next.
 - Icons: Lucide, 20 px, 1.75 stroke. An icon alone needs an accessible name.
 

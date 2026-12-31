@@ -497,7 +497,8 @@
         "rateLimited": "Too many attempts. Wait a moment, then try again.",
         "failed": "That didn’t work. Check your connection and try again."
       }
-    }
+    },
+    "sheet": "Show the choices"
   },
   "Restaurants": {
     "price": {

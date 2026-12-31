@@ -93,7 +93,9 @@ function Terms({ terms }: { terms: { name: string; text: string }[] }) {
     <dl className="flex flex-col gap-3">
       {terms.map(({ name, text }) => (
         <div key={name}>
-          <dt className="font-semibold">{name}</dt>
+          <dt translate="no" className="font-semibold">
+            {name}
+          </dt>
           <dd>{text}</dd>
         </div>
       ))}

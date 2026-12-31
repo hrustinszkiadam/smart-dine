@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { isProduction } from '@/lib/deployment';
+import { themeColor } from '@/lib/theme/theme-color';
 import { ThemeSync } from '@/lib/theme/theme-sync';
 import { themeScript } from '@/lib/theme/theme';
 import { archivo } from '../fonts';
@@ -17,13 +18,7 @@ async function getClientMessages() {
   return { Error, FloorPlan, OpenState, Preferences, Site };
 }
 
-/** `--bg` of each theme. The theme switch updates it. */
-export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f6fc' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d1530' },
-  ],
-};
+export const viewport: Viewport = { themeColor };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

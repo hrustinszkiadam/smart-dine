@@ -96,6 +96,9 @@ export function PlanEditor({
   const isBusy = saving.isPending || saving.isSuccess || restarting.isPending;
   const isLocked = !hasChanges || wrong.size > 0 || saving.isSuccess;
 
+  const labelProblem = (labels: string) =>
+    labels ? t('labelTwice', { labels }) : t('labelMissing');
+
   const update = (table: FloorTable) => {
     const old = tables.find(({ id }) => id === table.id);
     if (old === table) return;
@@ -222,9 +225,7 @@ export function PlanEditor({
       )}
       {wrong.size > 0 && (
         <Notice tone="danger" role="alert">
-          {wrong.has('')
-            ? t('labelMissing')
-            : t('labelTwice', { labels: [...wrong].join(', ') })}
+          {labelProblem(wrong.has('') ? '' : [...wrong].join(', '))}
         </Notice>
       )}
       <div
@@ -273,23 +274,30 @@ export function PlanEditor({
               key={selected.id}
               room={room}
               table={selected}
+              labelError={
+                wrong.has(selected.label.trim())
+                  ? labelProblem(selected.label.trim())
+                  : undefined
+              }
               onChange={update}
               onRemove={() => remove(selected.id)}
             />
           ) : (
             <p className="text-on-bg-muted">{t('choose')}</p>
           )}
-          {crowded.size > 0 && (
-            <Notice tone="warning">
-              {t('crowded', {
-                count: crowded.size,
-                labels: shown
-                  .filter(({ id }) => crowded.has(id))
-                  .map(({ label }) => label)
-                  .join(', '),
-              })}
-            </Notice>
-          )}
+          <output className="empty:absolute">
+            {crowded.size > 0 && (
+              <Notice tone="warning">
+                {t('crowded', {
+                  count: crowded.size,
+                  labels: shown
+                    .filter(({ id }) => crowded.has(id))
+                    .map(({ label }) => label)
+                    .join(', '),
+                })}
+              </Notice>
+            )}
+          </output>
           <p className="type-small text-on-bg-muted">{t('keys')}</p>
         </div>
       </div>

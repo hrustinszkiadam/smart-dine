@@ -119,7 +119,7 @@ function MenuEditor({
                 id={category.id}
                 tabIndex={-1}
                 lang={lang}
-                className="mr-auto type-title"
+                className="mr-auto min-w-0 type-title wrap-anywhere"
               >
                 {text}
               </h2>
@@ -199,7 +199,7 @@ function ItemRow({
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-x-4 sm:flex-row sm:items-center">
         <div className="min-w-0 sm:flex-1">
-          <h3 lang={lang} className="font-semibold">
+          <h3 lang={lang} className="font-semibold wrap-anywhere">
             {text}
           </h3>
           {!item.isAvailable && (

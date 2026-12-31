@@ -27,3 +27,17 @@ test('shows live data that the web server got from the API', async ({
   ).toBeVisible();
   await expect(page.getByText('Füstös Kanál, Budapest')).toBeVisible();
 });
+
+test('the first Tab stop jumps over the navigation', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'Safari skips links by default');
+  await page.goto('/restaurants');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to the content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#content')).toBeFocused();
+});

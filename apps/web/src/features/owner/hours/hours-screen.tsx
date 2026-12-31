@@ -72,12 +72,12 @@ function WeekEditor({ restaurant }: { restaurant: Restaurant }) {
           return (
             <fieldset
               key={weekday}
-              className="grid gap-x-4 gap-y-2 py-3 sm:grid-cols-[8rem_1fr_auto]"
+              className="grid gap-x-4 gap-y-2 py-3 max-sm:grid-cols-[1fr_auto] sm:grid-cols-[8rem_1fr_auto]"
             >
               <legend className="float-left pt-3 font-semibold first-letter:uppercase">
                 {day}
               </legend>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 max-sm:order-last max-sm:col-span-2">
                 {own.length === 0 && (
                   <p className="py-3 text-on-bg-muted">{t('closed')}</p>
                 )}

@@ -187,6 +187,13 @@ The plan has a `/demo` page that gives every visitor a private restaurant for a 
 - The indexes that were there are enough. Covering indexes for the revenue query were measured and made no difference.
 - A day is the restaurant's calendar day on which the guests sat down. Deposits kept from no-shows are not part of the revenue.
 
+## Motion
+
+- There is no animation library. One small spring covers the floor plan, the booking sheet and the table editor, and the browser does the rest. Public pages already load more JavaScript than planned.
+- The kitchen's movements are added to each other by the browser (`composite: 'add'`), so a ticket that has to move again on its way doesn't jump.
+- The photo grows into the restaurant's page only when a link is followed. The browser's back button shows the list at once.
+- With the processor slowed down six times, zooming, throwing the plan and pulling the sheet dropped no frames in Chromium.
+
 ## Logs
 
 The deployed API writes one line of JSON per request with the route, the status and the time it took, never the address itself, a name or a token. There are no traces, because Vercel's need a paid plan or another service.

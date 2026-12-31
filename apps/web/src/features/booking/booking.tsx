@@ -27,7 +27,7 @@ import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/money';
 import { alternativesTo } from './alternatives';
 import { Confirmation } from './confirmation';
-import { DetailsForm } from './details-form';
+import { DetailsForm, loadDetailsForm } from './lazy-details-form';
 import { tablePlace } from './table-place';
 import { TableTakenNotice } from './table-taken-notice';
 import {
@@ -121,6 +121,10 @@ function BookingSteps({
     setLowered(false);
   }
   const sheet = useSheet(isLowered, setLowered);
+
+  useEffect(() => {
+    if (shownStep !== 'party') void loadDetailsForm();
+  }, [shownStep]);
 
   const heading = useRef<HTMLHeadingElement>(null);
   const focusedStep = useRef(shownStep);

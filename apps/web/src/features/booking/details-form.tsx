@@ -57,6 +57,7 @@ export function DetailsForm({
             type={type}
             autoComplete={autoComplete}
             maxLength={maxLength}
+            spellCheck={false}
             required
             value={value[name]}
             onChange={(event) =>

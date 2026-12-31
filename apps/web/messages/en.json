@@ -280,7 +280,8 @@
       "wrong": "That PIN isn’t right. Try again.",
       "tooMany": "Too many wrong PINs. Try again in 10 minutes.",
       "failed": "The PIN couldn’t be checked. Check the connection and try again.",
-      "lockFailed": "The server couldn’t be told that this device is locked, so reloading the page would open it again. Enter your PIN, then lock it again."
+      "lockFailed": "The server couldn’t be told that this device is locked, so reloading the page would open it again. Enter your PIN, then lock it again.",
+      "checking": "Checking…"
     },
     "gate": {
       "loading": "Loading…",
@@ -300,7 +301,8 @@
       "alreadyPaid": "The guests have just paid on their phone."
     },
     "connecting": "Connecting…",
-    "settings": "Restaurant settings"
+    "settings": "Restaurant settings",
+    "leaveOrder": "An order isn’t sent yet. Leave without it?"
   },
   "Floor": {
     "title": "Floor",
@@ -467,7 +469,7 @@
     },
     "pageTitle": "Reserve a table at {name}",
     "times": {
-      "loading": "Looking for free times",
+      "loading": "Looking for free times…",
       "failed": "The free times couldn’t be loaded.",
       "retry": "Try again",
       "none": "There is no free table on this day. Try another day or a smaller party."
@@ -734,7 +736,7 @@
   },
   "MyReservations": {
     "title": "My reservations",
-    "loading": "Loading your reservations",
+    "loading": "Loading your reservations…",
     "failed": "Your reservations couldn’t be loaded.",
     "retry": "Try again",
     "none": "There are no reservations in this browser yet. You don’t need an account to reserve a table.",
@@ -799,7 +801,10 @@
       "see": "See the table",
       "leave": "Leave the waitlist",
       "leaveLabel": "Leave the waitlist at {name}",
-      "failed": "That didn’t work. Try again in a minute."
+      "failed": "That didn’t work. Try again in a minute.",
+      "leaveTitle": "Leave the waitlist?",
+      "leaveText": "You lose your place. We won’t email you about a free table anymore.",
+      "stay": "Stay on it"
     }
   },
   "Cashier": {
@@ -986,7 +991,11 @@
       "address": "Address"
     },
     "accept": "Reserve this table",
-    "decline": "I don’t need it",
+    "decline": {
+      "open": "I don’t need it",
+      "title": "Give this table up?",
+      "confirm": "Give it up"
+    },
     "pay": "Pay the {amount} deposit",
     "cancel": {
       "open": "Cancel the reservation",
@@ -1098,7 +1107,10 @@
       "reason": "Reason",
       "close": "Add this day",
       "reopen": "Open on {day} after all",
-      "closureAdded": "{count, plural, =0 {Added. Nobody has a reservation that day.} one {Added. # reservation on that day stays, so call the guest.} other {Added. # reservations on that day stay, so call the guests.}}"
+      "closureAdded": "{count, plural, =0 {Added. Nobody has a reservation that day.} one {Added. # reservation on that day stays, so call the guest.} other {Added. # reservations on that day stay, so call the guests.}}",
+      "reopenTitle": "Open on this day after all?",
+      "reopenText": "Guests can reserve again: {day}.",
+      "reopenConfirm": "Open on this day"
     },
     "staff": {
       "title": "Staff",

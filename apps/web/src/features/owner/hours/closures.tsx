@@ -7,11 +7,12 @@ import { X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type SubmitEvent, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Field, Input } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api/browser';
 import { addClosure, removeClosure } from '@/lib/api/generated';
-import { useOwnerChange } from '../owner-data';
+import { ownerProblem, useOwnerChange } from '../owner-data';
 import {
   draftOf,
   focusFirstError,
@@ -25,6 +26,7 @@ import {
 export function Closures({ restaurant }: { restaurant: Restaurant }) {
   const t = useTranslations('Owner.hours');
   const common = useTranslations('Owner');
+  const problems = useTranslations('Owner.problems');
   const format = useFormatter();
   const locale = useLocale();
   const { closures, defaultLocale: mainLocale, timeZone } = restaurant;
@@ -81,7 +83,7 @@ export function Closures({ restaurant }: { restaurant: Restaurant }) {
                 key={closure.date}
                 className="flex items-center justify-between gap-4 py-2"
               >
-                <div>
+                <div className="min-w-0 wrap-anywhere">
                   <span className="first-letter:uppercase">{day}</span>
                   {why && (
                     <p
@@ -92,23 +94,25 @@ export function Closures({ restaurant }: { restaurant: Restaurant }) {
                     </p>
                   )}
                 </div>
-                <IconButton
-                  label={t('reopen', { day })}
-                  onClick={() => {
-                    if (removing.isPending) return;
-                    removing.mutate(closure.date, {
-                      onSuccess: () => focusSoon('closures'),
-                    });
-                  }}
-                >
-                  <X aria-hidden size={20} strokeWidth={1.75} />
-                </IconButton>
+                <ConfirmDialog
+                  trigger={
+                    <IconButton label={t('reopen', { day })}>
+                      <X aria-hidden size={20} strokeWidth={1.75} />
+                    </IconButton>
+                  }
+                  title={t('reopenTitle')}
+                  description={t('reopenText', { day })}
+                  confirmLabel={t('reopenConfirm')}
+                  keepLabel={common('keep')}
+                  failedText={(error) => problems(ownerProblem(error))}
+                  onConfirm={() => removing.mutateAsync(closure.date)}
+                  onDone={() => focusSoon('closures')}
+                />
               </li>
             );
           })}
         </ul>
       )}
-      <Problem error={removing.error} />
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <Field
           label={t('date')}

@@ -197,12 +197,7 @@ function Offer({
     },
     onSettled: reload,
   });
-  const declining = useMutation({
-    networkMode: 'always',
-    mutationFn: () => answerOf(cancelLinkedReservation(request)),
-    onSettled: reload,
-  });
-  const error = accepting.error ?? declining.error;
+  const { error } = accepting;
 
   return (
     <>
@@ -226,14 +221,20 @@ function Offer({
             ? t('pay', { amount: formatMoney(deposit.amount, locale) })
             : t('accept')}
         </Button>
-        <Button
-          size="lg"
-          variant="secondary"
-          isLoading={declining.isPending}
-          onClick={() => declining.mutate()}
-        >
-          {t('decline')}
-        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button size="lg" variant="secondary">
+              {t('decline.open')}
+            </Button>
+          }
+          title={t('decline.title')}
+          description={t('cancel.text')}
+          confirmLabel={t('decline.confirm')}
+          keepLabel={t('cancel.keep')}
+          failedText={t('problem.failed')}
+          onConfirm={() => answerOf(cancelLinkedReservation(request))}
+          onDone={reload}
+        />
       </div>
     </>
   );

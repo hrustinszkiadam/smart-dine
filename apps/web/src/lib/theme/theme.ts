@@ -12,17 +12,24 @@ export function readTheme(cookies: string): Theme {
   return themes.find((theme) => theme === value) ?? 'system';
 }
 
+/** The first tag wins. The page's own ones are replaced at every navigation. */
+function themeColorTag() {
+  const own = document.querySelector<HTMLMetaElement>('#theme-color');
+  if (own) return own;
+  const tag = document.createElement('meta');
+  tag.id = 'theme-color';
+  tag.name = 'theme-color';
+  document.head.prepend(tag);
+  return tag;
+}
+
 export function applyTheme() {
   const chosen = readTheme(document.cookie);
   const device = matchMedia(darkDevice).matches ? 'dark' : 'light';
   document.documentElement.dataset.theme =
     chosen === 'system' ? device : chosen;
   const { backgroundColor } = getComputedStyle(document.documentElement);
-  for (const meta of document.querySelectorAll<HTMLMetaElement>(
-    'meta[name="theme-color"]',
-  )) {
-    meta.content = backgroundColor;
-  }
+  themeColorTag().content = backgroundColor;
   dispatchEvent(new Event(changeEvent));
 }
 

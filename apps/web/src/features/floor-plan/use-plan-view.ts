@@ -111,6 +111,14 @@ export function usePlanView(bounds: Box, align?: 'top') {
     [aim, rest, show, spring],
   );
 
+  /** Stops a moving plan where it is, for something on it that is about to be dragged. */
+  const halt = useCallback(() => {
+    if (!latest.current.isMoving) return;
+    spring.stop();
+    aim(latest.current.view);
+    rest();
+  }, [aim, rest, spring]);
+
   const zoom = useCallback(
     (factor: number, anchor?: Point) => {
       const { goal: from, screen: size, limits: range } = latest.current;
@@ -303,6 +311,7 @@ export function usePlanView(bounds: Box, align?: 'top') {
     ready: measured !== undefined,
     zoomed: goal.scale > fitted.scale * 1.001,
     atMax: goal.scale >= limits.max * 0.999,
+    halt,
     zoom,
     fit,
     reveal,

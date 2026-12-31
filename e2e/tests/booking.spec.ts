@@ -22,6 +22,8 @@ const bookingPage = '/r/rozsdas-bogracs/book';
 const booked = { name: 'Your table is reserved' };
 
 test('finds a restaurant, books a table and cancels it', async ({ page }) => {
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
   await page.goto('/restaurants');
   await page.getByRole('link', { name: 'Rozsdás Bogrács' }).click();
   await page.getByRole('link', { name: 'Reserve a table' }).click();
@@ -37,11 +39,17 @@ test('finds a restaurant, books a table and cancels it', async ({ page }) => {
   await expect(page.getByRole('heading', booked)).toBeFocused();
   await expect(page.getByText(guest.name)).toBeVisible();
 
-  await page
+  const toReservations = page
     .getByRole('link', { name: 'See my reservations' })
-    .filter({ visible: true })
-    .click();
-  await page.getByRole('button', { name: /^Cancel: Rozsdás Bogrács/ }).click();
+    .filter({ visible: true });
+  const cancel = page.getByRole('button', { name: /^Cancel: Rozsdás Bogrács/ });
+  await toReservations.click();
+  await expect(cancel).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', booked)).toBeVisible();
+  expect(errors).toEqual([]);
+  await toReservations.click();
+  await cancel.click();
   await page.getByRole('button', { name: 'Cancel the reservation' }).click();
   await expect(
     page.getByText('You have no upcoming reservations.'),

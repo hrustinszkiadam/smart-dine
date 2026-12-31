@@ -5,6 +5,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { NotFoundPage } from '@/components/site/not-found-page';
 import { routing } from '@/i18n/routing';
 import { themeColor } from '@/lib/theme/theme-color';
+import { ThemeSync } from '@/lib/theme/theme-sync';
 import { themeScript } from '@/lib/theme/theme';
 import { archivo } from './fonts';
 import './globals.css';
@@ -37,6 +38,7 @@ export default async function GlobalNotFound() {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <ThemeSync />
         <NotFoundPage
           locale={locale}
           messages={{ NotFound, Preferences, Site }}

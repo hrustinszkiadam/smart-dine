@@ -20,6 +20,9 @@ describe('readTheme', () => {
 // oxlint-disable-next-line no-eval -- the script is a string that browsers run as is
 const runScript = () => (0, eval)(themeScript);
 
+const color = () =>
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
 describe('the theme on the page', () => {
   const { dataset } = document.documentElement;
   const device = Object.assign(new EventTarget(), { matches: false });
@@ -53,6 +56,17 @@ describe('the theme on the page', () => {
       expect(dataset.theme).toBe(theme);
     },
   );
+
+  it('colors the browser bar before the tags that the page brings along', () => {
+    applyTheme();
+    const own = color();
+    document.head.append(
+      Object.assign(document.createElement('meta'), { name: 'theme-color' }),
+    );
+    applyTheme();
+    expect(color()).toBe(own);
+    expect(document.querySelectorAll('#theme-color')).toHaveLength(1);
+  });
 
   it('follows the device until the visitor chooses a theme', () => {
     // Also without the script, which React doesn't run on a page that only the browser renders

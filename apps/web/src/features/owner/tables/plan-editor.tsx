@@ -19,6 +19,7 @@ import {
 import { api, ApiError } from '@/lib/api/browser';
 import { changeFloorPlan } from '@/lib/api/generated';
 import { cn } from '@/lib/cn';
+import { useSpring } from '@/lib/spring';
 import { useOwnerChange } from '../owner-data';
 import { Problem } from '../parts';
 import { useLeaveWarning } from '../use-leave-warning';
@@ -59,6 +60,9 @@ export function PlanEditor({
   const [selectedId, setSelectedId] = useState<string>();
   /** The table under the finger. It becomes a step in the history when it is let go. */
   const [dragged, setDragged] = useState<FloorTable>();
+  /** How far a table is drawn from its place on the grid: under the finger, or on its way back. */
+  const [offset, setOffset] = useState<Point & { id: string }>();
+  const settling = useSpring();
   const [wasSaved, setWasSaved] = useState(false);
   const nextId = useRef(0);
   const undoButton = useRef<HTMLButtonElement>(null);
@@ -234,10 +238,27 @@ export function PlanEditor({
           crowded={crowded}
           onSelect={setSelectedId}
           onKeyDown={onKeyDown}
-          onDrag={(table, place) =>
-            setDragged(placeTable(room, dragged ?? table, place))
-          }
+          offset={offset}
+          onGrab={() => settling.stop()}
+          onDrag={(table, place) => {
+            const next = placeTable(room, dragged ?? table, place);
+            setDragged(next);
+            setOffset({
+              id: next.id,
+              x: place.x - next.x,
+              y: place.y - next.y,
+            });
+          }}
           onDrop={() => {
+            if (offset) {
+              settling.glide({
+                from: [offset.x, offset.y],
+                to: [0, 0],
+                response: 0.25,
+                onFrame: ([x, y]) => setOffset({ ...offset, x: x!, y: y! }),
+                onRest: () => setOffset(undefined),
+              });
+            }
             if (dragged) {
               const before = tables.find(({ id }) => id === dragged.id);
               if (before?.x !== dragged.x || before.y !== dragged.y)
@@ -289,8 +310,10 @@ interface EditablePlanProps {
   tables: FloorTable[];
   selectedId?: string;
   crowded: Set<string>;
+  offset?: Point & { id: string };
   onSelect: (id: string) => void;
   onKeyDown: (event: React.KeyboardEvent, table: FloorTable) => void;
+  onGrab: () => void;
   onDrag: (table: FloorTable, place: Point) => void;
   onDrop: () => void;
 }
@@ -300,8 +323,10 @@ function EditablePlan({
   tables,
   selectedId,
   crowded,
+  offset,
   onSelect,
   onKeyDown,
+  onGrab,
   onDrag,
   onDrop,
 }: EditablePlanProps) {
@@ -309,7 +334,7 @@ function EditablePlan({
   const edit = useTranslations('Owner.tables');
   const bounds = useMemo(() => boundsOf(room.outline, 12), [room]);
   const plan = usePlanView(bounds, 'top');
-  const { scale, x, y } = plan.view;
+  const { scale, goal } = plan;
   /** Where in the table it was grabbed, so that it doesn't jump. */
   const grip = useRef<{ from: Point; isDragging: boolean }>(undefined);
 
@@ -322,9 +347,10 @@ function EditablePlan({
 
   const pointOf = (event: React.PointerEvent) => {
     const box = plan.ref.current!.getBoundingClientRect();
+    const view = plan.current();
     return {
-      x: (event.clientX - box.left - x) / scale,
-      y: (event.clientY - box.top - y) / scale,
+      x: (event.clientX - box.left - view.x) / view.scale,
+      y: (event.clientY - box.top - view.y) / view.scale,
     };
   };
   const drop = () => {
@@ -348,7 +374,7 @@ function EditablePlan({
           height="100%"
           className={cn('absolute inset-0 block', !plan.ready && 'invisible')}
         >
-          <g transform={`translate(${x} ${y}) scale(${scale})`}>
+          <g ref={plan.layer} transform={plan.transform}>
             <RoomDrawing
               room={room}
               scale={scale}
@@ -358,6 +384,11 @@ function EditablePlan({
               <g
                 key={table.id}
                 data-table={table.id}
+                transform={
+                  offset?.id === table.id
+                    ? `translate(${offset.x} ${offset.y})`
+                    : undefined
+                }
                 // SVG has no button element
                 // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
                 role="button"
@@ -379,9 +410,14 @@ function EditablePlan({
                   // Otherwise the plan would move along
                   event.stopPropagation();
                   onSelect(table.id);
+                  onGrab();
                   const point = pointOf(event);
+                  const drawn = offset?.id === table.id ? offset : undefined;
                   grip.current = {
-                    from: { x: point.x - table.x, y: point.y - table.y },
+                    from: {
+                      x: point.x - table.x - (drawn?.x ?? 0),
+                      y: point.y - table.y - (drawn?.y ?? 0),
+                    },
                     isDragging: false,
                   };
                   event.currentTarget.setPointerCapture(event.pointerId);
@@ -435,8 +471,8 @@ function EditablePlan({
             plan.zoom(
               1.4,
               selected && {
-                x: selected.x * scale + x,
-                y: selected.y * scale + y,
+                x: selected.x * goal.scale + goal.x,
+                y: selected.y * goal.scale + goal.y,
               },
             );
           }}

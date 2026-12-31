@@ -97,6 +97,9 @@ test('an owner adds a table with the keyboard and drags it', async ({
   await page.mouse.move(middle[0] + 3, middle[1] + 3);
   expect(await readPosition()).toEqual([x! + 10, y! + 50]);
   await page.mouse.move(middle[0] + 30, middle[1], { steps: 5 });
+  // Under the finger to the pixel, not on the grid
+  const held = (await table.boundingBox())!;
+  expect(held.x - box.x).toBeCloseTo(30, 0);
   await page.mouse.up();
   const [movedX, movedY] = await readPosition();
   expect(movedX).toBeGreaterThan(x! + 10);

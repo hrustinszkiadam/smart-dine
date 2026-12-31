@@ -43,8 +43,8 @@ export function ReservationCard({
   const canCancel = status === 'confirmed' && start > now;
 
   return (
-    <article className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center">
-      <div className="relative hidden aspect-square w-24 shrink-0 overflow-hidden rounded-md bg-sunken sm:block">
+    <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 py-5 sm:flex sm:items-center">
+      <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-sunken sm:size-24">
         <Image
           src={restaurant.photo.src}
           alt=""
@@ -82,7 +82,7 @@ export function ReservationCard({
           trigger={
             <Button
               variant="secondary"
-              className="self-start sm:self-center"
+              className="col-start-2 justify-self-start"
               aria-label={t('cancel.label', { name: restaurant.name, day })}
             >
               {t('cancel.open')}

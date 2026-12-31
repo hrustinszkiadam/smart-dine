@@ -24,9 +24,9 @@ export function Account({
   return (
     <section
       aria-labelledby="account"
-      className="flex flex-col items-start gap-4 border-t border-line pt-8"
+      className="flex flex-col items-start gap-4"
     >
-      <h2 id="account" className="type-title">
+      <h2 id="account" className="type-heading">
         {t('title')}
       </h2>
       <p className="max-w-[55ch] wrap-anywhere">

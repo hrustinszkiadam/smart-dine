@@ -85,7 +85,7 @@ export function RestaurantHeader({
             <Link href={`/r/${slug}/book`}>{t('reserve')}</Link>
           </Button>
           <Button asChild variant="secondary">
-            <a href="#menu">{t('seeMenu')}</a>
+            <Link href="#menu">{t('seeMenu')}</Link>
           </Button>
         </div>
       </div>

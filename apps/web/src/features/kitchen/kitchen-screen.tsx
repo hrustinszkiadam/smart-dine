@@ -4,6 +4,7 @@ import type { Kitchen, KitchenTicket } from '@smartdine/contracts';
 import { CirclePause, TriangleAlert, Undo2, WifiOff } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { contentId } from '@/components/site/skip-link';
 import { Button } from '@/components/ui/button';
 import { useStaff } from '@/features/staff/staff-context';
 import { LoadingFailed, StaffLoading } from '@/features/staff/member-gate';
@@ -276,7 +277,9 @@ function KitchenDisplay({
 
       <main
         ref={main}
-        className="relative col-span-2 row-start-3 flex min-h-0 flex-1 flex-col"
+        id={contentId}
+        tabIndex={-1}
+        className="relative col-span-2 row-start-3 flex min-h-0 flex-1 flex-col outline-none"
       >
         {shown.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">

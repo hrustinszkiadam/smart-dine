@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { contentId, SkipLink } from '@/components/site/skip-link';
 import { Logo } from '@/components/ui/logo';
 import { Notice } from '@/components/ui/notice';
 import { sitePage } from '@/components/site/styles';
@@ -114,6 +115,7 @@ function OwnerFrame({
         setHasUnsaved,
       }}
     >
+      <SkipLink />
       {/* The links in it work with a keyboard, which clicks them too */}
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
       <header
@@ -160,7 +162,11 @@ function OwnerFrame({
           ))}
         </nav>
       </header>
-      <main className={cn(sitePage, 'py-6 md:py-10')}>
+      <main
+        id={contentId}
+        tabIndex={-1}
+        className={cn(sitePage, 'py-6 outline-none md:py-10')}
+      >
         {isPageOld && (
           <Notice tone="warning" role="alert" className="mb-6">
             {t('oldPage')}

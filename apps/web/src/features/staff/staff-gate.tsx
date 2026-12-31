@@ -3,6 +3,7 @@
 import type { Employee, Kiosk } from '@smartdine/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useRef, useState } from 'react';
+import { SkipLink } from '@/components/site/skip-link';
 import { usePathname } from '@/i18n/navigation';
 import { answerOf, api, ApiError } from '@/lib/api/browser';
 import { getKiosk, lockKiosk, unlockKiosk } from '@/lib/api/generated';
@@ -149,6 +150,7 @@ function OpenKiosk({
         ...live,
       }}
     >
+      <SkipLink />
       {children}
     </StaffContext>
   );

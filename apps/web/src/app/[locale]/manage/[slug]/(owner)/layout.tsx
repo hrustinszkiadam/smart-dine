@@ -12,6 +12,7 @@ async function getOwnerMessages() {
     Manage: messages.Manage,
     Owner: messages.Owner,
     SignIn: messages.SignIn,
+    Site: messages.Site,
   };
 }
 

@@ -40,4 +40,16 @@ test('the first Tab stop jumps over the navigation', async ({
   await expect(skip).toBeInViewport();
   await page.keyboard.press('Enter');
   await expect(page.locator('#content')).toBeFocused();
+
+  // The jump must not leave an address behind that the router can't return to
+  await page.getByRole('link', { name: 'Füstös Kanál' }).first().click();
+  await page.getByRole('link', { name: 'See the menu' }).click();
+  await expect(page).toHaveURL(/#menu$/);
+  await page.getByRole('link', { name: 'Restaurants' }).first().click();
+  await expect(page).toHaveURL(/\/restaurants$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#menu$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Füstös Kanál',
+  );
 });

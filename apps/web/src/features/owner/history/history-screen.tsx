@@ -155,6 +155,7 @@ function Entry({
         {format.dateTime(new Date(createdAt), {
           dateStyle: 'medium',
           timeStyle: 'short',
+          hourCycle: 'h23',
           timeZone,
         })}
       </time>

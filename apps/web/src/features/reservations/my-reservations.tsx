@@ -57,50 +57,52 @@ export function MyReservations() {
       )}
       {user ? (
         <>
-          {memberships.length > 0 && (
+          <WaitlistSection />
+          <ReservationList when="upcoming" />
+          {(memberships.length > 0 || isAdmin) && (
             <section aria-labelledby="work" className="flex flex-col gap-4">
               <h2 id="work" className="type-heading">
                 {t('work.title')}
               </h2>
-              <ul className="divide-y divide-line border-y border-line">
-                {memberships.map(({ restaurantId, slug, name, role }) => (
-                  <li
-                    key={restaurantId}
-                    className="flex flex-wrap items-center gap-3 py-3"
-                  >
-                    <span className="flex-1 basis-full type-title sm:basis-0">
-                      {name}
-                    </span>
-                    {role === 'owner' && (
-                      <Button asChild variant="quiet">
+              {memberships.length > 0 && (
+                <ul className="divide-y divide-line border-y border-line">
+                  {memberships.map(({ restaurantId, slug, name, role }) => (
+                    <li
+                      key={restaurantId}
+                      className="flex flex-wrap items-center gap-3 py-3"
+                    >
+                      <span className="flex-1 basis-full type-title sm:basis-0">
+                        {name}
+                      </span>
+                      {role === 'owner' && (
+                        <Button asChild variant="secondary">
+                          <Link
+                            href={`/manage/${slug}/menu`}
+                            aria-label={t('work.manageName', { name })}
+                          >
+                            {t('work.manage')}
+                          </Link>
+                        </Button>
+                      )}
+                      <Button asChild variant="secondary">
                         <Link
-                          href={`/manage/${slug}/menu`}
-                          aria-label={t('work.manageName', { name })}
+                          href={`/manage/${slug}/floor`}
+                          aria-label={t('work.open', { name })}
                         >
-                          {t('work.manage')}
+                          {t('work.floor')}
                         </Link>
                       </Button>
-                    )}
-                    <Button asChild variant="secondary">
-                      <Link
-                        href={`/manage/${slug}/floor`}
-                        aria-label={t('work.open', { name })}
-                      >
-                        {t('work.floor')}
-                      </Link>
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {isAdmin && (
+                <Button asChild variant="secondary" className="self-start">
+                  <Link href="/admin">{t('work.admin')}</Link>
+                </Button>
+              )}
             </section>
           )}
-          {isAdmin && (
-            <Button asChild variant="secondary" className="self-start">
-              <Link href="/admin">{t('work.admin')}</Link>
-            </Button>
-          )}
-          <WaitlistSection />
-          <ReservationList when="upcoming" />
           <ReservationList when="past" />
           <Account user={user} providers={providers} />
         </>

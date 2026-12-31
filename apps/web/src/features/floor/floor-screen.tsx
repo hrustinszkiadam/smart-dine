@@ -8,10 +8,10 @@ import { Notice } from '@/components/ui/notice';
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/tabs';
 import { FloorPlan } from '@/features/floor-plan/floor-plan';
 import { TableList } from '@/features/floor-plan/table-list';
-import type { Attempt, DraftLine } from '@/features/orders/order-form';
 import { OrderPad } from '@/features/orders/order-pad';
 import { ManageBar } from '@/features/staff/manage-bar';
 import { LoadingFailed, StaffLoading } from '@/features/staff/member-gate';
+import { useStaff } from '@/features/staff/staff-context';
 import { useLockWhenIdle } from '@/features/staff/use-lock-when-idle';
 import {
   outdatedSince,
@@ -63,9 +63,7 @@ function OpenFloor({
   /** A sent order, by its bill. */
   const [done, setDone] = useState<{ tabId: string; round: number }>();
   const [orderingTabId, setOrderingTabId] = useState<string>();
-  // By bill, so that closing the order pad loses nothing
-  const [drafts, setDrafts] = useState<Record<string, DraftLine[]>>({});
-  const attemptsRef = useRef<Record<string, Attempt>>({});
+  const { drafts, setDrafts, attemptsRef } = useStaff();
   const root = useRef<HTMLDivElement>(null);
   const opener = useRef<{ source: Source; scrollY: number }>({
     source: 'plan',
@@ -124,18 +122,34 @@ function OpenFloor({
     return () => window.removeEventListener('keydown', listen);
   }, []);
 
-  const notice = action.isError ? (
-    <Notice tone="danger" role="alert">
-      {problems(serviceProblem(action.error))}
-    </Notice>
-  ) : (
-    done &&
-    done.tabId === tab?.id && (
-      <output className="block">
-        <Notice tone="success">{t('orderSent', { round: done.round })}</Notice>
+  const notice = (
+    <>
+      {action.isError && (
+        <Notice tone="danger" role="alert">
+          {problems(serviceProblem(action.error))}
+        </Notice>
+      )}
+      <output className="empty:absolute">
+        {!action.isError && done && done.tabId === tab?.id && (
+          <Notice tone="success">
+            {t('orderSent', { round: done.round })}
+          </Notice>
+        )}
       </output>
-    )
+    </>
   );
+
+  // Nobody can send an order for a bill that was closed on another device
+  const billIds = states.flatMap(({ visit }) => visit?.tab?.id ?? []);
+  const orphan = Object.keys(drafts).find((id) => !billIds.includes(id));
+  useEffect(() => {
+    if (!orphan) return;
+    setDrafts((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([id]) => id !== orphan),
+      ),
+    );
+  }, [orphan, setDrafts]);
 
   const filters = (
     <StatusFilters

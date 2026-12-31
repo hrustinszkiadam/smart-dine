@@ -2,10 +2,11 @@
 
 import type { Employee, Kiosk } from '@smartdine/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { answerOf, api, ApiError } from '@/lib/api/browser';
 import { getKiosk, lockKiosk, unlockKiosk } from '@/lib/api/generated';
+import { useUnloadWarning } from '@/lib/use-unload-warning';
 import {
   LoadingFailed,
   MemberGate,
@@ -13,7 +14,7 @@ import {
   StaffLoading,
 } from './member-gate';
 import { PinLock } from './pin-lock';
-import { type Staff, StaffContext } from './staff-context';
+import { type Drafts, type Staff, StaffContext } from './staff-context';
 import { useLive } from './use-live';
 
 /** Lets members of the restaurant in, once an employee has entered their PIN. */
@@ -40,6 +41,9 @@ function KioskGate({
   const queryClient = useQueryClient();
   const request = { client: api, path: { restaurantId } };
   const queryKey = ['kiosk', restaurantId];
+  const [drafts, setDrafts] = useState<Drafts>({});
+  const attemptsRef: Staff['attemptsRef'] = useRef({});
+  useUnloadWarning(Object.values(drafts).some(({ length }) => length > 0));
   const show = (kiosk: Kiosk) => queryClient.setQueryData(queryKey, kiosk);
 
   const ask: Staff['ask'] = async (answer) => {
@@ -100,6 +104,9 @@ function KioskGate({
       employee={employee}
       ask={ask}
       lock={lock}
+      drafts={drafts}
+      setDrafts={setDrafts}
+      attemptsRef={attemptsRef}
     >
       {children}
     </OpenKiosk>
@@ -114,7 +121,7 @@ function OpenKiosk({
   membership: Membership;
   employee: Employee;
   children: ReactNode;
-} & Pick<Staff, 'ask' | 'lock'>) {
+} & Pick<Staff, 'ask' | 'lock' | 'drafts' | 'setDrafts' | 'attemptsRef'>) {
   const queryClient = useQueryClient();
   const isKitchen = usePathname().endsWith('/kitchen');
   const live = useLive({

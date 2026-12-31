@@ -27,6 +27,9 @@ export function ManageBar({
   const format = useFormatter();
   const { slug, restaurantName, isOwner, employee, lock, connection, resume } =
     useStaff();
+  const hasDrafts = Object.values(useStaff().drafts).some(
+    ({ length }) => length > 0,
+  );
   const outdated = outdatedSince && {
     state: 'lost' as const,
     since: outdatedSince,
@@ -112,11 +115,21 @@ export function ManageBar({
       </Button>
 
       {isOwner && (
-        <Button asChild variant="quiet" className="size-12 shrink-0 p-0">
+        <Button
+          asChild
+          variant="quiet"
+          className="size-12 shrink-0 p-0 [a]:hover:bg-sunken"
+        >
           <Link
             href={`/manage/${slug}/menu`}
             aria-label={t('settings')}
             title={t('settings')}
+            // The settings are outside of what keeps the orders
+            onClick={(event) => {
+              if (hasDrafts && !window.confirm(t('leaveOrder'))) {
+                event.preventDefault();
+              }
+            }}
           >
             <Settings aria-hidden size={20} strokeWidth={1.75} />
           </Link>

@@ -86,6 +86,22 @@ Next.js's `opengraph-image` file would put `/en` in the address, which redirects
 
 The plan allows 150 KB compressed. Public pages load 231 to 322 KB, and React and the Next.js router alone take about 120 KB of it. The input checks (Zod) load only where a visitor fills in a form. Lighthouse CI warns about this size and fails on every other target from the plan.
 
+## Speed of the finished site
+
+Lighthouse on the live site on 2026-12-31, the median of five runs in both languages, for the home page, the restaurant list, a restaurant and the about page:
+
+|                               | Phone     | Desktop   |
+| ----------------------------- | --------- | --------- |
+| Performance                   | 99–100    | 100       |
+| Accessibility, practices, SEO | 100       | 100       |
+| Largest content               | 0.9–2.0 s | 0.3–0.5 s |
+| Layout shift                  | 0         | 0.001     |
+| Blocking time                 | 4–8 ms    | 0 ms      |
+
+- The JavaScript size is the only target that isn't reached, for the reason above.
+- The staff and owner screens score 100 for performance, accessibility and practices. They were measured on a local production build, because they need a signed-in account.
+- After some quiet minutes the database sleeps. The first answer with live data then takes about 4 seconds, and the ones after it 0.2.
+
 ## Sign-in
 
 - Better Auth is mounted directly, and only the five routes in `authRoutes` answer. The rest of its routes would be reachable without anyone having thought about them.

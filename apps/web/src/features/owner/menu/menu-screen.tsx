@@ -187,7 +187,7 @@ function ItemRow({
   const locale = useLocale();
   const { text, locale: lang } = translate(item.name, locale);
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+    <li className="flex items-center gap-x-4 py-3 max-sm:gap-x-2">
       {item.photo && (
         <Image
           src={item.photo.src}
@@ -197,16 +197,18 @@ function ItemRow({
           className="size-14 rounded-md object-cover"
         />
       )}
-      <div className="min-w-40 flex-1">
-        <h3 lang={lang} className="font-semibold">
-          {text}
-        </h3>
-        {!item.isAvailable && (
-          <p className="type-small text-on-bg-muted">{t('soldOut')}</p>
-        )}
+      <div className="flex min-w-0 flex-1 flex-col gap-x-4 sm:flex-row sm:items-center">
+        <div className="min-w-0 sm:flex-1">
+          <h3 lang={lang} className="font-semibold">
+            {text}
+          </h3>
+          {!item.isAvailable && (
+            <p className="type-small text-on-bg-muted">{t('soldOut')}</p>
+          )}
+        </div>
+        <span className="tabular-nums">{formatMoney(item.price, locale)}</span>
       </div>
-      <span className="tabular-nums">{formatMoney(item.price, locale)}</span>
-      <div className="flex max-sm:w-full max-sm:justify-end">
+      <div className="flex shrink-0">
         {moveButtons(item.id, text, moveItem)}
         <ItemDialog
           restaurant={restaurant}

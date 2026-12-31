@@ -333,7 +333,7 @@ function BookingSteps({
                   type="button"
                   aria-current={name === shownStep ? 'step' : undefined}
                   onClick={() => goTo(name)}
-                  className="min-h-11 rounded-md px-2 type-small text-on-bg-muted tabular-nums underline decoration-line underline-offset-4 aria-[current=step]:font-semibold aria-[current=step]:text-on-bg aria-[current=step]:decoration-current"
+                  className="min-h-11 rounded-md px-2 type-small text-on-bg-muted tabular-nums underline decoration-line underline-offset-4 hover:decoration-current aria-[current=step]:font-semibold aria-[current=step]:text-on-bg aria-[current=step]:decoration-current"
                 >
                   {summary[name]}
                 </button>

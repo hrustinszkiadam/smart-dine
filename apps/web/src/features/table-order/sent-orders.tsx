@@ -43,8 +43,8 @@ export function SentOrders({ tab }: { tab: Tab }) {
                 const text = translate(name, locale);
                 return (
                   <li key={id} className="flex gap-3 border-t border-line py-2">
-                    <span className="w-7 shrink-0 font-semibold">
-                      {quantity} ×
+                    <span className="min-w-7 shrink-0 font-semibold">
+                      {quantity}&nbsp;×
                     </span>
                     <span className="min-w-0 flex-1">
                       <span

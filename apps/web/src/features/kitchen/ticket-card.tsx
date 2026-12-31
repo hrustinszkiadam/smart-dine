@@ -129,7 +129,7 @@ export function TicketCard({
       </div>
       <button
         type="button"
-        className="absolute inset-0 rounded-md aria-disabled:cursor-default"
+        className="absolute inset-0 rounded-md transition-colors duration-200 not-aria-disabled:hover:bg-ink/5 aria-disabled:cursor-default"
         // Not the disabled attribute, which would drop the keyboard focus
         aria-disabled={isServed || undefined}
         aria-label={t(`advance.${ticket.status}`, {

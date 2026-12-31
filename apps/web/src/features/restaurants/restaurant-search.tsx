@@ -43,6 +43,7 @@ export function RestaurantSearch({
             <Input
               type="search"
               name="q"
+              autoComplete="off"
               defaultValue={filters.q}
               maxLength={maxSearchLength}
             />

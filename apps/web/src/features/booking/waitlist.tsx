@@ -70,12 +70,13 @@ export function Waitlist({
         onOpenChange={() => joining.reset()}
         title={t(joining.isSuccess ? 'joined.title' : 'title')}
         description={
-          joining.isSuccess
-            ? t('joined.text', { email: details.email })
-            : t('text', { count: partySize, day })
+          joining.isSuccess ? undefined : t('text', { count: partySize, day })
         }
         closeLabel={t('close')}
       >
+        <output className="empty:absolute">
+          {joining.isSuccess && t('joined.text', { email: details.email })}
+        </output>
         {!joining.isSuccess && (
           <>
             <div className="grid grid-cols-2 gap-3">

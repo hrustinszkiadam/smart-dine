@@ -27,11 +27,13 @@ const moves = [
 export function TablePanel({
   room,
   table,
+  labelError,
   onChange,
   onRemove,
 }: {
   room: Room;
   table: FloorTable;
+  labelError?: string;
   onChange: (table: FloorTable) => void;
   onRemove: () => void;
 }) {
@@ -47,7 +49,7 @@ export function TablePanel({
       aria-label={plan('table', { label: table.label })}
       className="flex flex-col gap-4"
     >
-      <Field label={t('label')} hint={t('labelHint')}>
+      <Field label={t('label')} hint={t('labelHint')} error={labelError}>
         <Input
           maxLength={8}
           autoComplete="off"

@@ -1,14 +1,16 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import { hasLocale } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { NotFoundPage } from '@/components/site/not-found-page';
 import { routing } from '@/i18n/routing';
+import { themeColor } from '@/lib/theme/theme-color';
 import { themeScript } from '@/lib/theme/theme';
 import { archivo } from './fonts';
 import './globals.css';
 
 export const instant = false;
+export const viewport: Viewport = { themeColor };
 
 async function getLocale() {
   const requested = (await headers()).get('x-next-intl-locale');

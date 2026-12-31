@@ -84,7 +84,7 @@ Next.js's `opengraph-image` file would put `/en` in the address, which redirects
 
 ## Public pages load more JavaScript than planned
 
-The plan allows 150 KB compressed. The pages load 238 to 266 KB, and React and the Next.js router alone take about 120 KB of it. Lighthouse CI warns about this size and fails on every other target from the plan.
+The plan allows 150 KB compressed. Public pages load 231 to 322 KB, and React and the Next.js router alone take about 120 KB of it. The input checks (Zod) load only where a visitor fills in a form. Lighthouse CI warns about this size and fails on every other target from the plan.
 
 ## Sign-in
 
@@ -193,6 +193,12 @@ The plan has a `/demo` page that gives every visitor a private restaurant for a 
 - The kitchen's movements are added to each other by the browser (`composite: 'add'`), so a ticket that has to move again on its way doesn't jump.
 - The photo grows into the restaurant's page only when a link is followed. The browser's back button shows the list at once.
 - With the processor slowed down six times, zooming, throwing the plan and pulling the sheet dropped no frames in Chromium.
+
+## Interface guidelines
+
+The whole interface was checked against Vercel's web interface guidelines, and what didn't follow them was corrected.
+
+- An order that isn't sent yet stays in the memory of the page. It survives a change between floor, cashier and kitchen and a locked screen, and the browser asks before a reload drops it. It isn't stored on the device, because a kiosk is shared.
 
 ## Logs
 
